@@ -177,6 +177,22 @@ func newStreamingModel(ctx *context.MainContext) *Model {
 	model.streamer = &graph.GraphStreamer{}
 	return model
 }
+
+func TestModel_QuickSearchStreamsUntilMatchIsLoaded(t *testing.T) {
+	model := newStreamingModel(test.NewTestContext(test.NewTestCommandRunner(t)))
+
+	cmd := model.Update(common.QuickSearchMsg("b"))
+	assert.NotNil(t, cmd, "should request more rows when no loaded row matches")
+	assert.Equal(t, 0, model.cursor)
+
+	model.Update(appendRowsBatchMsg{rows: rows[1:], hasMore: false})
+	assert.Equal(t, 1, model.cursor, "cursor should land on the match once it is streamed in")
+
+	cmd = model.Update(intents.QuickSearchCycle{})
+	assert.Nil(t, cmd)
+	assert.Equal(t, 1, model.cursor, "fully loaded search wraps around to the only match")
+}
+
 func TestModel_GoToTopAndBottom(t *testing.T) {
 	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
 	model := New(ctx)
@@ -366,6 +382,23 @@ func TestModel_NavigateToChangeIDStreamsUntilLoaded(t *testing.T) {
 	assert.Equal(t, 0, model.cursor)
 
 	model.Update(appendRowsBatchMsg{rows: rows[1:], hasMore: false})
+	assert.Equal(t, 1, model.cursor)
+}
+
+func TestModel_JumpToWorkingCopyStreamsUntilLoaded(t *testing.T) {
+	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
+	model := New(ctx)
+	model.updateGraphRows(rows[:1], "a", true)
+	model.offScreenRows = slices.Clone(rows[:1])
+	model.hasMore = true
+	model.streamer = &graph.GraphStreamer{}
+
+	cmd := model.Update(intents.Navigate{Target: intents.TargetWorkingCopy})
+	assert.NotNil(t, cmd, "should request more rows when @ is not loaded yet")
+	assert.Equal(t, 0, model.cursor)
+
+	workingCopy := parser.Row{Commit: &jj.Commit{ChangeId: "w", CommitId: "7", IsWorkingCopy: true}}
+	model.Update(appendRowsBatchMsg{rows: []parser.Row{workingCopy}, hasMore: false})
 	assert.Equal(t, 1, model.cursor)
 }
 

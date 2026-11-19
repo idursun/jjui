@@ -1423,11 +1423,8 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 		m.ensureCursorView = ensureView
 		return m.selectOrSeek([]string{string(immediate)}, allowStream)
 	case intents.TargetWorkingCopy:
-		if idx := m.selectRevisionExact("@"); idx != -1 {
-			m.SetCursor(idx)
-		}
 		m.ensureCursorView = ensureView
-		return nil
+		return m.selectOrSeek([]string{"@"}, allowStream)
 	case intents.TargetChild:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetFirstChild(m.SelectedRevision()))
 		if idx := m.selectRevisionExact(string(immediate)); idx != -1 {
