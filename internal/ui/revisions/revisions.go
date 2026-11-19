@@ -1342,22 +1342,12 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	}
 
 	if intent.ChangeID != "" {
-		idx := m.selectRevisionExact(intent.ChangeID)
-		if idx == -1 {
-			if output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(intent.ChangeID)); err == nil {
-				for _, candidate := range strings.SplitN(string(output), ";", 2) {
-					if idx = m.selectRevisionExact(strings.TrimSpace(candidate)); idx != -1 {
-						break
-					}
-				}
-			}
-		}
-		if idx == -1 {
-			return nil
+		revision := intent.ChangeID
+		if m.selectRevisionExact(revision) == -1 {
+			revision = m.resolveNavigationRevision(revision)
 		}
 		m.ensureCursorView = ensureView
-		m.SetCursor(idx)
-		return nil
+		return m.selectOrSeek(revision)
 	}
 
 	switch intent.Target {
@@ -1408,6 +1398,17 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 		return nil, false
 	}
 	return m.seekRow(moveTo)
+}
+
+// resolveNavigationRevision asks jj for the change id behind a revset expression.
+// It returns "" when the revset does not resolve.
+func (m *Model) resolveNavigationRevision(revision string) string {
+	output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(revision))
+	if err != nil {
+		return ""
+	}
+	changeID, _, _ := strings.Cut(string(output), ";")
+	return strings.TrimSpace(changeID)
 }
 
 func (m *Model) startDescribe(intent intents.Describe) tea.Cmd {
