@@ -1195,6 +1195,7 @@ func (m *Model) refresh(intent intents.Refresh) tea.Cmd {
 		m.checked = slices.DeleteFunc(m.checked, func(c checkedObject) bool { return c.kind != textObjectFile || !detailsOpen })
 	}
 	m.isLoading = true
+	m.pendingSeek = nil
 	currentTag := m.tag.Add(1)
 	selected := intent.SelectedRevision
 	if selected == "" {
@@ -1419,11 +1420,8 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	switch intent.Target {
 	case intents.TargetParent:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetParent(m.SelectedRevisions()))
-		if parentIndex := m.selectRevisionExact(string(immediate)); parentIndex != -1 {
-			m.SetCursor(parentIndex)
-		}
 		m.ensureCursorView = ensureView
-		return nil
+		return m.selectOrSeek(string(immediate), allowStream)
 	case intents.TargetWorkingCopy:
 		if idx := m.selectRevisionExact("@"); idx != -1 {
 			m.SetCursor(idx)
@@ -1762,6 +1760,21 @@ func (m *Model) seekBookmark(bookmark *textObject, fallback func(more bool) (tea
 		}
 		return nil, true
 	}
+}
+
+// selectOrSeek moves the cursor to revision, or keeps streaming rows until it shows up.
+func (m *Model) selectOrSeek(revision string, allowStream bool) tea.Cmd {
+	if revision == "" {
+		return nil
+	}
+
+	if allowStream {
+		return m.seekRow(m.seekRevision(revision))
+	} else {
+		cmd, _ := m.seekRevision(revision)(false)
+		return cmd
+	}
+
 }
 
 func (m *Model) seekRevision(revision string) func(more bool) (tea.Cmd, bool) {
