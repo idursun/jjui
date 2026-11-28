@@ -1,6 +1,7 @@
 package intents
 
-//jjui:bind scope=ui action=quick_search
+//jjui:bind scope=revisions action=open_quick_search
+//jjui:bind scope=oplog action=open_quick_search
 type QuickSearch struct{}
 
 func (QuickSearch) isIntent() {}

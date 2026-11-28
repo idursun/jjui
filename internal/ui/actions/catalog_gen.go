@@ -298,6 +298,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpLogNavigate{Delta: 1}, true
 		case keybindings.Action("oplog.move_up"):
 			return intents.OpLogNavigate{Delta: -1}, true
+		case keybindings.Action("oplog.open_quick_search"):
+			return intents.QuickSearch{}, true
 		case keybindings.Action("oplog.page_down"):
 			return intents.OpLogNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("oplog.page_up"):
@@ -402,10 +404,14 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpenDuplicate{}, true
 		case keybindings.Action("revisions.open_evolog"):
 			return intents.OpenEvolog{}, true
+		case keybindings.Action("revisions.open_file_view"):
+			return intents.FileViewOpen{}, true
 		case keybindings.Action("revisions.open_inline_describe"):
 			return intents.OpenInlineDescribe{}, true
 		case keybindings.Action("revisions.open_new_between"):
 			return intents.OpenNewBetween{}, true
+		case keybindings.Action("revisions.open_quick_search"):
+			return intents.QuickSearch{}, true
 		case keybindings.Action("revisions.open_rebase"):
 			return intents.OpenRebase{}, true
 		case keybindings.Action("revisions.open_revert"):
@@ -892,8 +898,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.ExpandStatusToggle{}, true
 		case keybindings.Action("ui.open_command_history"):
 			return intents.CommandHistoryToggle{}, true
-		case keybindings.Action("ui.open_file_view"):
-			return intents.FileViewOpen{}, true
 		case keybindings.Action("ui.open_help"):
 			return intents.OpenHelp{}, true
 		case keybindings.Action("ui.open_oplog"):
@@ -904,8 +908,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Edit{Clear: true}, true
 		case keybindings.Action("ui.open_undo"):
 			return intents.Undo{}, true
-		case keybindings.Action("ui.quick_search"):
-			return intents.QuickSearch{}, true
 		case keybindings.Action("ui.quit"):
 			return intents.Quit{}, true
 		case keybindings.Action("ui.suspend"):

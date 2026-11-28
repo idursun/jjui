@@ -1,6 +1,6 @@
 package intents
 
-//jjui:bind scope=ui action=open_file_view
+//jjui:bind scope=revisions action=open_file_view
 type FileViewOpen struct{}
 
 func (FileViewOpen) isIntent() {}
