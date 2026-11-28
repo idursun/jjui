@@ -1431,7 +1431,7 @@ func Test_Update_DispatchedPreviewShowOpensHiddenPreview(t *testing.T) {
 		BuiltIn: true,
 	})
 	require.Nil(t, cmd)
-	assert.True(t, hasScope(model, actions.ScopeUiPreview))
+	assert.True(t, model.splitContainer.ContentVisible())
 	assert.Contains(t, renderSplitView(model, 20, 3), "new")
 }
 
@@ -1448,7 +1448,7 @@ func Test_Update_DispatchedPreviewSetSizeOpensPreviewAtGivenPercent(t *testing.T
 		Args:    map[string]any{"percent": float64(70)},
 		BuiltIn: true,
 	})
-	assert.True(t, hasScope(model, actions.ScopeUiPreview))
+	assert.True(t, model.splitContainer.ContentVisible())
 	assert.Equal(t, 29, splitSeparatorX(t, model)) // 30% of the 99 columns left after the separator
 	size, ok := model.QueryState("ui.preview.size")
 	assert.True(t, ok)
@@ -2016,7 +2016,7 @@ func Test_Update_SetBookmarkTypingDoesNotTogglePreview(t *testing.T) {
 		config.Current.Bindings = origBindings
 	}()
 	config.Current.Bindings = []config.BindingConfig{
-		{Action: "ui.preview_toggle", Scope: "ui", Key: config.StringList{"p"}},
+		{Action: "ui.preview.toggle", Scope: "ui", Key: config.StringList{"p"}},
 	}
 
 	commandRunner := test.NewTestCommandRunner(t)
@@ -2031,7 +2031,7 @@ func Test_Update_SetBookmarkTypingDoesNotTogglePreview(t *testing.T) {
 	require.True(t, model.revisions.IsEditing(), "set bookmark should be editing")
 
 	test.SimulateModel(model, test.Type("p"))
-	assert.True(t, hasScope(model, actions.ScopeUiPreview), "typing in set_bookmark should not toggle preview")
+	assert.True(t, model.splitContainer.ContentVisible(), "typing in set_bookmark should not toggle preview")
 }
 
 // withShortColorSchemePoll temporarily shortens the polling interval so
@@ -2398,4 +2398,27 @@ func TestFileView_JumpToChangeSelectsItInTheLog(t *testing.T) {
 
 	assert.Nil(t, model.screen())
 	assert.Equal(t, "fed", model.revisions.SelectedRevision().CommitId)
+}
+
+func Test_DispatchScopes_HiddenPreviewKeepsToggleAndPassesScrollKeys(t *testing.T) {
+	origBindings := config.Current.Bindings
+	t.Cleanup(func() { config.Current.Bindings = origBindings })
+	config.Current.Bindings = []config.BindingConfig{
+		{Action: "ui.preview.toggle", Scope: "ui.preview", Key: config.StringList{"p"}},
+		{Action: "ui.preview.scroll_down", Scope: "ui.preview", Key: config.StringList{"ctrl+n"}},
+		{Action: "ui.quit", Scope: "ui", Key: config.StringList{"ctrl+n"}},
+	}
+	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
+	model := NewUI(ctx)
+	require.False(t, model.splitContainer.ContentVisible())
+
+	result := model.resolver.ResolveKey(tea.KeyPressMsg{Code: 'n', Mod: tea.ModCtrl}, model.dispatchScopes())
+	assert.Equal(t, "ui", result.Scope, "a hidden preview must not take its scroll keys")
+
+	model.Update(tea.KeyPressMsg{Code: 'p', Text: "p"})
+	assert.True(t, model.splitContainer.ContentVisible(), "p shows a hidden preview")
+
+	result = model.resolver.ResolveKey(tea.KeyPressMsg{Code: 'n', Mod: tea.ModCtrl}, model.dispatchScopes())
+	assert.Equal(t, "ui.preview", result.Scope)
+	assert.Equal(t, intents.PreviewScroll{Kind: intents.PreviewScrollDown}, result.Intent)
 }

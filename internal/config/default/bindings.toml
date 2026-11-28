@@ -53,16 +53,17 @@ bindings = [
     { key = ["down", "ctrl+n"], action = "revset.move_down", scope = "revset", desc = "down" },
 
     # preview
-    { key = "ctrl+h", action = "ui.preview_expand", scope = "ui.preview", desc = "expand preview" },
-    { key = "ctrl+l", action = "ui.preview_shrink", scope = "ui.preview", desc = "shrink preview" },
-    { key = "ctrl+p", action = "ui.preview_scroll_up", scope = "ui.preview", desc = "scroll up" },
-    { key = "ctrl+n", action = "ui.preview_scroll_down", scope = "ui.preview", desc = "scroll down" },
-    { key = "ctrl+u", action = "ui.preview_half_page_up", scope = "ui.preview", desc = "half page up" },
-    { key = "ctrl+d", action = "ui.preview_half_page_down", scope = "ui.preview", desc = "half page down" },
+    { key = "p", action = "ui.preview.toggle", scope = "ui.preview", desc = "preview" },
+    { key = "shift+p", action = "ui.preview.toggle_bottom", scope = "ui.preview", desc = "move preview to bottom" },
+    { key = "ctrl+h", action = "ui.preview.expand", scope = "ui.preview", desc = "expand preview" },
+    { key = "ctrl+l", action = "ui.preview.shrink", scope = "ui.preview", desc = "shrink preview" },
+    { key = "ctrl+p", action = "ui.preview.scroll_up", scope = "ui.preview", desc = "scroll up" },
+    { key = "ctrl+n", action = "ui.preview.scroll_down", scope = "ui.preview", desc = "scroll down" },
+    { key = "ctrl+u", action = "ui.preview.half_page_up", scope = "ui.preview", desc = "half page up" },
+    { key = "ctrl+d", action = "ui.preview.half_page_down", scope = "ui.preview", desc = "half page down" },
 
     # revisions
     { key = "ctrl+r", action = "revisions.refresh", scope = "revisions", desc = "refresh" },
-    { key = "p", action = "ui.preview_toggle", scope = "revisions", desc = "preview" },
     { key = "shift+l", action = "revset.edit", scope = "revisions", desc = "revset", args = { clear = true } },
     { key = "enter", action = "revisions.open_inline_describe", scope = "revisions", desc = "inline describe" },
     { key = "r", action = "revisions.open_rebase", scope = "revisions", desc = "rebase" },
@@ -101,7 +102,6 @@ bindings = [
     { key = ":", action = "ui.exec_jj", scope = "revisions", desc = "exec jj" },
     { key = "$", action = "ui.exec_shell", scope = "revisions", desc = "exec shell" },
     { key = "shift+w", action = "ui.open_command_history", scope = "revisions", desc = "command history" },
-    { key = "shift+p", action = "ui.preview_toggle_bottom", scope = "revisions", desc = "move preview to bottom" },
     { key = "esc", action = "revisions.cancel", scope = "revisions", desc = "clear selection" },
     { key = "0", action = "revisions.object_node", scope = "revisions", desc = "back to revision" },
 
@@ -233,8 +233,6 @@ bindings = [
     { key = "shift+a", action = "revisions.details.absorb", scope = "revisions.details", desc = "absorb" },
     { key = "*", action = "revisions.details.add_to_revset", scope = "revisions.details", desc = "add to revset" },
     { key = "ctrl+t", action = "ui.open_file_view", scope = "revisions.details", desc = "file view" },
-    { key = "p", action = "ui.preview_toggle", scope = "revisions.details", desc = "preview" },
-    { key = "shift+p", action = "ui.preview_toggle_bottom", scope = "revisions.details", desc = "move preview to bottom" },
     { key = "enter", action = "revisions.details.filter_apply", scope = "revisions.details.filter", desc = "apply" },
     { key = "esc", action = "revisions.details.filter_cancel", scope = "revisions.details.filter", desc = "clear" },
     { key = ["left", "h"], action = "revisions.details.confirmation.prev", scope = "revisions.details.confirmation", desc = "prev" },
@@ -253,8 +251,6 @@ bindings = [
     { key = "d", action = "revisions.evolog.diff", scope = "revisions.evolog", desc = "diff" },
     { key = "r", action = "revisions.evolog.restore", scope = "revisions.evolog", desc = "restore" },
     { key = "s", action = "revisions.evolog.split", scope = "revisions.evolog", desc = "split here" },
-    { key = "p", action = "ui.preview_toggle", scope = "revisions.evolog", desc = "toggle preview" },
-    { key = "shift+p", action = "ui.preview_toggle_bottom", scope = "revisions.evolog", desc = "move preview to bottom" },
 
     # revisions.abandon
     { key = "enter", action = "revisions.abandon.apply", scope = "revisions.abandon", desc = "apply" },
@@ -371,8 +367,6 @@ bindings = [
     { key = "'", action = "file_view.next_match", scope = "file_view", desc = "next match" },
     { key = "\"", action = "file_view.prev_match", scope = "file_view", desc = "previous match" },
     { key = "esc", action = "file_view.close", scope = "file_view", desc = "close" },
-    { key = "p", action = "ui.preview_toggle", scope = "file_view", desc = "toggle preview" },
-    { key = "shift+p", action = "ui.preview_toggle_bottom", scope = "file_view", desc = "move preview to bottom" },
 
     # file_view.search_input
     { key = "enter", action = "file_view.search_input.apply", scope = "file_view.search_input", desc = "search" },
@@ -394,8 +388,6 @@ bindings = [
     { key = "d", action = "oplog.diff", scope = "oplog", desc = "diff" },
     { key = "r", action = "oplog.restore", scope = "oplog", desc = "restore" },
     { key = "shift+r", action = "oplog.revert", scope = "oplog", desc = "revert" },
-    { key = "p", action = "ui.preview_toggle", scope = "oplog", desc = "toggle preview" },
-    { key = "shift+p", action = "ui.preview_toggle_bottom", scope = "oplog", desc = "move preview to bottom" },
     { key = "/", action = "ui.quick_search", scope = "oplog", desc = "search" },
     { key = "'", action = "oplog.quick_search.next", scope = "oplog.quick_search", desc = "next" },
     { key = "\"", action = "oplog.quick_search.prev", scope = "oplog.quick_search", desc = "prev" },

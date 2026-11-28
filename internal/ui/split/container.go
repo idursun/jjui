@@ -64,6 +64,10 @@ func (sc *SplitContainer) RegisterContent(id string, content SplitContent) {
 	sc.contents[id] = content
 }
 
+func (sc *SplitContainer) ContentVisible() bool {
+	return sc.activeContent() != nil
+}
+
 func (sc *SplitContainer) ContentFocused() bool {
 	return sc.contentFocused
 }

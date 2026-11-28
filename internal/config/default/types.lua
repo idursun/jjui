@@ -627,14 +627,6 @@ function wait_refresh() end
 ---@field open_redo fun()
 ---@field open_revset fun()
 ---@field open_undo fun()
----@field preview_expand fun()
----@field preview_half_page_down fun()
----@field preview_half_page_up fun()
----@field preview_scroll_down fun()
----@field preview_scroll_up fun()
----@field preview_shrink fun()
----@field preview_toggle fun()
----@field preview_toggle_bottom fun()
 ---@field quick_search fun()
 ---@field quit fun()
 ---@field suspend fun()
@@ -644,8 +636,16 @@ function wait_refresh() end
 ---@field dismiss fun()
 
 ---@class jjui.ui.preview
+---@field expand fun()
+---@field half_page_down fun()
+---@field half_page_up fun()
+---@field scroll_down fun()
+---@field scroll_up fun()
 ---@field set_size fun(value?: number|{percent: number})
 ---@field show fun(value?: string|{content: string})
+---@field shrink fun()
+---@field toggle fun()
+---@field toggle_bottom fun()
 ---@field size fun(): number|nil
 
 ---@class jjui.undo

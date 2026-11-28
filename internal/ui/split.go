@@ -2,9 +2,11 @@ package ui
 
 import (
 	"log"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -14,6 +16,16 @@ import (
 )
 
 const previewContentID = "preview"
+
+// hiddenPreviewScope stands in for the preview's scope while it is hidden, so
+// the keys that show it still reach it.
+type hiddenPreviewScope struct{ m *Model }
+
+func (s hiddenPreviewScope) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
+	return s.m.handleSplitIntent(intent)
+}
+
+func (s hiddenPreviewScope) Update(tea.Msg) tea.Cmd { return nil }
 
 func (m *Model) initSplitContainer() {
 	state := split.NewSplitState(config.Current.Preview.WidthPercentage)
@@ -106,7 +118,16 @@ func (m *Model) updateSplit(msg tea.Msg) tea.Cmd {
 }
 
 func (m *Model) splitScopes(primary []common.Scope) []common.Scope {
-	return m.splitContainer.Scopes(primary)
+	scopes := m.splitContainer.Scopes(primary)
+	if m.splitContainer.ContentFocused() || slices.ContainsFunc(scopes, func(s common.Scope) bool { return s.Name == actions.ScopeUiPreview }) {
+		return scopes
+	}
+	return append(scopes, common.Scope{
+		Name:    actions.ScopeUiPreview,
+		Leak:    common.LeakAll,
+		Global:  true,
+		Handler: hiddenPreviewScope{m},
+	})
 }
 
 func (m *Model) renderSplit(primary common.ImmediateModel, box layout.Box) {

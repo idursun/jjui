@@ -124,6 +124,8 @@ func (m *Model) Selection() common.SelectionSnapshot {
 func (m *Model) QueryState(name string) (any, bool) {
 	if after, ok := strings.CutPrefix(name, "ui.preview."); ok {
 		switch after {
+		case "visible":
+			return m.splitContainer != nil && m.splitContainer.ContentVisible(), true
 		case "can_expand":
 			if m.splitContainer == nil {
 				return false, true

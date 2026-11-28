@@ -904,22 +904,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Edit{Clear: true}, true
 		case keybindings.Action("ui.open_undo"):
 			return intents.Undo{}, true
-		case keybindings.Action("ui.preview_expand"):
-			return intents.PreviewExpand{}, true
-		case keybindings.Action("ui.preview_half_page_down"):
-			return intents.PreviewScroll{Kind: intents.PreviewHalfPageDown}, true
-		case keybindings.Action("ui.preview_half_page_up"):
-			return intents.PreviewScroll{Kind: intents.PreviewHalfPageUp}, true
-		case keybindings.Action("ui.preview_scroll_down"):
-			return intents.PreviewScroll{Kind: intents.PreviewScrollDown}, true
-		case keybindings.Action("ui.preview_scroll_up"):
-			return intents.PreviewScroll{Kind: intents.PreviewScrollUp}, true
-		case keybindings.Action("ui.preview_shrink"):
-			return intents.PreviewShrink{}, true
-		case keybindings.Action("ui.preview_toggle"):
-			return intents.PreviewToggle{}, true
-		case keybindings.Action("ui.preview_toggle_bottom"):
-			return intents.PreviewToggleBottom{}, true
 		case keybindings.Action("ui.quick_search"):
 			return intents.QuickSearch{}, true
 		case keybindings.Action("ui.quit"):
@@ -934,10 +918,26 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeUiPreview:
 		switch action {
+		case keybindings.Action("ui.preview.expand"):
+			return intents.PreviewExpand{}, true
+		case keybindings.Action("ui.preview.half_page_down"):
+			return intents.PreviewScroll{Kind: intents.PreviewHalfPageDown}, true
+		case keybindings.Action("ui.preview.half_page_up"):
+			return intents.PreviewScroll{Kind: intents.PreviewHalfPageUp}, true
+		case keybindings.Action("ui.preview.scroll_down"):
+			return intents.PreviewScroll{Kind: intents.PreviewScrollDown}, true
+		case keybindings.Action("ui.preview.scroll_up"):
+			return intents.PreviewScroll{Kind: intents.PreviewScrollUp}, true
 		case keybindings.Action("ui.preview.set_size"):
 			return intents.PreviewSetSize{Percent: actionargs.NumberArg(args, "percent", 0)}, true
 		case keybindings.Action("ui.preview.show"):
 			return intents.PreviewShow{Content: actionargs.StringArg(args, "content", "")}, true
+		case keybindings.Action("ui.preview.shrink"):
+			return intents.PreviewShrink{}, true
+		case keybindings.Action("ui.preview.toggle"):
+			return intents.PreviewToggle{}, true
+		case keybindings.Action("ui.preview.toggle_bottom"):
+			return intents.PreviewToggleBottom{}, true
 		}
 	case ScopeUndo:
 		switch action {
