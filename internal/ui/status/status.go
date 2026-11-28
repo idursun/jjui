@@ -151,8 +151,9 @@ func (m *Model) setHelpFromScopes(scopes []common.Scope) {
 	if m.conditionCache == nil {
 		m.conditionCache = make(map[string]actionmeta.Condition)
 	}
-	visibleBindings := make([]config.BindingConfig, 0, len(config.Current.Bindings))
-	for _, binding := range config.Current.Bindings {
+	allBindings := help.WithCancelBindings(common.VisibleScopes(scopes), config.Current.Bindings)
+	visibleBindings := make([]config.BindingConfig, 0, len(allBindings))
+	for _, binding := range allBindings {
 		if visible[strings.TrimSpace(binding.Scope)] {
 			visibleBindings = append(visibleBindings, binding)
 		}

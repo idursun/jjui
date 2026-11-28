@@ -60,16 +60,17 @@ type RevsetBookmarksFilter struct{}
 func (RevsetBookmarksFilter) isIntent() {}
 
 //jjui:bind scope=revset.bookmarks action=exit
+//jjui:bind scope=revset.bookmarks action=cancel
 type RevsetBookmarksExit struct{}
 
 func (RevsetBookmarksExit) isIntent() {}
 
-//jjui:bind scope=revset.bookmarks.filter action=accept
+//jjui:bind scope=revset.bookmarks.filter_input action=accept
 type RevsetBookmarksFilterAccept struct{}
 
 func (RevsetBookmarksFilterAccept) isIntent() {}
 
-//jjui:bind scope=revset.bookmarks.filter action=cancel
+//jjui:bind scope=revset.bookmarks.filter_input action=cancel
 type RevsetBookmarksFilterCancel struct{}
 
 func (RevsetBookmarksFilterCancel) isIntent() {}

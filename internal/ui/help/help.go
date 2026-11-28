@@ -8,6 +8,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/ui/actions"
+	keybindings "github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -57,7 +58,7 @@ var scopeDisplayNames = map[string]string{
 	"input":                          "Input",
 	"password":                       "Password",
 	"choose":                         "Choose",
-	"choose.filter":                  "Choose Filter",
+	"choose.filter_input":            "Choose Filter",
 }
 
 // scopeOrder defines the display order of scopes in the help view.
@@ -121,7 +122,7 @@ func (m *Model) Scopes() []common.Scope {
 	if m.IsEditing() {
 		return []common.Scope{
 			{
-				Name:    actions.ScopeHelp + ".filter",
+				Name:    actions.ScopeHelp + ".filter_input",
 				Leak:    common.LeakNone,
 				Handler: m,
 			},
@@ -340,7 +341,11 @@ func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descSty
 }
 
 func New() *Model {
-	groups := buildGroups(config.Current.Bindings)
+	var scopes []common.Scope
+	for _, name := range scopeOrder {
+		scopes = append(scopes, common.Scope{Name: keybindings.ScopeName(name)})
+	}
+	groups := buildGroups(WithCancelBindings(scopes, config.Current.Bindings))
 
 	ti := textinput.New()
 	ti.Placeholder = "search"
@@ -355,11 +360,11 @@ func New() *Model {
 }
 
 var skipScopes = map[string]bool{
-	"help":          true,
-	"input":         true,
-	"password":      true,
-	"choose":        true,
-	"choose.filter": true,
+	"help":                true,
+	"input":               true,
+	"password":            true,
+	"choose":              true,
+	"choose.filter_input": true,
 }
 
 func buildGroups(bindings []config.BindingConfig) []ScopeGroup {

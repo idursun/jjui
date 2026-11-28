@@ -243,3 +243,58 @@ func TestDispatcher_ConditionsFilterSequenceCandidatesAndContinuations(t *testin
 	require.Equal(t, bindings.Action("conditional"), result.Action)
 	require.True(t, result.Consumed)
 }
+
+func TestDispatcher_CancelKeyRunsTheNearestScopeCancelAction(t *testing.T) {
+	d, err := NewDispatcher([]bindings.Binding{
+		{Action: "ui.cancel", Scope: "ui", Key: []string{"ctrl+g"}},
+		{Action: "revisions.rebase.set_target", Scope: "revisions.rebase", Key: []string{"o"}},
+	})
+	require.NoError(t, err)
+	ctrlG := tea.KeyPressMsg{Code: 'g', Mod: tea.ModCtrl}
+
+	got := d.Resolve(ctrlG, createScopes("revisions.rebase", "revisions.nav", "revisions", "ui"))
+	require.Equal(t, bindings.Action("revisions.rebase.cancel"), got.Action)
+	require.Equal(t, bindings.ScopeName("revisions.rebase"), got.Scope)
+
+	// a blocking scope runs its own cancel action
+	blocking := []common.Scope{{Name: "help.filter_input", Leak: common.LeakNone}, {Name: "help", Leak: common.LeakNone}}
+	got = d.Resolve(ctrlG, blocking)
+	require.Equal(t, bindings.Action("help.filter_input.cancel"), got.Action)
+
+	// a scope without its own cancel action leaves the key to outer scopes
+	got = d.Resolve(ctrlG, createScopes("revisions.bookmark", "revset.bookmarks", "revisions", "ui"))
+	require.Equal(t, bindings.Action("revset.bookmarks.cancel"), got.Action)
+
+	// scopes with no cancel action anywhere pass the key outward
+	got = d.Resolve(ctrlG, createScopes("ui.preview", "ui"))
+	require.Equal(t, bindings.Action("ui.cancel"), got.Action)
+
+	// the old default key no longer cancels
+	got = d.Resolve(tea.KeyPressMsg{Code: tea.KeyEsc}, createScopes("revisions.rebase", "ui"))
+	require.Empty(t, got.Action)
+}
+
+func TestDispatcher_ScopeBindingForTheCancelKeyWins(t *testing.T) {
+	d, err := NewDispatcher([]bindings.Binding{
+		{Action: "ui.cancel", Scope: "ui", Key: []string{"esc"}},
+		{Action: "oplog.diff", Scope: "oplog", Key: []string{"esc"}},
+	})
+	require.NoError(t, err)
+
+	got := d.Resolve(tea.KeyPressMsg{Code: tea.KeyEsc}, createScopes("oplog", "ui"))
+	require.Equal(t, bindings.Action("oplog.diff"), got.Action)
+}
+
+func TestDispatcher_CancelKeyAbortsPendingSequence(t *testing.T) {
+	d, err := NewDispatcher([]bindings.Binding{
+		{Action: "ui.cancel", Scope: "ui", Key: []string{"ctrl+g"}},
+		{Action: "do_thing", Scope: "ui", Seq: []string{"w", "x"}},
+	})
+	require.NoError(t, err)
+
+	require.True(t, d.Resolve(runeKey('w'), createScopes("ui")).Pending)
+	got := d.Resolve(tea.KeyPressMsg{Code: 'g', Mod: tea.ModCtrl}, createScopes("ui"))
+	require.True(t, got.Consumed)
+	require.False(t, got.Pending)
+	require.Empty(t, got.Action)
+}

@@ -26,7 +26,7 @@ const (
 
 var (
 	scopeBookmarks        = bindings.ScopeName(actions.ScopeRevset + ".bookmarks")
-	scopeBookmarksFilter  = bindings.ScopeName(actions.ScopeRevset + ".bookmarks.filter")
+	scopeBookmarksFilter  = bindings.ScopeName(actions.ScopeRevset + ".bookmarks.filter_input")
 	scopeBookmarksRemotes = bindings.ScopeName(actions.ScopeRevset + ".bookmarks.remotes")
 	scopeRemotesEditor    = bindings.ScopeName(actions.ScopeRevset + ".bookmarks.remotes.editor")
 	scopeRemotesConfirm   = bindings.ScopeName(actions.ScopeRevset + ".bookmarks.remotes.confirmation")

@@ -17,6 +17,7 @@ type OpLogOpen struct{}
 func (OpLogOpen) isIntent() {}
 
 //jjui:bind scope=oplog action=close
+//jjui:bind scope=oplog action=cancel
 type OpLogClose struct{}
 
 func (OpLogClose) isIntent() {}
@@ -43,6 +44,7 @@ type OpLogRevert struct {
 func (OpLogRevert) isIntent() {}
 
 //jjui:bind scope=oplog.quick_search action=clear
+//jjui:bind scope=oplog.quick_search action=cancel
 type OpLogQuickSearchClear struct{}
 
 func (OpLogQuickSearchClear) isIntent() {}

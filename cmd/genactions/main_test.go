@@ -118,7 +118,7 @@ func TestGeneratedCatalogIsUpToDate(t *testing.T) {
 	require.NoError(t, err)
 	conditions, err := deriveActionConditions(rules)
 	require.NoError(t, err)
-	metaGenerated, err := generateActionMetaSource(schemas, requiredArgs, scopes, conditions)
+	metaGenerated, err := generateActionMetaSource(schemas, requiredArgs, scopes, conditions, deriveCancelActions(rules))
 	require.NoError(t, err)
 	metaCurrent, err := os.ReadFile(filepath.Join(root, "internal/ui/actionmeta/builtins_gen.go"))
 	require.NoError(t, err)

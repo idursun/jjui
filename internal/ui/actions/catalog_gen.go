@@ -12,12 +12,14 @@ const (
 	ScopeAnnotationConfirmation             = "annotation.confirmation"
 	ScopeAnnotationEditor                   = "annotation.editor"
 	ScopeChoose                             = "choose"
+	ScopeChooseFilterInput                  = "choose.filter_input"
 	ScopeCommandHistory                     = "command_history"
 	ScopeDiff                               = "diff"
 	ScopeFileView                           = "file_view"
 	ScopeFileViewPath                       = "file_view.path"
 	ScopeFileViewSearchInput                = "file_view.search_input"
 	ScopeHelp                               = "help"
+	ScopeHelpFilterInput                    = "help.filter_input"
 	ScopeInput                              = "input"
 	ScopeOplog                              = "oplog"
 	ScopeOplogQuickSearch                   = "oplog.quick_search"
@@ -30,8 +32,10 @@ const (
 	ScopeAddWorkspace                       = "revisions.add_workspace"
 	ScopeBookmark                           = "revisions.bookmark"
 	ScopeBookmarkTarget                     = "revisions.bookmark_target"
+	ScopeChangeId                           = "revisions.change_id"
 	ScopeDetails                            = "revisions.details"
 	ScopeDetailsConfirmation                = "revisions.details.confirmation"
+	ScopeDetailsFilterInput                 = "revisions.details.filter_input"
 	ScopeDiffRange                          = "revisions.diff_range"
 	ScopeDuplicate                          = "revisions.duplicate"
 	ScopeEvolog                             = "revisions.evolog"
@@ -54,7 +58,7 @@ const (
 	ScopeWorkspace                          = "revisions.workspace"
 	ScopeRevset                             = "revset"
 	ScopeRevsetBookmarks                    = "revset.bookmarks"
-	ScopeRevsetBookmarksFilter              = "revset.bookmarks.filter"
+	ScopeRevsetBookmarksFilterInput         = "revset.bookmarks.filter_input"
 	ScopeRevsetBookmarksRemotes             = "revset.bookmarks.remotes"
 	ScopeRevsetBookmarksRemotesConfirmation = "revset.bookmarks.remotes.confirmation"
 	ScopeRevsetBookmarksRemotesEditor       = "revset.bookmarks.remotes.editor"
@@ -71,6 +75,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("annotation.add"):
 			return intents.AnnotationAdd{}, true
+		case keybindings.Action("annotation.cancel"):
+			return intents.Cancel{}, true
 		case keybindings.Action("annotation.child_revision"):
 			return intents.AnnotationNavigateChild{}, true
 		case keybindings.Action("annotation.clear"):
@@ -149,8 +155,15 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("choose.move_up"):
 			return intents.ChooseNavigate{Delta: -1}, true
 		}
+	case ScopeChooseFilterInput:
+		switch action {
+		case keybindings.Action("choose.filter_input.cancel"):
+			return intents.ChooseCancel{}, true
+		}
 	case ScopeCommandHistory:
 		switch action {
+		case keybindings.Action("command_history.cancel"):
+			return intents.CommandHistoryClose{}, true
 		case keybindings.Action("command_history.close"):
 			return intents.CommandHistoryClose{}, true
 		case keybindings.Action("command_history.delete_selected"):
@@ -162,6 +175,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeDiff:
 		switch action {
+		case keybindings.Action("diff.cancel"):
+			return intents.Cancel{}, true
 		case keybindings.Action("diff.half_page_down"):
 			return intents.DiffScroll{Kind: intents.DiffHalfPageDown}, true
 		case keybindings.Action("diff.half_page_up"):
@@ -195,6 +210,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeFileView:
 		switch action {
+		case keybindings.Action("file_view.cancel"):
+			return intents.FileViewClose{}, true
 		case keybindings.Action("file_view.close"):
 			return intents.FileViewClose{}, true
 		case keybindings.Action("file_view.edit_path"):
@@ -281,6 +298,11 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("help.scroll_up"):
 			return intents.HelpScroll{Delta: -1}, true
 		}
+	case ScopeHelpFilterInput:
+		switch action {
+		case keybindings.Action("help.filter_input.cancel"):
+			return intents.Cancel{}, true
+		}
 	case ScopeInput:
 		switch action {
 		case keybindings.Action("input.apply"):
@@ -290,6 +312,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeOplog:
 		switch action {
+		case keybindings.Action("oplog.cancel"):
+			return intents.OpLogClose{}, true
 		case keybindings.Action("oplog.close"):
 			return intents.OpLogClose{}, true
 		case keybindings.Action("oplog.diff"):
@@ -313,6 +337,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeOplogQuickSearch:
 		switch action {
+		case keybindings.Action("oplog.quick_search.cancel"):
+			return intents.OpLogQuickSearchClear{}, true
 		case keybindings.Action("oplog.quick_search.clear"):
 			return intents.OpLogQuickSearchClear{}, true
 		case keybindings.Action("oplog.quick_search.next"):
@@ -495,6 +521,11 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.bookmark_target.force_apply"):
 			return intents.Apply{Force: true}, true
 		}
+	case ScopeChangeId:
+		switch action {
+		case keybindings.Action("revisions.change_id.cancel"):
+			return intents.RevisionsObjectNode{}, true
+		}
 	case ScopeDetails:
 		switch action {
 		case keybindings.Action("revisions.details.absorb"):
@@ -552,6 +583,11 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OptionSelect{Delta: 1}, true
 		case keybindings.Action("revisions.details.confirmation.prev"):
 			return intents.OptionSelect{Delta: -1}, true
+		}
+	case ScopeDetailsFilterInput:
+		switch action {
+		case keybindings.Action("revisions.details.filter_input.cancel"):
+			return intents.DetailsCancelFilter{}, true
 		}
 	case ScopeDiffRange:
 		switch action {
@@ -642,6 +678,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeQuickSearch:
 		switch action {
+		case keybindings.Action("revisions.quick_search.cancel"):
+			return intents.RevisionsQuickSearchClear{}, true
 		case keybindings.Action("revisions.quick_search.clear"):
 			return intents.RevisionsQuickSearchClear{}, true
 		case keybindings.Action("revisions.quick_search.next"):
@@ -806,6 +844,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeRevsetBookmarks:
 		switch action {
+		case keybindings.Action("revset.bookmarks.cancel"):
+			return intents.RevsetBookmarksExit{}, true
 		case keybindings.Action("revset.bookmarks.edit_filter"):
 			return intents.RevsetBookmarksFilter{}, true
 		case keybindings.Action("revset.bookmarks.exit"):
@@ -817,11 +857,11 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revset.bookmarks.prev_remote"):
 			return intents.RevsetBookmarksCycleRemote{Delta: -1}, true
 		}
-	case ScopeRevsetBookmarksFilter:
+	case ScopeRevsetBookmarksFilterInput:
 		switch action {
-		case keybindings.Action("revset.bookmarks.filter.accept"):
+		case keybindings.Action("revset.bookmarks.filter_input.accept"):
 			return intents.RevsetBookmarksFilterAccept{}, true
-		case keybindings.Action("revset.bookmarks.filter.cancel"):
+		case keybindings.Action("revset.bookmarks.filter_input.cancel"):
 			return intents.RevsetBookmarksFilterCancel{}, true
 		}
 	case ScopeRevsetBookmarksRemotes:
@@ -915,6 +955,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeUiOverlay:
 		switch action {
+		case keybindings.Action("ui.overlay.cancel"):
+			return intents.DismissOverlay{}, true
 		case keybindings.Action("ui.overlay.dismiss"):
 			return intents.DismissOverlay{}, true
 		}

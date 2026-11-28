@@ -18,9 +18,9 @@ func Test_OplogQuickSearch_OpensFromOplog(t *testing.T) {
 	h.WaitText("enter apply")
 	h.Text("search target")
 	h.Key("Enter")
-	h.WaitText("esc clear")
+	h.WaitText(`" prev`)
 	h.Key("Escape")
-	h.WaitNoText("esc clear")
+	h.WaitNoText(`" prev`)
 	h.WaitStableMode("oplog")
 	h.Quit()
 }

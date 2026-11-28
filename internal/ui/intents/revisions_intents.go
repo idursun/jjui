@@ -77,6 +77,7 @@ type RevisionsToggleSelect struct{}
 func (RevisionsToggleSelect) isIntent() {}
 
 //jjui:bind scope=revisions.quick_search action=clear
+//jjui:bind scope=revisions.quick_search action=cancel
 type RevisionsQuickSearchClear struct{}
 
 func (RevisionsQuickSearchClear) isIntent() {}
@@ -252,6 +253,7 @@ type RevisionsObjectFocus struct {
 func (RevisionsObjectFocus) isIntent() {}
 
 //jjui:bind scope=revisions action=object_node when="revisions.has_revision"
+//jjui:bind scope=revisions.change_id action=cancel when="revisions.has_revision"
 type RevisionsObjectNode struct{}
 
 func (RevisionsObjectNode) isIntent() {}

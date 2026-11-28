@@ -12,6 +12,7 @@ type CommandHistoryNavigate struct{ Delta int }
 func (CommandHistoryNavigate) isIntent() {}
 
 //jjui:bind scope=command_history action=close
+//jjui:bind scope=command_history action=cancel
 type CommandHistoryClose struct{}
 
 func (CommandHistoryClose) isIntent() {}

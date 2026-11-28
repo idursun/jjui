@@ -7,7 +7,9 @@ import (
 	"strings"
 
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/ui/actionmeta"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
+	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/dispatch"
 )
 
@@ -210,4 +212,37 @@ func descFromAction(action string) string {
 		return ""
 	}
 	return strings.ReplaceAll(token, "_", " ")
+}
+
+// WithCancelBindings adds the cancel key to each scope that has a cancel
+// action but binds neither that action nor the cancel key itself, matching
+// how the dispatcher routes the cancel key.
+func WithCancelBindings(scopes []common.Scope, all []config.BindingConfig) []config.BindingConfig {
+	var cancelKeys config.StringList
+	for _, b := range all {
+		if strings.TrimSpace(b.Scope) == "ui" && strings.TrimSpace(b.Action) == "ui.cancel" {
+			cancelKeys = append(cancelKeys, b.Key...)
+		}
+	}
+	if len(cancelKeys) == 0 {
+		return all
+	}
+	out := slices.Clone(all)
+	for _, s := range scopes {
+		scope := string(s.Name)
+		action, ok := actionmeta.CancelAction(scope)
+		if !ok {
+			continue
+		}
+		covered := slices.ContainsFunc(all, func(b config.BindingConfig) bool {
+			if strings.TrimSpace(b.Scope) != scope {
+				return false
+			}
+			return strings.TrimSpace(b.Action) == action || slices.ContainsFunc(b.Key, func(k string) bool { return slices.Contains(cancelKeys, k) })
+		})
+		if !covered {
+			out = append(out, config.BindingConfig{Scope: scope, Action: action, Key: slices.Clone(cancelKeys), Desc: "cancel"})
+		}
+	}
+	return out
 }

@@ -43,6 +43,10 @@ type Dispatcher struct {
 
 	buffered   []tea.Key
 	candidates []candidate
+
+	// cancelKeys are the keys bound to ui.cancel in the ui scope. Every scope
+	// with a cancel action takes them unless it binds the key itself.
+	cancelKeys []string
 }
 
 func NewDispatcher(availableBindings []bindings.Binding) (*Dispatcher, error) {
@@ -67,6 +71,9 @@ func NewDispatcher(availableBindings []bindings.Binding) (*Dispatcher, error) {
 	for _, binding := range availableBindings {
 		d.conditions[binding.When], _ = actionmeta.ParseCondition(binding.When)
 		d.bindings[binding.Scope] = append(d.bindings[binding.Scope], binding)
+		if binding.Scope == "ui" && binding.Action == "ui.cancel" {
+			d.cancelKeys = append(d.cancelKeys, binding.Key...)
+		}
 	}
 	return d, nil
 }
@@ -128,6 +135,13 @@ func (d *Dispatcher) eligibleCandidates(scopes []common.Scope) []candidate {
 	})
 }
 
+func (d *Dispatcher) isCancelKey(key tea.Key) bool {
+	if len(d.cancelKeys) == 0 {
+		return keyMatches("esc", key)
+	}
+	return slices.ContainsFunc(d.cancelKeys, func(k string) bool { return keyMatches(k, key) })
+}
+
 func (d *Dispatcher) ResetSequence() {
 	d.buffered = nil
 	d.candidates = nil
@@ -176,13 +190,18 @@ func (d *Dispatcher) Resolve(msg tea.KeyMsg, scopes []common.Scope) ResolveResul
 				}
 			}
 		}
+		if d.isCancelKey(key) {
+			if action, ok := actionmeta.CancelAction(string(scope.Name)); ok && d.ActionEnabled(bindings.Action(action)) {
+				return ResolveResult{Action: bindings.Action(action), Scope: scope.Name, Consumed: true}
+			}
+		}
 	}
 
 	return ResolveResult{}
 }
 
 func (d *Dispatcher) resolveSequenceKey(key tea.Key, candidates []candidate) ResolveResult {
-	if keyMatches("esc", key) {
+	if d.isCancelKey(key) {
 		d.ResetSequence()
 		return ResolveResult{Consumed: true}
 	}

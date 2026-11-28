@@ -82,7 +82,7 @@ func (s *Operation) Scopes() []common.Scope {
 			leak = common.LeakNone
 		}
 		ret = append(ret, common.Scope{
-			Name:    actions.ScopeDetails + ".filter",
+			Name:    actions.ScopeDetails + ".filter_input",
 			Leak:    leak,
 			Handler: s,
 		})

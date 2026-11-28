@@ -115,6 +115,7 @@ type ChooseApply struct{}
 func (ChooseApply) isIntent() {}
 
 //jjui:bind scope=choose action=cancel
+//jjui:bind scope=choose.filter_input action=cancel
 type ChooseCancel struct{}
 
 func (ChooseCancel) isIntent() {}
@@ -152,11 +153,15 @@ func (ChooseCancel) isIntent() {}
 //jjui:bind scope=input action=cancel
 //jjui:bind scope=undo action=cancel
 //jjui:bind scope=redo action=cancel
+//jjui:bind scope=diff action=cancel
+//jjui:bind scope=annotation action=cancel
+//jjui:bind scope=help.filter_input action=cancel
 type Cancel struct{}
 
 func (Cancel) isIntent() {}
 
 //jjui:bind scope=ui.overlay action=dismiss
+//jjui:bind scope=ui.overlay action=cancel
 type DismissOverlay struct{}
 
 func (DismissOverlay) isIntent() {}

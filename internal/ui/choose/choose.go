@@ -87,7 +87,7 @@ func (m *Model) Scopes() []common.Scope {
 	if m.IsEditing() {
 		return []common.Scope{
 			{
-				Name:    actions.ScopeChoose + ".filter",
+				Name:    actions.ScopeChoose + ".filter_input",
 				Leak:    common.LeakNone,
 				Handler: m,
 			},
