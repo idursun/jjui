@@ -29,7 +29,7 @@ Working copy now at: okrwsxvv 5233c94f (empty) (no description set)
 Parent commit      : nyqzpsmt 8b1e95e3 change third file
 `, err: nil,
 	}
-	_ = model.highlightChanges()
+	model.highlightChanges()
 	assert.False(t, model.rows[0].IsAffected)
 	assert.True(t, model.rows[1].IsAffected)
 }

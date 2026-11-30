@@ -848,7 +848,8 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			}
 		}
 
-		cmds := []tea.Cmd{m.highlightChanges}
+		m.highlightChanges()
+		var cmds []tea.Cmd
 		if len(m.offScreenRows) > 0 {
 			cmds = append(cmds, func() tea.Msg {
 				return common.UpdateRevisionsSuccessMsg{}
@@ -1470,13 +1471,12 @@ func (m *Model) startSplit(intent intents.StartSplit) tea.Cmd {
 	return m.context.RunInteractiveCommand(jj.Split(commit.GetChangeId(), intent.Files, intent.IsParallel, intent.IsInteractive), common.Refresh)
 }
 
-func (m *Model) highlightChanges() tea.Msg {
+// highlightChanges marks the rows the last command's output reports as changed.
+func (m *Model) highlightChanges() {
 	if m.err != nil || m.output == "" {
-		return nil
+		return
 	}
-
-	changes := strings.SplitSeq(m.output, "\n")
-	for change := range changes {
+	for change := range strings.SplitSeq(m.output, "\n") {
 		if !strings.HasPrefix(change, " ") {
 			continue
 		}
@@ -1484,18 +1484,14 @@ func (m *Model) highlightChanges() tea.Msg {
 		if line == "" {
 			continue
 		}
-		parts := strings.Split(line, " ")
-		if len(parts) > 0 {
-			for i := range m.rows {
-				row := &m.rows[i]
-				if strings.HasPrefix(parts[0], row.Commit.GetChangeId()) {
-					row.IsAffected = true
-					break
-				}
+		prefix := strings.Split(line, " ")[0]
+		for i := range m.rows {
+			if strings.HasPrefix(prefix, m.rows[i].Commit.GetChangeId()) {
+				m.rows[i].IsAffected = true
+				break
 			}
 		}
 	}
-	return nil
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
