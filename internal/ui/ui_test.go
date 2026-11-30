@@ -2387,3 +2387,76 @@ func Test_DispatchScopes_HiddenPreviewKeepsToggleAndPassesScrollKeys(t *testing.
 	assert.Equal(t, "ui.preview", result.Scope)
 	assert.Equal(t, intents.PreviewScroll{Kind: intents.PreviewScrollDown}, result.Intent)
 }
+
+// deliverLikeBubbleTea runs cmd the way the Bubble Tea runtime does: a sequence
+// finishes each step, including every command of a batch, before the next one
+// starts, and each result is delivered to Update before the sequence goes on.
+// Commands returned by Update run after the current one has been delivered.
+func deliverLikeBubbleTea(model *Model, cmd tea.Cmd, onDeliver func(tea.Msg)) {
+	var pending []tea.Cmd
+	var run func(tea.Cmd)
+	run = func(c tea.Cmd) {
+		if c == nil {
+			return
+		}
+		msg := c()
+		if msg == nil {
+			return
+		}
+		if batch, ok := msg.(tea.BatchMsg); ok {
+			for _, b := range batch {
+				run(b)
+			}
+			return
+		}
+		if v := reflect.ValueOf(msg); v.Kind() == reflect.Slice && v.Type().Elem() == reflect.TypeFor[tea.Cmd]() {
+			for i := range v.Len() {
+				run(v.Index(i).Interface().(tea.Cmd))
+			}
+			return
+		}
+		onDeliver(msg)
+		if next := model.Update(msg); next != nil {
+			pending = append(pending, next)
+		}
+	}
+	run(cmd)
+	for len(pending) > 0 {
+		next := pending[0]
+		pending = pending[1:]
+		run(next)
+	}
+}
+
+func Test_Update_DispatchedOpenSquashHasMovedToParentWhenActionCompletes(t *testing.T) {
+	const twoRows = "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::abc123>><<log commit mutable:: >><<log commit mutable author email::author>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::def456>><<log commit mutable::>>\n" +
+		"<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::bcd234>><<log commit mutable:: >><<log commit mutable author email::author>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::efa567>><<log commit mutable::>>\n"
+
+	commandRunner := test.NewTestCommandRunner(t)
+	ctx := test.NewTestContext(commandRunner)
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(twoRows))
+	commandRunner.Expect(jj.BookmarkListAll())
+	commandRunner.Expect(jj.TagListAll())
+	commandRunner.Expect(jj.GitRemoteList())
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(&jj.Commit{ChangeId: "abc123", CommitId: "def456"}))).SetOutput([]byte("bcd234"))
+	defer commandRunner.Verify()
+
+	model := NewUI(ctx)
+	test.SimulateModel(model, model.revisions.Update(common.RefreshMsg{SelectedRevision: "abc123"}))
+	require.Equal(t, "abc123", model.revisions.SelectedRevision().GetChangeId())
+
+	cmd := model.Update(common.DispatchActionMsg{
+		Action:       "revisions.open_squash",
+		BuiltIn:      true,
+		CompletionID: "squash-1",
+	})
+	require.NotNil(t, cmd)
+
+	selectedAtCompletion := ""
+	deliverLikeBubbleTea(model, cmd, func(msg tea.Msg) {
+		if done, ok := msg.(common.ActionCompletedMsg); ok && done.ID == "squash-1" {
+			selectedAtCompletion = model.revisions.SelectedRevision().GetChangeId()
+		}
+	})
+	assert.Equal(t, "bcd234", selectedAtCompletion, "the parent must be selected before the action completes")
+}

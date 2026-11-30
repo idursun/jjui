@@ -137,6 +137,15 @@ type streamingReadyMsg struct {
 	output   string
 }
 
+type opLogIdMsg struct{ id string }
+
+type squashParentMsg struct {
+	tag    uint64
+	op     *squash.Operation
+	anchor *jj.Commit
+	parent string
+}
+
 type appendRowsBatchMsg struct {
 	rows    []parser.Row
 	hasMore bool
@@ -707,13 +716,19 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		m.err = msg.Err
 		return nil
 	case common.AutoRefreshMsg:
-		id, _ := m.context.RunCommandImmediate(jj.OpLogId(true))
-		currentOperationId := string(id)
-		log.Println("Previous operation ID:", m.previousOpLogId, "Current operation ID:", currentOperationId)
-		if currentOperationId != m.previousOpLogId {
-			m.previousOpLogId = currentOperationId
+		return func() tea.Msg {
+			id, _ := m.context.RunCommandImmediate(jj.OpLogId(true))
+			return opLogIdMsg{id: string(id)}
+		}
+	case opLogIdMsg:
+		log.Println("Previous operation ID:", m.previousOpLogId, "Current operation ID:", msg.id)
+		if msg.id != m.previousOpLogId {
+			m.previousOpLogId = msg.id
 			return common.RefreshAndKeepSelections
 		}
+		return nil
+	case squashParentMsg:
+		return m.moveSquashToParent(msg)
 	case common.UpdateRevisionsFailedMsg:
 		m.isLoading = false
 		return nil
@@ -1154,14 +1169,27 @@ func (m *Model) startSquash(intent intents.OpenSquash) tea.Cmd {
 		return nil
 	}
 
-	parent, _ := m.context.RunCommandImmediate(jj.GetParent(selected))
-	parentIdx := m.selectRevisionExact(string(parent))
-	if parentIdx != -1 {
+	op := squash.NewOperation(m.context, selected, m.SelectedRevision(), squash.WithFiles(intent.Files))
+	anchor, tag, ctx := m.SelectedRevision(), m.tag.Load(), m.context
+	lookup := func() tea.Msg {
+		parent, _ := ctx.RunCommandImmediate(jj.GetParent(selected))
+		return squashParentMsg{tag: tag, op: op, anchor: anchor, parent: string(parent)}
+	}
+	return tea.Batch(m.setBaseOperation(op), lookup)
+}
+
+// moveSquashToParent moves the cursor, and so the squash target, once the parent is known.
+func (m *Model) moveSquashToParent(msg squashParentMsg) tea.Cmd {
+	if msg.tag != m.tag.Load() || m.baseOp != operations.Operation(msg.op) || !m.SelectedRevision().Equal(msg.anchor) {
+		return nil
+	}
+	previous := m.SelectedRevision()
+	if parentIdx := m.selectRevisionExact(msg.parent); parentIdx != -1 {
 		m.SetCursor(parentIdx)
 	} else if m.cursor < len(m.rows)-1 {
 		m.SetCursor(m.cursor + 1)
 	}
-	return m.setBaseOperation(squash.NewOperation(m.context, selected, m.SelectedRevision(), squash.WithFiles(intent.Files)))
+	return m.operationSelectionChanged(previous)
 }
 
 func (m *Model) startRebase(intent intents.OpenRebase) tea.Cmd {

@@ -11,9 +11,11 @@ import (
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
+	"github.com/idursun/jjui/internal/ui/operations/squash"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestModel_highlightChanges(t *testing.T) {
@@ -610,4 +612,210 @@ func (m *Model) updateGraphRows(rows []parser.Row, selectedRevision string, requ
 	} else {
 		m.cursor = 0
 	}
+}
+
+// runApplyOnBaseOperation applies the active operation and runs its commands.
+func runApplyOnBaseOperation(t *testing.T, model *Model) {
+	t.Helper()
+	op, ok := model.baseOp.(interface {
+		HandleIntent(intents.Intent) (tea.Cmd, bool)
+	})
+	require.True(t, ok)
+	cmd, handled := op.HandleIntent(intents.Apply{})
+	require.True(t, handled)
+	batch, ok := cmd().(tea.BatchMsg)
+	require.True(t, ok)
+	for _, c := range batch {
+		if c != nil {
+			c()
+		}
+	}
+}
+
+func TestModel_OpenSquashTargetsParentWhenLoaded(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("9"))
+	commandRunner.Expect(jj.Squash(jj.NewSelectedRevisions(rows[0].Commit), "b", nil, false, false, false, false))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "a", true)
+
+	test.SimulateModel(model, model.Update(intents.OpenSquash{}))
+
+	runApplyOnBaseOperation(t, model)
+}
+
+func TestModel_OpenSquashTargetsNextRowWhenParentNotLoaded(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("missing"))
+	commandRunner.Expect(jj.Squash(jj.NewSelectedRevisions(rows[0].Commit), "b", nil, false, false, false, false))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "a", true)
+
+	test.SimulateModel(model, model.Update(intents.OpenSquash{}))
+
+	assert.Equal(t, 1, model.cursor)
+	runApplyOnBaseOperation(t, model)
+}
+
+func TestModel_OpenSquashStaysOnLastRowWhenParentNotLoaded(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[1].Commit))).SetOutput([]byte("missing"))
+	commandRunner.Expect(jj.Squash(jj.NewSelectedRevisions(rows[1].Commit), "b", nil, false, false, false, false))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "b", true)
+
+	test.SimulateModel(model, model.Update(intents.OpenSquash{}))
+
+	assert.Equal(t, 1, model.cursor)
+	runApplyOnBaseOperation(t, model)
+}
+
+func TestModel_NavigateToParentAndChild(t *testing.T) {
+	tests := []struct {
+		name      string
+		start     string
+		target    intents.NavigationTarget
+		expect    func(*test.CommandRunner)
+		output    string
+		wantIndex int
+	}{
+		{
+			name:   "parent",
+			start:  "a",
+			target: intents.TargetParent,
+			expect: func(r *test.CommandRunner) {
+				r.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("9"))
+			},
+			wantIndex: 1,
+		},
+		{
+			name:   "parent not loaded stays",
+			start:  "a",
+			target: intents.TargetParent,
+			expect: func(r *test.CommandRunner) {
+				r.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("nope"))
+			},
+			wantIndex: 0,
+		},
+		{
+			name:   "child",
+			start:  "b",
+			target: intents.TargetChild,
+			expect: func(r *test.CommandRunner) {
+				r.Expect(jj.GetFirstChild(rows[1].Commit)).SetOutput([]byte("8"))
+			},
+			wantIndex: 0,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			commandRunner := test.NewTestCommandRunner(t)
+			tc.expect(commandRunner)
+			defer commandRunner.Verify()
+
+			model := New(test.NewTestContext(commandRunner))
+			model.updateGraphRows(rows, tc.start, true)
+
+			test.SimulateModel(model, model.Update(intents.Navigate{Target: tc.target}))
+
+			assert.Equal(t, tc.wantIndex, model.cursor)
+		})
+	}
+}
+
+func TestModel_OpenSquashStartsOnSelectionAndFollowsParentWhenItArrives(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("9"))
+	commandRunner.Expect(jj.Squash(jj.NewSelectedRevisions(rows[0].Commit), "b", nil, false, false, false, false))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "a", true)
+
+	cmd := model.Update(intents.OpenSquash{})
+	assert.Equal(t, 0, model.cursor, "the lookup must not block the cursor move")
+	_, isSquash := model.baseOp.(*squash.Operation)
+	assert.True(t, isSquash, "the operation starts immediately")
+
+	test.SimulateModel(model, cmd)
+	assert.Equal(t, 1, model.cursor)
+	runApplyOnBaseOperation(t, model)
+}
+
+func TestModel_OpenSquashIgnoresParentWhenCursorMovedMeanwhile(t *testing.T) {
+	threeRows := append([]parser.Row{{Commit: &jj.Commit{ChangeId: "c", CommitId: "7"}}}, rows...)
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(threeRows[0].Commit))).SetOutput([]byte("9"))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(threeRows, "c", true)
+
+	cmd := model.Update(intents.OpenSquash{})
+	model.SetCursor(1)
+	test.SimulateModel(model, cmd)
+	assert.Equal(t, 1, model.cursor)
+}
+
+func TestModel_OpenSquashIgnoresParentAfterReload(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("9"))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "a", true)
+
+	cmd := model.Update(intents.OpenSquash{})
+	model.tag.Add(1)
+	test.SimulateModel(model, cmd)
+	assert.Equal(t, 0, model.cursor)
+}
+
+func TestModel_OpenSquashIgnoresParentAfterOperationReplaced(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte("9"))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(rows, "a", true)
+
+	cmd := model.Update(intents.OpenSquash{})
+	model.resetOperations()
+	test.SimulateModel(model, cmd)
+	assert.Equal(t, 0, model.cursor)
+}
+
+// refreshRecorder records RefreshMsg instead of reloading revisions.
+type refreshRecorder struct {
+	*Model
+	refreshes []common.RefreshMsg
+}
+
+func (r *refreshRecorder) Update(msg tea.Msg) tea.Cmd {
+	if refresh, ok := msg.(common.RefreshMsg); ok {
+		r.refreshes = append(r.refreshes, refresh)
+		return nil
+	}
+	return r.Model.Update(msg)
+}
+
+func TestModel_AutoRefreshRefreshesOnlyWhenOperationChanged(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.OpLogId(true)).SetOutput([]byte("op1"))
+	defer commandRunner.Verify()
+
+	model := &refreshRecorder{Model: New(test.NewTestContext(commandRunner))}
+
+	test.SimulateModel(model, func() tea.Msg { return common.AutoRefreshMsg{} })
+	assert.Equal(t, []common.RefreshMsg{{KeepSelections: true}}, model.refreshes)
+	assert.Equal(t, "op1", model.previousOpLogId)
+
+	test.SimulateModel(model, func() tea.Msg { return common.AutoRefreshMsg{} })
+	assert.Len(t, model.refreshes, 1, "unchanged operation id must not refresh")
 }
