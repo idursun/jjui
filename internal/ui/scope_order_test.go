@@ -61,6 +61,17 @@ func TestDispatchScopes_NoBookmarksView(t *testing.T) {
 	assert.NotEqual(t, -1, indexOf(names, "revisions"))
 }
 
+func TestDispatchScopes_BookmarksAbsentUnderAnotherPrimaryView(t *testing.T) {
+	model := newBookmarksModel(t)
+	model.revsetModel.Update(intents.RevsetBookmarksFocusRemotes{})
+	model.Update(intents.OpLogOpen{})
+
+	names := scopeNames(model)
+	assert.Equal(t, "oplog", names[0], "the oplog's keys come first")
+	assert.Equal(t, -1, indexOf(names, "revset.bookmarks"))
+	assert.Equal(t, -1, indexOf(names, "revset.bookmarks.remotes"))
+}
+
 func TestDispatchScopes_BookmarksAbsentOutsideNormalMode(t *testing.T) {
 	model := newBookmarksModel(t)
 	model.Update(intents.OpenRebase{Source: intents.RebaseSourceRevision, Target: intents.ModeTargetDestination})
