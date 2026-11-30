@@ -1,7 +1,6 @@
 package revisions
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -129,11 +128,6 @@ type ViewportScrollMsg struct {
 func newViewportScrollMsg(msg tea.MouseMsg) tea.Msg {
 	delta, horizontal := render.WheelDelta(msg)
 	return ViewportScrollMsg{Delta: delta, Horizontal: horizontal}
-}
-
-type updateRevisionsMsg struct {
-	rows []parser.Row
-	tag  uint64
 }
 
 type streamingReadyMsg struct {
@@ -733,29 +727,6 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			KeepSelections:   msg.KeepSelections,
 			SelectedRevision: msg.SelectedRevision,
 		}), m.activeModel().Update(msg))
-	case updateRevisionsMsg:
-		if msg.tag != m.tag.Load() {
-			return nil
-		}
-		previousSelectedRevision := m.SelectedRevision()
-		m.isLoading = false
-		reloadState := revisionReloadState{}
-		if m.pendingReload.tag == msg.tag {
-			reloadState = m.pendingReload
-			m.pendingReload = revisionReloadState{}
-		}
-		selectedRevision := reloadState.selectedRevision
-		if commitId, ok := m.followBookmark(msg.rows, reloadState.focusedBookmark); ok {
-			selectedRevision = commitId
-		}
-		m.updateGraphRows(msg.rows, selectedRevision, !reloadState.keepSelections)
-		cmds := []tea.Cmd{m.highlightChanges, func() tea.Msg {
-			return common.UpdateRevisionsSuccessMsg{}
-		}}
-		if cmd := m.operationSelectionChanged(previousSelectedRevision); cmd != nil {
-			cmds = append(cmds, cmd)
-		}
-		return tea.Batch(cmds...)
 	case streamingReadyMsg:
 		if msg.tag != m.tag.Load() {
 			if msg.streamer != nil {
@@ -1162,10 +1133,7 @@ func (m *Model) refresh(intent intents.Refresh) tea.Cmd {
 	if obj := m.focusedTextObject(); intent.SelectedRevision == "" && obj != nil && obj.Kind == textObjectBookmark {
 		m.pendingReload.focusedBookmark = obj
 	}
-	if config.Current.Revisions.LogBatching {
-		return tea.Batch(m.loadStreaming(m.context.CurrentRevset, currentTag), m.loadTrackingState(currentTag))
-	}
-	return tea.Batch(m.load(m.context.CurrentRevset, currentTag), m.loadTrackingState(currentTag))
+	return tea.Batch(m.loadStreaming(m.context.CurrentRevset, currentTag), m.loadTrackingState(currentTag))
 }
 
 func (m *Model) openDetails(_ intents.OpenDetails) tea.Cmd {
@@ -1530,35 +1498,6 @@ func (m *Model) highlightChanges() tea.Msg {
 	return nil
 }
 
-func (m *Model) updateGraphRows(rows []parser.Row, selectedRevision string, requestCursorView bool) {
-	if rows == nil {
-		rows = []parser.Row{}
-	}
-
-	currentSelectedRevision := selectedRevision
-	if cur := m.SelectedRevision(); currentSelectedRevision == "" && cur != nil {
-		currentSelectedRevision = cur.GetChangeId()
-	}
-	m.rows = rows
-
-	if len(m.rows) > 0 {
-		idx := m.selectRevisionExact(currentSelectedRevision)
-		if idx == -1 {
-			idx = m.selectRevisionExact("@")
-		}
-		if idx == -1 {
-			idx = 0
-		}
-		if requestCursorView {
-			m.SetCursor(idx)
-		} else {
-			m.cursor = idx
-		}
-	} else {
-		m.cursor = 0
-	}
-}
-
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false)
 	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false)
@@ -1620,23 +1559,6 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	// Reset the flag after ensuring cursor is visible
 	m.ensureCursorView = false
-}
-
-func (m *Model) load(revset string, tag uint64) tea.Cmd {
-	return func() tea.Msg {
-		output, err := m.context.RunCommandImmediate(jj.Log(revset, config.Current.Limit, m.context.JJConfig.Templates.Log))
-		if err != nil {
-			return common.UpdateRevisionsFailedMsg{
-				Err:    err,
-				Output: string(output),
-			}
-		}
-		rows := parser.ParseRows(bytes.NewReader(output))
-		return updateRevisionsMsg{
-			rows: rows,
-			tag:  tag,
-		}
-	}
 }
 
 func (m *Model) loadStreaming(revset string, tag uint64) tea.Cmd {

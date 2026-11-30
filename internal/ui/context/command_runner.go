@@ -177,6 +177,10 @@ func (c *StreamingCommand) Close() error {
 	c.once.Do(func() {
 		log.Println("closing streaming command")
 		pipeErr := c.ReadCloser.Close()
+		if c.cmd == nil {
+			err = pipeErr
+			return
+		}
 
 		if c.ctx.Err() != nil {
 			log.Println("killing process due to context cancellation")

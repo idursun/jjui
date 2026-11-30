@@ -327,7 +327,7 @@ func TestModel_UpdateRevisionsPreservesEvologSelection(t *testing.T) {
 	const tag uint64 = 1
 	model.tag.Store(tag)
 	model.pendingReload = revisionReloadState{tag: tag, selectedRevision: "9"}
-	cmd := model.Update(updateRevisionsMsg{rows: rows, tag: tag})
+	cmd := model.Update(appendRowsBatchMsg{rows: rows, tag: tag})
 	test.SimulateModel(model, cmd)
 
 	selected, ok := model.Selection().Highlighted.(common.SelectedCommit)
@@ -355,7 +355,7 @@ func TestModel_UpdateRevisionsRefreshesDetailsSelection(t *testing.T) {
 	const tag uint64 = 1
 	model.tag.Store(tag)
 	model.pendingReload = revisionReloadState{tag: tag, selectedRevision: "a"}
-	cmd := model.Update(updateRevisionsMsg{rows: newRows, tag: tag})
+	cmd := model.Update(appendRowsBatchMsg{rows: newRows, tag: tag})
 	test.SimulateModel(model, cmd)
 
 	selected, ok := model.Selection().Highlighted.(common.SelectedFile)
@@ -374,7 +374,7 @@ func TestModel_UpdateRevisionsPreservesViewportOnKeepSelectionRefresh(t *testing
 	const tag uint64 = 1
 	model.tag.Store(tag)
 	model.pendingReload = revisionReloadState{tag: tag, selectedRevision: "a", keepSelections: true}
-	cmd := model.Update(updateRevisionsMsg{rows: rows, tag: tag})
+	cmd := model.Update(appendRowsBatchMsg{rows: rows, tag: tag})
 	test.SimulateModel(model, cmd)
 
 	assert.Equal(t, 0, model.cursor)
@@ -577,8 +577,37 @@ func TestModel_PlainRefreshKeepsTheSelectionOfTheRefreshItSupersedes(t *testing.
 
 	model.refresh(intents.Refresh{SelectedRevision: "b"})
 	model.refresh(intents.Refresh{})
-	cmd := model.Update(updateRevisionsMsg{rows: rows, tag: model.tag.Load()})
+	cmd := model.Update(appendRowsBatchMsg{rows: rows, tag: model.tag.Load()})
 	test.SimulateModel(model, cmd)
 
 	assert.Equal(t, 1, model.cursor)
+}
+
+func (m *Model) updateGraphRows(rows []parser.Row, selectedRevision string, requestCursorView bool) {
+	if rows == nil {
+		rows = []parser.Row{}
+	}
+
+	currentSelectedRevision := selectedRevision
+	if cur := m.SelectedRevision(); currentSelectedRevision == "" && cur != nil {
+		currentSelectedRevision = cur.GetChangeId()
+	}
+	m.rows = rows
+
+	if len(m.rows) > 0 {
+		idx := m.selectRevisionExact(currentSelectedRevision)
+		if idx == -1 {
+			idx = m.selectRevisionExact("@")
+		}
+		if idx == -1 {
+			idx = 0
+		}
+		if requestCursorView {
+			m.SetCursor(idx)
+		} else {
+			m.cursor = idx
+		}
+	} else {
+		m.cursor = 0
+	}
 }

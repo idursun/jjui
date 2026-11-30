@@ -1225,7 +1225,7 @@ func TestModel_RefreshFollowsTheFocusedBookmark(t *testing.T) {
 	model.focusedObjectKind = textObjectBookmark
 
 	model.refresh(intents.Refresh{})
-	model.Update(updateRevisionsMsg{rows: jumpRows(t, jumpLogRow("c", "main")+jumpLogRow("a", "")+jumpLogRow("b", "")), tag: model.tag.Load()})
+	test.SimulateModel(model, model.Update(appendRowsBatchMsg{rows: jumpRows(t, jumpLogRow("c", "main")+jumpLogRow("a", "")+jumpLogRow("b", "")), tag: model.tag.Load()}))
 
 	assert.Equal(t, 0, model.cursor)
 	assert.Equal(t, "c", model.SelectedRevision().GetChangeId())
@@ -1251,7 +1251,7 @@ func TestModel_RefreshKeepsTheRevisionWhenTheFocusedBookmarkIsGone(t *testing.T)
 	model.focusedObjectKind = textObjectBookmark
 
 	model.refresh(intents.Refresh{})
-	model.Update(updateRevisionsMsg{rows: jumpRows(t, jumpLogRow("c", "")+jumpLogRow("a", "")+jumpLogRow("b", "")), tag: model.tag.Load()})
+	test.SimulateModel(model, model.Update(appendRowsBatchMsg{rows: jumpRows(t, jumpLogRow("c", "")+jumpLogRow("a", "")+jumpLogRow("b", "")), tag: model.tag.Load()}))
 
 	assert.Equal(t, "b", model.SelectedRevision().GetChangeId())
 }

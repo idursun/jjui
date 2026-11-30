@@ -90,7 +90,7 @@ func (t *CommandRunner) RunCommandStreaming(_ context.Context, args []string) (*
 	reader, err := t.RunCommandImmediate(args)
 	return &appContext.StreamingCommand{
 		ReadCloser: io.NopCloser(bytes.NewReader(reader)),
-		ErrPipe:    nil,
+		ErrPipe:    io.NopCloser(bytes.NewReader(nil)),
 	}, err
 }
 

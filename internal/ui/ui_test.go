@@ -195,9 +195,6 @@ func dispatchAction(model *Model, action keybindings.Action, args map[string]any
 
 func newModelWithRevision(t *testing.T, commandRunner *test.CommandRunner) (*appContext.MainContext, *Model) {
 	t.Helper()
-	origLogBatching := config.Current.Revisions.LogBatching
-	t.Cleanup(func() { config.Current.Revisions.LogBatching = origLogBatching })
-	config.Current.Revisions.LogBatching = false
 
 	ctx := test.NewTestContext(commandRunner)
 	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
@@ -296,12 +293,6 @@ func TestWrapperView_ForwardsCursorFromRenderedFrame(t *testing.T) {
 }
 
 func TestWrapperView_ClearsCursorWhenInlineDescribeCloses(t *testing.T) {
-	origLogBatching := config.Current.Revisions.LogBatching
-	defer func() {
-		config.Current.Revisions.LogBatching = origLogBatching
-	}()
-	config.Current.Revisions.LogBatching = false
-
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
@@ -645,12 +636,6 @@ func Test_Update_GlobalBindingsFromConfigOverrideLegacyGlobalKeys(t *testing.T) 
 }
 
 func Test_Update_RevisionsEscClearsCheckedSelections_WithDefaultBindings(t *testing.T) {
-	origLogBatching := config.Current.Revisions.LogBatching
-	defer func() {
-		config.Current.Revisions.LogBatching = origLogBatching
-	}()
-	config.Current.Revisions.LogBatching = false
-
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
@@ -1593,12 +1578,6 @@ func Test_Update_ChangeIdKeysWorkTheFileList(t *testing.T) {
 	const statusOutput = "<<file status_char::M>><<file:: >><<file display_diff_path::file.txt>>\n"
 	const logOutput = "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::child>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::childcommit>><<log commit mutable::>>\n"
 
-	origLogBatching := config.Current.Revisions.LogBatching
-	defer func() {
-		config.Current.Revisions.LogBatching = origLogBatching
-	}()
-	config.Current.Revisions.LogBatching = false
-
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
@@ -1637,12 +1616,6 @@ func Test_Update_ChangeIdKeysWorkTheFileList(t *testing.T) {
 func Test_Update_RefreshReloadsTheFilesUnderTheChangeId(t *testing.T) {
 	const logOutput = "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::child>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::childcommit>><<log commit mutable::>>\n"
 
-	origLogBatching := config.Current.Revisions.LogBatching
-	defer func() {
-		config.Current.Revisions.LogBatching = origLogBatching
-	}()
-	config.Current.Revisions.LogBatching = false
-
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
@@ -1669,12 +1642,6 @@ func Test_Update_LuaDetailsCloseJumpParentOpenDetailsSequencesActions(t *testing
 	const statusOutput = "<<file status_char::M>><<file:: >><<file display_diff_path::file.txt>>\n"
 	const logOutput = "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::child>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::childcommit>><<log commit mutable::>>\n" +
 		"<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::parent>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::parentcommit>><<log commit mutable::>>\n"
-
-	origLogBatching := config.Current.Revisions.LogBatching
-	defer func() {
-		config.Current.Revisions.LogBatching = origLogBatching
-	}()
-	config.Current.Revisions.LogBatching = false
 
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
@@ -2369,9 +2336,6 @@ func Test_Update_QuitFromEvolog(t *testing.T) {
 }
 
 func TestFileView_JumpToChangeSelectsItInTheLog(t *testing.T) {
-	origLogBatching := config.Current.Revisions.LogBatching
-	t.Cleanup(func() { config.Current.Revisions.LogBatching = origLogBatching })
-	config.Current.Revisions.LogBatching = false
 
 	runner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(runner)
