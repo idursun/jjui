@@ -5,7 +5,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -87,26 +86,16 @@ func (o *SetTagOperation) Init() tea.Cmd {
 	return textinput.Blink
 }
 
-func (o *SetTagOperation) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	content := o.viewContent()
-	w, h := lipgloss.Size(content)
-	rect := layout.Rect(box.R.Min.X, box.R.Min.Y, w, h)
-	dl.AddDraw(rect, content, 0)
-	dl.SetCursorInRect(o.input.Cursor(), rect, 0, 0)
+func (o *SetTagOperation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != o.revision {
+		return
+	}
+	tb.Cursor(o.input.Cursor()).Write(o.viewContent()).Styled(" ", o.input.Styles().Focused.Text)
 }
 
-func (o *SetTagOperation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeCommitId || commit.GetChangeId() != o.revision {
-		return ""
-	}
-	return o.viewContent() + o.input.Styles().Focused.Text.Render(" ")
-}
+func (o *SetTagOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
 
-func (o *SetTagOperation) InlineCursor(commit *jj.Commit, pos operations.RenderPosition) *tea.Cursor {
-	if pos != operations.RenderBeforeCommitId || commit.GetChangeId() != o.revision {
-		return nil
-	}
-	return o.input.Cursor()
+func (o *SetTagOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func (o *SetTagOperation) Name() string {

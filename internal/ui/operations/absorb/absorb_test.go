@@ -220,7 +220,7 @@ func Test_RenderShowsSourceMarker(t *testing.T) {
 	defer commandRunner.Verify()
 
 	op := newTestOperation(t, commandRunner)
-	out := op.Render(source, operations.RenderBeforeChangeId)
+	out := test.RenderInline(op, source, operations.AnchorBeforeChangeId)
 	assert.Contains(t, out, "<< absorb >>")
 }
 

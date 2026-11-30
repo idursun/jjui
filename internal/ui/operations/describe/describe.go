@@ -20,11 +20,10 @@ import (
 )
 
 var (
-	_ operations.Operation         = (*Operation)(nil)
-	_ operations.EmbeddedOperation = (*Operation)(nil)
-	_ common.Editable              = (*Operation)(nil)
-	_ common.ScopeProvider         = (*Operation)(nil)
-	_ common.StateProvider         = (*Operation)(nil)
+	_ operations.Operation = (*Operation)(nil)
+	_ common.Editable      = (*Operation)(nil)
+	_ common.ScopeProvider = (*Operation)(nil)
+	_ common.StateProvider = (*Operation)(nil)
 )
 
 type Operation struct {
@@ -63,23 +62,10 @@ func (o *Operation) Scopes() []common.Scope {
 	})
 }
 
-func (o *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderOverDescription {
-		return ""
-	}
-	view := resizeInput(o.input, 80, 0).View()
-	if o.confirmation != nil {
-		view = lipgloss.JoinVertical(lipgloss.Left, view, o.confirmation.View())
-	}
-	return view
-}
+func (o *Operation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (o *Operation) CanEmbed(_ *jj.Commit, pos operations.RenderPosition) bool {
-	return pos == operations.RenderOverDescription
-}
-
-func (o *Operation) EmbeddedHeight(commit *jj.Commit, pos operations.RenderPosition, width int) int {
-	if !o.CanEmbed(commit, pos) {
+func (o *Operation) BlockHeight(_ *jj.Commit, slot operations.Slot, width int) int {
+	if slot != operations.SlotOverDescription {
 		return 0
 	}
 	return resizeInput(newInput(o.input.Value()), width, 0).Height() + o.confirmationHeight()
@@ -228,7 +214,8 @@ func (o *Operation) Init() tea.Cmd {
 	return nil
 }
 
-func (o *Operation) ViewRect(dl *render.DisplayContext, box layout.Box) {
+func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, area layout.Rectangle) {
+	box := layout.Box{R: area}
 	confirmationHeight := o.confirmationHeight()
 	o.input = resizeInput(o.input, box.R.Dx(), max(box.R.Dy()-confirmationHeight, 0))
 	input := o.input

@@ -61,8 +61,6 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (m *Model) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
-
 func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	switch intent.(type) {
 	case intents.StartAceJump:
@@ -107,29 +105,30 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (m *Model) Render(commit *jj.Commit, renderPosition operations.RenderPosition) string {
-	if renderPosition != operations.RenderBeforeChangeId {
-		return ""
+func (m *Model) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
 	}
 	sourceMarker := theme.DefaultPalette.Get("set_parents", "", "source_marker", false)
 	targetMarker := theme.DefaultPalette.Get("set_parents", "", "target_marker", false)
 	dimmedStyle := theme.DefaultPalette.Get("set_parents", "", "dimmed", false)
 
-	if slices.Contains(m.toAdd, commit.GetChangeId()) {
-		return sourceMarker.Render("<< add >>")
+	changeId := commit.GetChangeId()
+	switch {
+	case slices.Contains(m.toAdd, changeId):
+		tb.Styled("<< add >>", sourceMarker)
+	case m.toRemove[changeId]:
+		tb.Styled("<< remove >>", sourceMarker)
+	case slices.Contains(m.parents, changeId):
+		tb.Styled("<< parent >>", dimmedStyle)
+	case changeId == m.target.GetChangeId():
+		tb.Styled("<< to >>", targetMarker)
 	}
-	if m.toRemove[commit.GetChangeId()] {
-		return sourceMarker.Render("<< remove >>")
-	}
-
-	if slices.Contains(m.parents, commit.GetChangeId()) {
-		return dimmedStyle.Render("<< parent >>")
-	}
-	if commit.GetChangeId() == m.target.GetChangeId() {
-		return targetMarker.Render("<< to >>")
-	}
-	return ""
 }
+
+func (m *Model) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (m *Model) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {}
 
 func (m *Model) Name() string {
 	return "set parents"

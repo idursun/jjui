@@ -152,21 +152,24 @@ func (m *MoveBookmarkOperation) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (m *MoveBookmarkOperation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
+func (m *MoveBookmarkOperation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (m *MoveBookmarkOperation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderPositionBefore || m.target == nil || commit == nil || m.target.GetChangeId() != commit.GetChangeId() {
-		return ""
+func (m *MoveBookmarkOperation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot != operations.SlotBefore || m.target == nil || commit == nil || m.target.GetChangeId() != commit.GetChangeId() {
+		return 0
 	}
-	parts := []string{
-		m.styles.targetMarker.Render("<< onto >>"),
-		m.styles.dimmed.Render(" move bookmark "),
-		m.styles.changeId.Render(strings.Join(m.bookmarkNames, ", ")),
-	}
+	return 1
+}
+
+func (m *MoveBookmarkOperation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0).
+		Styled("<< onto >>", m.styles.targetMarker).
+		Styled(" move bookmark ", m.styles.dimmed).
+		Styled(strings.Join(m.bookmarkNames, ", "), m.styles.changeId)
 	if m.directionTarget == commit.GetChangeId() && (m.direction == moveBackwards || m.direction == moveSideways) {
-		parts = append(parts, m.styles.dimmed.Render(" "+string(m.direction)))
+		tb.Styled(" "+string(m.direction), m.styles.dimmed)
 	}
-	return lipgloss.JoinHorizontal(lipgloss.Left, parts...)
+	tb.Done()
 }
 
 func (m *MoveBookmarkOperation) Name() string {

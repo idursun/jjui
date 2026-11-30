@@ -91,22 +91,16 @@ func (o *confirmationTrackingOp) HandleIntent(intent intents.Intent) (tea.Cmd, b
 	return nil, false
 }
 
-func (o *confirmationTrackingOp) Update(msg tea.Msg) tea.Cmd                      { return nil }
-func (o *confirmationTrackingOp) Init() tea.Cmd                                   { return nil }
-func (o *confirmationTrackingOp) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
+func (o *confirmationTrackingOp) Update(msg tea.Msg) tea.Cmd { return nil }
+func (o *confirmationTrackingOp) Init() tea.Cmd              { return nil }
 func (o *confirmationTrackingOp) Scopes() []common.Scope {
 	return []common.Scope{{Name: "revisions.details.confirmation", Leak: common.LeakNone, Handler: o}}
 }
-func (o *confirmationTrackingOp) IsEditing() bool { return true }
-func (o *confirmationTrackingOp) Name() string    { return "details" }
-func (o *confirmationTrackingOp) Render(_ *jj.Commit, _ operations.RenderPosition) string {
-	return ""
-}
-func (o *confirmationTrackingOp) RenderToDisplayContext(_ *render.DisplayContext, _ *jj.Commit, _ operations.RenderPosition, _ layout.Rectangle, _ layout.Position) int {
-	return 0
-}
-func (o *confirmationTrackingOp) DesiredHeight(_ *jj.Commit, _ operations.RenderPosition) int {
-	return 0
+func (o *confirmationTrackingOp) IsEditing() bool                                                 { return true }
+func (o *confirmationTrackingOp) Name() string                                                    { return "details" }
+func (o *confirmationTrackingOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+func (o *confirmationTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int                { return 0 }
+func (o *confirmationTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func TestHandleIntent_DetailsConfirmationMoveDoesNotMoveRevisionsCursor(t *testing.T) {
@@ -137,22 +131,16 @@ func (o *applyTrackingOp) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (o *applyTrackingOp) Update(msg tea.Msg) tea.Cmd                      { return nil }
-func (o *applyTrackingOp) Init() tea.Cmd                                   { return nil }
-func (o *applyTrackingOp) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
+func (o *applyTrackingOp) Update(msg tea.Msg) tea.Cmd { return nil }
+func (o *applyTrackingOp) Init() tea.Cmd              { return nil }
 func (o *applyTrackingOp) Scopes() []common.Scope {
 	return []common.Scope{{Name: "revisions.squash", Leak: common.LeakAll, Handler: o}}
 }
-func (o *applyTrackingOp) IsEditing() bool { return true }
-func (o *applyTrackingOp) Name() string    { return "squash" }
-func (o *applyTrackingOp) Render(_ *jj.Commit, _ operations.RenderPosition) string {
-	return ""
-}
-func (o *applyTrackingOp) RenderToDisplayContext(_ *render.DisplayContext, _ *jj.Commit, _ operations.RenderPosition, _ layout.Rectangle, _ layout.Position) int {
-	return 0
-}
-func (o *applyTrackingOp) DesiredHeight(_ *jj.Commit, _ operations.RenderPosition) int {
-	return 0
+func (o *applyTrackingOp) IsEditing() bool                                                 { return true }
+func (o *applyTrackingOp) Name() string                                                    { return "squash" }
+func (o *applyTrackingOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+func (o *applyTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int                { return 0 }
+func (o *applyTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func TestHandleIntent_ApplyArgsFlowToOperation(t *testing.T) {

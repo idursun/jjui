@@ -189,19 +189,16 @@ func rankCandidates(revision string, logOrder []*jj.Commit, bookmarks []jj.Bookm
 	return candidates
 }
 
-func (s *SetBookmarkOperation) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	content := s.viewContent()
-	w, h := lipgloss.Size(content)
-	rect := layout.Rect(box.R.Min.X, box.R.Min.Y, w, h)
-	dl.AddDraw(rect, content, 0)
-	dl.SetCursorInRect(s.name.Cursor(), rect, 0, 0)
+func (s *SetBookmarkOperation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != s.revision {
+		return
+	}
+	tb.Cursor(s.name.Cursor()).Write(s.viewContent()+s.preview()).Styled(" ", s.name.Styles().Focused.Text)
 }
 
-func (s *SetBookmarkOperation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeCommitId || commit.GetChangeId() != s.revision {
-		return ""
-	}
-	return s.viewContent() + s.preview() + s.name.Styles().Focused.Text.Render(" ")
+func (s *SetBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (s *SetBookmarkOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 // preview names the bookmark that would move here.
@@ -222,16 +219,17 @@ func (s *SetBookmarkOperation) preview() string {
 }
 
 // RenderSegment reverses the bookmark that would move.
-func (s *SetBookmarkOperation) RenderSegment(style lipgloss.Style, segment *screen.Segment, row parser.Row) string {
+func (s *SetBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() == s.revision || !segment.HasLabel("name") {
-		return ""
+		return false
 	}
 	name := jj.UnquoteRefName(segment.Text)
 	chosen := s.chosen()
 	if chosen == nil || chosen.name != name || localBookmarkSegment(row, name) != segment {
-		return ""
+		return false
 	}
-	return style.Reverse(true).Render(segment.Text)
+	tb.Styled(segment.Text, style.Reverse(true))
+	return true
 }
 
 // chosen is the candidate the input names, or the nearest one while it is empty.
@@ -243,13 +241,6 @@ func (s *SetBookmarkOperation) chosen() *bookmarkCandidate {
 		}
 	}
 	return nil
-}
-
-func (s *SetBookmarkOperation) InlineCursor(commit *jj.Commit, pos operations.RenderPosition) *tea.Cursor {
-	if pos != operations.RenderBeforeCommitId || commit.GetChangeId() != s.revision {
-		return nil
-	}
-	return s.name.Cursor()
 }
 
 func (s *SetBookmarkOperation) Name() string {

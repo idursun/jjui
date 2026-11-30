@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -100,82 +99,81 @@ func (r *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (r *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
+func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
+	}
+	sourceMarker := theme.DefaultPalette.Get("duplicate", "", "source_marker", false)
+	changeId := commit.GetChangeId()
+	switch {
+	case r.From.Contains(commit):
+		tb.Styled("<< duplicate >>", sourceMarker)
+	case r.Target == intents.ModeTargetInsert && r.InsertStart != nil && r.InsertStart.GetChangeId() == changeId:
+		tb.Styled("<< after this >>", sourceMarker)
+	case r.Target == intents.ModeTargetInsert && r.To != nil && r.To.GetChangeId() == changeId:
+		tb.Styled("<< before this >>", sourceMarker)
+	}
+}
+
+// targetSlot is where the line describing the duplicate goes.
+func (r *Operation) targetSlot() operations.Slot {
+	if r.Target == intents.ModeTargetBefore || r.Target == intents.ModeTargetInsert {
+		return operations.SlotAfter
+	}
+	return operations.SlotBefore
+}
+
+func (r *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot == r.targetSlot() && r.To != nil && r.To.GetChangeId() == commit.GetChangeId() {
+		return 1
+	}
+	return 0
+}
+
+func (r *Operation) targetVerb() string {
+	switch r.Target {
+	case intents.ModeTargetDestination:
+		return "onto"
+	case intents.ModeTargetAfter:
+		return "after"
+	case intents.ModeTargetBefore:
+		return "before"
+	case intents.ModeTargetInsert:
+		return "insert"
+	}
+	return ""
+}
+
+func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	changeIdStyle := theme.DefaultPalette.Get("duplicate", "", "change_id", false)
 	dimmedStyle := theme.DefaultPalette.Get("duplicate", "", "dimmed", false)
-	sourceMarker := theme.DefaultPalette.Get("duplicate", "", "source_marker", false)
 	targetMarkerStyle := theme.DefaultPalette.Get("duplicate", "", "target_marker", false)
 
-	if pos == operations.RenderBeforeChangeId {
-		changeId := commit.GetChangeId()
-		if r.From.Contains(commit) {
-			return sourceMarker.Render("<< duplicate >>")
-		}
-		if r.Target == intents.ModeTargetInsert && r.InsertStart != nil && r.InsertStart.GetChangeId() == changeId {
-			return sourceMarker.Render("<< after this >>")
-		}
-		if r.Target == intents.ModeTargetInsert && r.To != nil && r.To.GetChangeId() == changeId {
-			return sourceMarker.Render("<< before this >>")
-		}
-		return ""
-	}
-	expectedPos := operations.RenderPositionBefore
-	if r.Target == intents.ModeTargetBefore || r.Target == intents.ModeTargetInsert {
-		expectedPos = operations.RenderPositionAfter
-	}
-
-	if pos != expectedPos {
-		return ""
-	}
-
-	isSelected := r.To != nil && r.To.GetChangeId() == commit.GetChangeId()
-	if !isSelected {
-		return ""
-	}
-
-	var ret string
-	if r.Target == intents.ModeTargetDestination {
-		ret = "onto"
-	}
-	if r.Target == intents.ModeTargetAfter {
-		ret = "after"
-	}
-	if r.Target == intents.ModeTargetBefore {
-		ret = "before"
-	}
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
 	if r.Target == intents.ModeTargetInsert {
-		ret = "insert"
+		tb.Styled("<< insert >>", targetMarkerStyle).
+			Write(" ").
+			Styled("duplicate ", dimmedStyle).
+			Styled(strings.Join(r.From.GetIds(), " "), changeIdStyle).
+			Styled(" between ", dimmedStyle).
+			Styled(r.InsertStart.GetChangeId(), changeIdStyle).
+			Styled(" and ", dimmedStyle).
+			Styled(r.To.GetChangeId(), changeIdStyle).
+			Done()
+		return
 	}
-
-	if r.Target == intents.ModeTargetInsert {
-		return lipgloss.JoinHorizontal(
-			lipgloss.Left,
-			targetMarkerStyle.Render("<< insert >>"),
-			" ",
-			dimmedStyle.Render("duplicate "),
-			changeIdStyle.Render(strings.Join(r.From.GetIds(), " ")),
-			dimmedStyle.Render(" between "),
-			changeIdStyle.Render(r.InsertStart.GetChangeId()),
-			dimmedStyle.Render(" and "),
-			changeIdStyle.Render(r.To.GetChangeId()),
-		)
-	}
-
-	return lipgloss.JoinHorizontal(
-		lipgloss.Left,
-		targetMarkerStyle.Render("<< "+ret+" >>"),
-		dimmedStyle.Render(" duplicate "),
-		changeIdStyle.Render(strings.Join(r.From.GetIds(), " ")),
-		dimmedStyle.Render("", ret, ""),
-		changeIdStyle.Render(r.To.GetChangeId()),
-	)
+	verb := r.targetVerb()
+	tb.Styled("<< "+verb+" >>", targetMarkerStyle).
+		Styled(" duplicate ", dimmedStyle).
+		Styled(strings.Join(r.From.GetIds(), " "), changeIdStyle).
+		Styled(" "+verb+" ", dimmedStyle).
+		Styled(r.To.GetChangeId(), changeIdStyle).
+		Done()
 }
 
 func (r *Operation) Name() string {
 	return "duplicate"
 }
-
-func (r *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
 
 func (r *Operation) targetArg() string {
 	if strings.TrimSpace(r.targetName) != "" {

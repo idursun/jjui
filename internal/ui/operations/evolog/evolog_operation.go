@@ -44,7 +44,6 @@ const (
 )
 
 var _ operations.Operation = (*Operation)(nil)
-var _ operations.EmbeddedOperation = (*Operation)(nil)
 var _ common.Overlay = (*Operation)(nil)
 var _ common.ScopeProvider = (*Operation)(nil)
 var _ common.SelectionProvider = (*Operation)(nil)
@@ -214,53 +213,37 @@ func (o *Operation) Selection() common.SelectionSnapshot {
 	}
 }
 
-func (o *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if o.mode == restoreMode && pos == operations.RenderPositionBefore && o.target != nil && o.target.GetChangeId() == commit.GetChangeId() {
+func (o *Operation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-		dimmedStyle := theme.DefaultPalette.Get("evolog", "", "dimmed", false)
-		commitIdStyle := theme.DefaultPalette.Get("evolog", "", "commit_id", false)
-		changeIdStyle := theme.DefaultPalette.Get("evolog", "", "change_id", false)
-		markerStyle := theme.DefaultPalette.Get("evolog", "", "target_marker", false)
-
-		selectedCommitId := o.getSelectedEvolog().CommitId
-		return lipgloss.JoinHorizontal(0,
-			markerStyle.Render("<< restore >>"),
-			dimmedStyle.PaddingLeft(1).Render("restore from "),
-			commitIdStyle.Render(selectedCommitId),
-			dimmedStyle.Render(" into "),
-			changeIdStyle.Render(o.target.GetChangeId()),
-		)
-	}
-
-	// if we are in restore mode, we don't render evolog list
-	if o.mode == restoreMode {
-		return ""
-	}
-
-	isSelected := commit.GetChangeId() == o.revision.GetChangeId()
-	if !isSelected || pos != operations.RenderPositionAfter {
-		return ""
-	}
-	return ""
-}
-
-func (o *Operation) CanEmbed(commit *jj.Commit, pos operations.RenderPosition) bool {
-	isSelected := commit.GetChangeId() == o.revision.GetChangeId()
-	return isSelected && pos == operations.RenderPositionAfter && o.mode == selectMode
-}
-
-func (o *Operation) EmbeddedHeight(commit *jj.Commit, pos operations.RenderPosition, _ int) int {
-	if !o.CanEmbed(commit, pos) {
-		return 0
-	}
-	if len(o.rows) == 0 {
+func (o *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	switch {
+	case o.mode == restoreMode && slot == operations.SlotBefore && o.target != nil && o.target.GetChangeId() == commit.GetChangeId():
 		return 1
+	case o.mode == selectMode && slot == operations.SlotAfter && commit.GetChangeId() == o.revision.GetChangeId():
+		if len(o.rows) == 0 {
+			return 1
+		}
+		total := 0
+		for _, row := range o.rows {
+			total += len(row.Lines)
+		}
+		return total
 	}
-	total := 0
-	for _, row := range o.rows {
-		total += len(row.Lines)
+	return 0
+}
+
+func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, slot operations.Slot, rect layout.Rectangle) {
+	if slot == operations.SlotAfter {
+		o.renderList(dl, layout.Box{R: rect})
+		return
 	}
-	return total
+	dl.Text(rect.Min.X, rect.Min.Y, 0).
+		Styled("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false)).
+		Styled("restore from ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).PaddingLeft(1)).
+		Styled(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false)).
+		Styled(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
+		Styled(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false)).
+		Done()
 }
 
 func (o *Operation) Name() string {
@@ -290,7 +273,7 @@ func NewOperation(context *context.MainContext, revision *jj.Commit) *Operation 
 	return o
 }
 
-func (o *Operation) ViewRect(dl *render.DisplayContext, box layout.Box) {
+func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	rect := box.R
 	ensureCursorVisible := o.ensureCursorView
 

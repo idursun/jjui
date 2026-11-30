@@ -140,12 +140,12 @@ func TestSwapKeepsTargetMarkerAfterSelectionSync(t *testing.T) {
 
 	selectRevision(op, oldTarget)
 
-	assert.Contains(t, op.Render(oldTarget, operations.RenderPositionBefore), "<< from >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "from"}, operations.RenderPositionBefore), "<< to >>")
+	assert.Contains(t, test.RenderBlock(op, oldTarget, operations.SlotBefore, 80), "<< from >>")
+	assert.Contains(t, test.RenderBlock(op, &jj.Commit{ChangeId: "from"}, operations.SlotBefore, 80), "<< to >>")
 
 	selectRevision(op, &jj.Commit{ChangeId: "next"})
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "next"}, operations.RenderPositionBefore), "<< from >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "from"}, operations.RenderPositionBefore), "<< to >>")
+	assert.Contains(t, test.RenderBlock(op, &jj.Commit{ChangeId: "next"}, operations.SlotBefore, 80), "<< from >>")
+	assert.Contains(t, test.RenderBlock(op, &jj.Commit{ChangeId: "from"}, operations.SlotBefore, 80), "<< to >>")
 }
 
 func selectRevision(op *Operation, commit *jj.Commit) {

@@ -20,6 +20,7 @@ type textSegment struct {
 	text    string
 	style   lipgloss.Style
 	onClick tea.Msg
+	cursor  *tea.Cursor
 }
 
 type layoutSegment struct {
@@ -28,6 +29,7 @@ type layoutSegment struct {
 	width    int
 	rendered string
 	onClick  tea.Msg
+	cursor   *tea.Cursor
 }
 
 func (dl *DisplayContext) Text(x, y, z int) *TextBuilder {
@@ -63,6 +65,15 @@ func (tb *TextBuilder) Clickable(text string, style lipgloss.Style, onClick tea.
 	return tb
 }
 
+// Cursor places the frame cursor, offset by its own position, where the next
+// text would be written.
+func (tb *TextBuilder) Cursor(cursor *tea.Cursor) *TextBuilder {
+	if cursor != nil {
+		tb.segments = append(tb.segments, textSegment{cursor: cursor})
+	}
+	return tb
+}
+
 func (tb *TextBuilder) Measure() (int, int) {
 	_, width, height := tb.layout()
 	return width, height
@@ -71,6 +82,10 @@ func (tb *TextBuilder) Measure() (int, int) {
 func (tb *TextBuilder) Done() {
 	segs, _, _ := tb.layout()
 	for _, seg := range segs {
+		if seg.cursor != nil {
+			tb.dl.SetCursorAt(seg.cursor, tb.x+seg.x, tb.y+seg.y)
+			continue
+		}
 		segRect := layout.Rect(tb.x+seg.x, tb.y+seg.y, seg.width, 1)
 		tb.dl.AddDraw(segRect, seg.rendered, tb.z)
 		if seg.onClick != nil {
@@ -80,13 +95,17 @@ func (tb *TextBuilder) Done() {
 }
 
 func (tb *TextBuilder) layout() ([]layoutSegment, int, int) {
-	var segments []layoutSegment
+	var segments, cursors []layoutSegment
 	maxWidth := 0
 	row := 0
 	col := 0
 	hasContent := false
 
 	for _, seg := range tb.segments {
+		if seg.cursor != nil {
+			cursors = append(cursors, layoutSegment{x: col, y: row, cursor: seg.cursor})
+			continue
+		}
 		parts := strings.Split(seg.text, "\n")
 		for i, part := range parts {
 			if i > 0 {
@@ -123,8 +142,8 @@ func (tb *TextBuilder) layout() ([]layoutSegment, int, int) {
 	}
 
 	if !hasContent {
-		return nil, 0, 0
+		return cursors, 0, 0
 	}
 
-	return segments, maxWidth, row + 1
+	return append(segments, cursors...), maxWidth, row + 1
 }

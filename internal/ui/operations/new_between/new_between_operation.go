@@ -83,16 +83,13 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (o *Operation) ViewRect(dl *render.DisplayContext, box layout.Box) {}
-
-func (o *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeChangeId {
-		return ""
+func (o *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
 	}
 
 	sourceMarkerStyle := theme.DefaultPalette.Get("new", "", "source_marker", false)
 	targetMarkerStyle := theme.DefaultPalette.Get("new", "", "target_marker", false)
-	isInsertAfter := o.insertAfter.Contains(commit)
 	isInsertBefore := false
 	if len(o.insertBefore.Revisions) > 0 {
 		isInsertBefore = o.insertBefore.Contains(commit)
@@ -100,13 +97,16 @@ func (o *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) str
 		isInsertBefore = o.current != nil && o.current.GetChangeId() == commit.GetChangeId()
 	}
 
-	if isInsertAfter {
-		return sourceMarkerStyle.Render("<< after this >>")
+	if o.insertAfter.Contains(commit) {
+		tb.Styled("<< after this >>", sourceMarkerStyle)
+	} else if isInsertBefore {
+		tb.Styled("<< before this >>", targetMarkerStyle)
 	}
-	if isInsertBefore {
-		return targetMarkerStyle.Render("<< before this >>")
-	}
-	return ""
+}
+
+func (o *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (o *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func (o *Operation) Name() string {

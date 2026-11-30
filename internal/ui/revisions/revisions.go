@@ -188,7 +188,7 @@ func (m *Model) Len() int {
 	return len(m.rows)
 }
 
-func (m *Model) activeModel() common.ImmediateModel {
+func (m *Model) activeModel() interface{ Update(tea.Msg) tea.Cmd } {
 	if len(m.layers) > 0 {
 		return m.layers[len(m.layers)-1]
 	}
@@ -255,9 +255,9 @@ func (m *Model) QueryState(name string) (any, bool) {
 	if !ok {
 		return nil, false
 	}
-	query := func(model common.ImmediateModel) (any, bool) {
-		op, ok := model.(operations.Operation)
-		if !ok || op.Name() != module {
+	query := func(model any) (any, bool) {
+		named, ok := model.(interface{ Name() string })
+		if !ok || named.Name() != module {
 			return nil, false
 		}
 		provider, ok := model.(common.StateProvider)
@@ -1594,23 +1594,6 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	var segRenderer operations.SegmentRenderer
 	if sr, ok := m.activeModel().(operations.SegmentRenderer); ok {
 		segRenderer = sr
-	}
-
-	// Let the base operation contribute frame-level draws before the list unless
-	// it is rendered inside the selected revision. Embedded operations register
-	// draw and mouse state when the list renderer calls ViewRect with the row
-	// rectangle; rendering them here would register a second, viewport-relative
-	// set of interactions.
-	rendersEmbedded := false
-	if embedded, ok := m.baseOperation().(operations.EmbeddedOperation); ok {
-		if commit := m.SelectedRevision(); commit != nil {
-			rendersEmbedded = embedded.CanEmbed(commit, operations.RenderPositionBefore) ||
-				embedded.CanEmbed(commit, operations.RenderPositionAfter) ||
-				embedded.CanEmbed(commit, operations.RenderOverDescription)
-		}
-	}
-	if !rendersEmbedded {
-		renderOp.ViewRect(dl, box)
 	}
 
 	// Render to DisplayContext

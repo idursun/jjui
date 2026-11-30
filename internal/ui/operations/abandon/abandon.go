@@ -81,8 +81,6 @@ func (a *Operation) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (a *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
-
 func (a *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	switch intent := intent.(type) {
 	case intents.StartAceJump:
@@ -110,26 +108,30 @@ func (a *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (a *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeChangeId {
-		return ""
+func (a *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
 	}
 
 	sourceMarkerStyle := theme.DefaultPalette.Get("abandon", "", "source_marker", false)
 	if a.selections.has(commit.GetChangeId(), selectionTypeDescendants) {
-		return sourceMarkerStyle.Render("<< abandon descendants of >>")
+		tb.Styled("<< abandon descendants of >>", sourceMarkerStyle)
+	} else if a.selections.has(commit.GetChangeId(), selectionTypeRevision) {
+		tb.Styled("<< abandon >>", sourceMarkerStyle)
 	}
-	if a.selections.has(commit.GetChangeId(), selectionTypeRevision) {
-		return sourceMarkerStyle.Render("<< abandon >>")
-	}
-	return ""
 }
 
-func (a *Operation) RenderSegment(currentStyle lipgloss.Style, segment *screen.Segment, row parser.Row) string {
+func (a *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (a *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
+}
+
+func (a *Operation) RenderSegment(tb *render.TextBuilder, currentStyle lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || !a.selectedRevisions.Contains(row.Commit) {
-		return ""
+		return false
 	}
-	return currentStyle.Strikethrough(true).Render(segment.Text)
+	tb.Styled(segment.Text, currentStyle.Strikethrough(true))
+	return true
 }
 
 func (a *Operation) refreshSelectedRevisionsCmd() tea.Cmd {

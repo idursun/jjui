@@ -105,11 +105,9 @@ func (s *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (s *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
-
-func (s *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeChangeId {
-		return ""
+func (s *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
 	}
 	sourceMarkerStyle := theme.DefaultPalette.Get("squash", "", "source_marker", false)
 	targetMarkerStyle := theme.DefaultPalette.Get("squash", "", "target_marker", false)
@@ -120,7 +118,8 @@ func (s *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) str
 		if s.useDestinationMessage {
 			marker = "<< use this message >>"
 		}
-		return targetMarkerStyle.Render(marker)
+		tb.Styled(marker, targetMarkerStyle)
+		return
 	}
 	sourceIds := s.from.GetIds()
 	if slices.Contains(sourceIds, commit.ChangeId) {
@@ -131,9 +130,13 @@ func (s *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) str
 		if s.interactive {
 			marker += " (interactive)"
 		}
-		return sourceMarkerStyle.Render(marker)
+		tb.Styled(marker, sourceMarkerStyle)
 	}
-	return ""
+}
+
+func (s *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (s *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func (s *Operation) Name() string {

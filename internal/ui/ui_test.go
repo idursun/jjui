@@ -32,6 +32,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/input"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
+	"github.com/idursun/jjui/internal/ui/operations"
 	"github.com/idursun/jjui/internal/ui/operations/details"
 	"github.com/idursun/jjui/internal/ui/operations/target_picker"
 	"github.com/idursun/jjui/internal/ui/render"
@@ -1968,12 +1969,12 @@ func Test_Update_DetailsFilterUsesDefaultBindingsAndClearsBeforeClose(t *testing
 	}
 	model.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	assert.False(t, op.IsEditing())
-	assert.Contains(t, test.Stripped(test.RenderImmediate(op, 40, 2)), "/ new")
+	assert.Contains(t, test.Stripped(test.RenderBlock(op, op.Current, operations.SlotAfter, 40)), "/ new")
 
 	cmd := model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	assert.Nil(t, cmd, "first esc should clear the applied filter")
 	assert.False(t, model.revisions.InNormalMode())
-	assert.NotContains(t, test.Stripped(test.RenderImmediate(op, 40, 2)), "/ new")
+	assert.NotContains(t, test.Stripped(test.RenderBlock(op, op.Current, operations.SlotAfter, 40)), "/ new")
 
 	cmd = model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	require.NotNil(t, cmd, "second esc should close details")

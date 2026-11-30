@@ -39,9 +39,9 @@ func TestApplyUsesCurrentRevisionAsInsertBeforeWhenNothingIsPinned(t *testing.T)
 	require.NotEmpty(t, msgs)
 	_, closed := msgs[0].(common.CloseViewMsg)
 	assert.True(t, closed, "operation should close before running new")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "after-1"}, operations.RenderBeforeChangeId), "<< after this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "after-2"}, operations.RenderBeforeChangeId), "<< after this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "current"}, operations.RenderBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "after-1"}, operations.AnchorBeforeChangeId), "<< after this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "after-2"}, operations.AnchorBeforeChangeId), "<< after this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "current"}, operations.AnchorBeforeChangeId), "<< before this >>")
 }
 
 func TestRenderShowsInsertAfterMarkerBeforeFallbackInsertBeforeMarker(t *testing.T) {
@@ -51,7 +51,7 @@ func TestRenderShowsInsertAfterMarkerBeforeFallbackInsertBeforeMarker(t *testing
 		&jj.Commit{ChangeId: "current"},
 	)
 
-	marker := op.Render(&jj.Commit{ChangeId: "current"}, operations.RenderBeforeChangeId)
+	marker := test.RenderInline(op, &jj.Commit{ChangeId: "current"}, operations.AnchorBeforeChangeId)
 	assert.Contains(t, marker, "<< after this >>")
 	assert.NotContains(t, marker, "<< before this >>")
 }
@@ -105,10 +105,10 @@ func TestApplyUsesPinnedInsertBeforeRevisions(t *testing.T) {
 
 	test.SimulateModel(op, cmd)
 
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "after-1"}, operations.RenderBeforeChangeId), "<< after this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "after-2"}, operations.RenderBeforeChangeId), "<< after this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "before-1"}, operations.RenderBeforeChangeId), "<< before this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "before-2"}, operations.RenderBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "after-1"}, operations.AnchorBeforeChangeId), "<< after this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "after-2"}, operations.AnchorBeforeChangeId), "<< after this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "before-1"}, operations.AnchorBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "before-2"}, operations.AnchorBeforeChangeId), "<< before this >>")
 }
 
 func TestSelectionChangeUpdatesFallbackInsertBeforeWhenNothingIsPinned(t *testing.T) {
@@ -130,8 +130,8 @@ func TestSelectionChangeUpdatesFallbackInsertBeforeWhenNothingIsPinned(t *testin
 	})
 	require.Nil(t, cmd)
 
-	assert.NotContains(t, op.Render(&jj.Commit{ChangeId: "initial"}, operations.RenderBeforeChangeId), "<< before this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "selected"}, operations.RenderBeforeChangeId), "<< before this >>")
+	assert.NotContains(t, test.RenderInline(op, &jj.Commit{ChangeId: "initial"}, operations.AnchorBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "selected"}, operations.AnchorBeforeChangeId), "<< before this >>")
 
 	cmd, handled := op.HandleIntent(intents.Apply{})
 	require.True(t, handled)
@@ -163,8 +163,8 @@ func TestPinnedInsertBeforeIgnoresSelectionChangesUntilPinsAreCleared(t *testing
 	})
 	require.Nil(t, cmd)
 
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "pinned"}, operations.RenderBeforeChangeId), "<< before this >>")
-	assert.NotContains(t, op.Render(&jj.Commit{ChangeId: "selected"}, operations.RenderBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "pinned"}, operations.AnchorBeforeChangeId), "<< before this >>")
+	assert.NotContains(t, test.RenderInline(op, &jj.Commit{ChangeId: "selected"}, operations.AnchorBeforeChangeId), "<< before this >>")
 
 	cmd, handled = op.HandleIntent(intents.Apply{})
 	require.True(t, handled)
@@ -200,8 +200,8 @@ func TestTogglingPinnedRevisionAgainReturnsToCurrentSelectionFallback(t *testing
 	})
 	require.Nil(t, cmd)
 
-	assert.NotContains(t, op.Render(&jj.Commit{ChangeId: "pinned"}, operations.RenderBeforeChangeId), "<< before this >>")
-	assert.Contains(t, op.Render(&jj.Commit{ChangeId: "selected"}, operations.RenderBeforeChangeId), "<< before this >>")
+	assert.NotContains(t, test.RenderInline(op, &jj.Commit{ChangeId: "pinned"}, operations.AnchorBeforeChangeId), "<< before this >>")
+	assert.Contains(t, test.RenderInline(op, &jj.Commit{ChangeId: "selected"}, operations.AnchorBeforeChangeId), "<< before this >>")
 
 	cmd, handled = op.HandleIntent(intents.Apply{})
 	require.True(t, handled)
@@ -245,8 +245,8 @@ func TestRenderIgnoresOtherPositions(t *testing.T) {
 		&jj.Commit{ChangeId: "before"},
 	)
 
-	assert.Empty(t, op.Render(&jj.Commit{ChangeId: "after"}, operations.RenderPositionBefore))
-	assert.Empty(t, op.Render(&jj.Commit{ChangeId: "before"}, operations.RenderPositionBefore))
+	assert.Empty(t, test.RenderBlock(op, &jj.Commit{ChangeId: "after"}, operations.SlotBefore, 80))
+	assert.Empty(t, test.RenderBlock(op, &jj.Commit{ChangeId: "before"}, operations.SlotBefore, 80))
 }
 
 func TestName(t *testing.T) {

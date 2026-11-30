@@ -25,11 +25,11 @@ func (n *Default) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (n *Default) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
+func (n *Default) RenderInline(*render.TextBuilder, *jj.Commit, Anchor) {}
 
-func (n *Default) Render(*jj.Commit, RenderPosition) string {
-	return ""
-}
+func (n *Default) BlockHeight(*jj.Commit, Slot, int) int { return 0 }
+
+func (n *Default) RenderBlock(*render.DisplayContext, *jj.Commit, Slot, layout.Rectangle) {}
 
 func (n *Default) Name() string {
 	return "normal"

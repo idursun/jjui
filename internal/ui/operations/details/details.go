@@ -35,12 +35,11 @@ const (
 )
 
 var (
-	_ operations.Operation         = (*Operation)(nil)
-	_ operations.EmbeddedOperation = (*Operation)(nil)
-	_ common.Editable              = (*Operation)(nil)
-	_ common.Overlay               = (*Operation)(nil)
-	_ common.ScopeProvider         = (*Operation)(nil)
-	_ common.SelectionProvider     = (*Operation)(nil)
+	_ operations.Operation     = (*Operation)(nil)
+	_ common.Editable          = (*Operation)(nil)
+	_ common.Overlay           = (*Operation)(nil)
+	_ common.ScopeProvider     = (*Operation)(nil)
+	_ common.SelectionProvider = (*Operation)(nil)
 )
 
 // FileChecks is the store of checked files, owned by the caller and keyed by change id.
@@ -357,11 +356,11 @@ func (s *Operation) selectedFile(file jj.FileName) context.SelectedFile {
 	}
 }
 
-func (s *Operation) ViewRect(dl *render.DisplayContext, box layout.Box) {
+func (s *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
 	background := lipgloss.NewStyle().Background(textStyle.GetBackground())
-	dl.AddFill(box.R, ' ', background, 0)
-	s.renderIntoRect(dl, box.R)
+	dl.AddFill(rect, ' ', background, 0)
+	s.renderIntoRect(dl, rect)
 }
 
 func (s *Operation) setSelectedRevision(commit *jj.Commit) tea.Cmd {
@@ -381,17 +380,11 @@ func (s *Operation) setSelectedRevision(commit *jj.Commit) tea.Cmd {
 	return nil
 }
 
-func (s *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	return ""
-}
+func (s *Operation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (s *Operation) CanEmbed(commit *jj.Commit, pos operations.RenderPosition) bool {
+func (s *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
 	isSelected := s.Current != nil && s.Current.GetChangeId() == commit.GetChangeId()
-	return isSelected && pos == operations.RenderPositionAfter
-}
-
-func (s *Operation) EmbeddedHeight(commit *jj.Commit, pos operations.RenderPosition, _ int) int {
-	if !s.CanEmbed(commit, pos) {
+	if !isSelected || slot != operations.SlotAfter {
 		return 0
 	}
 	contentHeight := max(s.VisibleLen(), 1)

@@ -73,8 +73,6 @@ func (o *Operation) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-func (o *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
-
 func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	switch intent.(type) {
 	case intents.StartAceJump:
@@ -136,21 +134,24 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (o *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos != operations.RenderBeforeChangeId {
-		return ""
+func (o *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
 	}
 	sourceMarkerStyle := theme.DefaultPalette.Get("absorb", "", "source_marker", false)
 	targetMarkerStyle := theme.DefaultPalette.Get("absorb", "", "target_marker", false)
 
 	changeId := commit.GetChangeId()
 	if changeId == o.source.GetChangeId() {
-		return sourceMarkerStyle.Render("<< absorb >>")
+		tb.Styled("<< absorb >>", sourceMarkerStyle)
+	} else if o.targets[changeId] {
+		tb.Styled("<< into >>", targetMarkerStyle)
 	}
-	if o.targets[changeId] {
-		return targetMarkerStyle.Render("<< into >>")
-	}
-	return ""
+}
+
+func (o *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (o *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 func (o *Operation) Name() string {

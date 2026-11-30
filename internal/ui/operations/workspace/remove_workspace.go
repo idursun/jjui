@@ -16,7 +16,6 @@ import (
 )
 
 var _ operations.Operation = (*RemoveWorkspaceOperation)(nil)
-var _ operations.EmbeddedOperation = (*RemoveWorkspaceOperation)(nil)
 var _ common.Editable = (*RemoveWorkspaceOperation)(nil)
 var _ common.ScopeProvider = (*RemoveWorkspaceOperation)(nil)
 
@@ -88,23 +87,17 @@ func (r *RemoveWorkspaceOperation) Init() tea.Cmd {
 	return nil
 }
 
-func (r *RemoveWorkspaceOperation) CanEmbed(commit *jj.Commit, pos operations.RenderPosition) bool {
-	return pos == operations.RenderPositionAfter && commit.GetChangeId() == r.revision
-}
+func (r *RemoveWorkspaceOperation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (r *RemoveWorkspaceOperation) EmbeddedHeight(commit *jj.Commit, pos operations.RenderPosition, _ int) int {
-	if !r.CanEmbed(commit, pos) {
+func (r *RemoveWorkspaceOperation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot != operations.SlotAfter || commit.GetChangeId() != r.revision {
 		return 0
 	}
 	return lipgloss.Height(r.confirmation.View())
 }
 
-func (r *RemoveWorkspaceOperation) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	r.confirmation.ViewRect(dl, box)
-}
-
-func (r *RemoveWorkspaceOperation) Render(*jj.Commit, operations.RenderPosition) string {
-	return ""
+func (r *RemoveWorkspaceOperation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
+	r.confirmation.ViewRect(dl, layout.Box{R: rect})
 }
 
 func (r *RemoveWorkspaceOperation) Name() string {

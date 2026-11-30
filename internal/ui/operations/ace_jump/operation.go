@@ -5,7 +5,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -17,7 +16,6 @@ import (
 )
 
 var (
-	_ operations.Operation       = (*Operation)(nil)
 	_ operations.SegmentRenderer = (*Operation)(nil)
 	_ common.Editable            = (*Operation)(nil)
 	_ common.ScopeProvider       = (*Operation)(nil)
@@ -58,13 +56,14 @@ func NewOperation(setCursor func(int), getItemFn func(index int) parser.Row, fir
 	}
 }
 
-func (o *Operation) RenderSegment(currentStyle lipgloss.Style, segment *screen.Segment, row parser.Row) string {
-	style := currentStyle
-	if aceIdx := o.aceJumpIndex(segment.Text, row); aceIdx > -1 {
-		mid := lipgloss.NewRange(aceIdx, aceIdx+1, style.Reverse(true))
-		return lipgloss.StyleRanges(style.Render(segment.Text), mid)
+func (o *Operation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+	aceIdx := o.aceJumpIndex(segment.Text, row)
+	if aceIdx < 0 {
+		return false
 	}
-	return ""
+	text := segment.Text
+	tb.Styled(text[:aceIdx], style).Styled(text[aceIdx:aceIdx+1], style.Reverse(true)).Styled(text[aceIdx+1:], style)
+	return true
 }
 
 func (o *Operation) aceJumpIndex(text string, row parser.Row) int {
@@ -132,10 +131,6 @@ func (o *Operation) Update(msg tea.Msg) tea.Cmd {
 }
 
 func (o *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
-
-func (o *Operation) Render(*jj.Commit, operations.RenderPosition) string {
-	return ""
-}
 
 func (o *Operation) findAceKeys() *AceJump {
 	aj := NewAceJump()

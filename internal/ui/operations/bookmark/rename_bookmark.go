@@ -95,35 +95,25 @@ func (r *RenameBookmarkOperation) Init() tea.Cmd {
 	return textinput.Blink
 }
 
-func (r *RenameBookmarkOperation) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	content := r.styledContent(theme.DefaultPalette.Get("revisions", "", "text", false))
-	w, h := lipgloss.Size(content)
-	rect := layout.Rect(box.R.Min.X, box.R.Min.Y, w, h)
-	dl.AddDraw(rect, content, 0)
-	dl.SetCursorInRect(r.name.Cursor(), rect, 0, 0)
+func (r *RenameBookmarkOperation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+
+func (r *RenameBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (r *RenameBookmarkOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (r *RenameBookmarkOperation) Render(*jj.Commit, operations.RenderPosition) string {
-	return ""
-}
-
-func (r *RenameBookmarkOperation) RenderSegment(style lipgloss.Style, segment *screen.Segment, row parser.Row) string {
+func (r *RenameBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() != r.revision || segment != localBookmarkSegment(row, r.oldName) {
-		return ""
+		return false
 	}
-	content := r.styledContent(style)
-	if content == "" {
+	tb.Cursor(r.name.Cursor())
+	if content := r.styledContent(style); content != "" {
+		tb.Write(content)
+	} else {
 		// An emptied name still needs a cell for the cursor.
-		return style.Render(" ")
+		tb.Styled(" ", style)
 	}
-	return content
-}
-
-func (r *RenameBookmarkOperation) InlineCursor(commit *jj.Commit, pos operations.RenderPosition) *tea.Cursor {
-	if pos != operations.RenderOverSegment || commit.GetChangeId() != r.revision {
-		return nil
-	}
-	return r.name.Cursor()
+	return true
 }
 
 // localBookmarkSegment finds the segment naming the local bookmark. A remote

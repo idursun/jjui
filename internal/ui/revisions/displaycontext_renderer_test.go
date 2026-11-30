@@ -18,6 +18,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/operations/bookmark"
 	"github.com/idursun/jjui/internal/ui/operations/describe"
 	"github.com/idursun/jjui/internal/ui/operations/details"
+	"github.com/idursun/jjui/internal/ui/operations/workspace"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
@@ -33,13 +34,17 @@ func (o beforeMarkerOperation) Init() tea.Cmd { return nil }
 
 func (o beforeMarkerOperation) Update(tea.Msg) tea.Cmd { return nil }
 
-func (o beforeMarkerOperation) ViewRect(*render.DisplayContext, layout.Box) {}
+func (o beforeMarkerOperation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (o beforeMarkerOperation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
-	if pos == operations.RenderPositionBefore && commit.GetChangeId() == o.changeID {
-		return o.content
+func (o beforeMarkerOperation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot == operations.SlotBefore && commit.GetChangeId() == o.changeID {
+		return 1
 	}
-	return ""
+	return 0
+}
+
+func (o beforeMarkerOperation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
+	dl.Text(rect.Min.X, rect.Min.Y, 0).Write(o.content).Done()
 }
 
 func (o beforeMarkerOperation) Name() string { return "before.marker" }
@@ -214,10 +219,9 @@ func TestDisplayContextRenderer_SetBookmarkRegistersInlineCursor(t *testing.T) {
 	cursor := dl.Cursor()
 	require.NotNil(t, cursor)
 
-	inlineCursor := op.InlineCursor(row.Commit, operations.RenderBeforeCommitId)
-	require.NotNil(t, inlineCursor)
-	assert.Equal(t, viewRect.R.Min.X+1+inlineCursor.Position.X, cursor.Position.X)
-	assert.Equal(t, viewRect.R.Min.Y+inlineCursor.Position.Y, cursor.Position.Y)
+	// After the "|" gutter, at the end of "main".
+	assert.Equal(t, viewRect.R.Min.X+1+len("main"), cursor.Position.X)
+	assert.Equal(t, viewRect.R.Min.Y, cursor.Position.Y)
 }
 
 func TestDisplayContextRenderer_SetBookmarkInputGoesBeforeLabelledCommitId(t *testing.T) {
@@ -328,4 +332,29 @@ func TestDisplayContextRenderer_ScrollsToFocusedObjectPastTheRightEdge(t *testin
 	require.NotNil(t, cursor)
 	assert.Equal(t, 4+30-len("(conflict)"), cursor.Position.X, "the cursor moves with the content")
 	assert.Equal(t, 1, cursor.Position.Y)
+}
+
+func TestDisplayContextRenderer_RenameWorkspaceCursorFollowsTheNamesBeforeIt(t *testing.T) {
+	row := parser.Row{
+		Commit: &jj.Commit{ChangeId: "abc", CommitId: "def"},
+		Lines: []*parser.GraphRowLine{{
+			Gutter:   parser.GraphGutter{Segments: []*screen.Segment{{Text: "|"}}},
+			Segments: []*screen.Segment{{Text: "a@ dev@ b@", Labels: []string{"working_copies"}}},
+			Flags:    parser.Revision,
+		}},
+	}
+	op := workspace.NewRenameWorkspaceOperation(test.NewTestContext(test.NewTestCommandRunner(t)), "abc", "/root", "dev")
+
+	r := NewDisplayContextRenderer()
+	dl := render.NewDisplayContext()
+	r.Render(dl, []parser.Row{row}, 0, layout.NewBox(layout.Rect(5, 3, 40, 2)), op, op, false, "", true)
+
+	cursor := dl.Cursor()
+	require.NotNil(t, cursor)
+	assert.Equal(t, 5+len("|a@ dev"), cursor.Position.X)
+	assert.Equal(t, 3, cursor.Position.Y)
+
+	buf := render.NewScreenBuffer(45, 5)
+	dl.Render(buf)
+	assert.Contains(t, ansi.Strip(strings.Split(buf.Render(), "\n")[3]), "|a@ dev@ b@")
 }

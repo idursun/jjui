@@ -31,7 +31,7 @@ func TestMoveBookmarkOperation_PassesAllowBackwardsUnlessForward(t *testing.T) {
 			op := NewMoveBookmarkOperation(test.NewTestContext(commandRunner), []string{"main", "dev"}, nil)
 			test.SimulateModel(op, op.SetSelectedRevision(target))
 
-			marker := test.Stripped(op.Render(target, operations.RenderPositionBefore))
+			marker := test.Stripped(test.RenderBlock(op, target, operations.SlotBefore, 80))
 			if tc.label == "" {
 				assert.NotContains(t, marker, "backwards")
 				assert.NotContains(t, marker, "sideways")

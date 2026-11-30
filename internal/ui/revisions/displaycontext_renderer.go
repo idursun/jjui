@@ -129,14 +129,10 @@ func (r *DisplayContextRenderer) Render(
 		item := items[cursor]
 		if item.Commit != nil {
 			contentWidth := r.itemContentWidth(item, viewRect.R.Dx())
-			embeddedHeight := r.embeddedHeight(operation, item.Commit, operations.RenderPositionAfter, contentWidth)
+			embeddedHeight := operation.BlockHeight(item.Commit, operations.SlotAfter, contentWidth)
 			embeddedOffset := 0
 			pinRow := false
-
-			beforeHeight := 0
-			if before := operation.Render(item.Commit, operations.RenderPositionBefore); before != "" {
-				beforeHeight = renderedHeight(before)
-			}
+			beforeHeight := r.beforeHeight(operation, item, viewRect.R.Dx())
 
 			if embeddedHeight > 0 {
 				// Bias the viewport upward so embedded after-views get useful space.
@@ -147,7 +143,7 @@ func (r *DisplayContextRenderer) Render(
 						break
 					}
 				}
-			} else if embeddedHeight = r.embeddedHeight(operation, item.Commit, operations.RenderOverDescription, contentWidth); embeddedHeight > 0 {
+			} else if embeddedHeight = operation.BlockHeight(item.Commit, operations.SlotOverDescription, contentWidth); embeddedHeight > 0 {
 				// Bias the viewport upward for inline description editors too.
 				// Keep the row pinned after wheel scrolling so the embedded view gets the visible height.
 				pinRow = true
@@ -241,7 +237,7 @@ func (r *DisplayContextRenderer) focusedObjectColumns(
 		segmentRenderer: segmentRenderer,
 		SearchText:      quickSearch,
 	}
-	columns := ir.renderLine(scratch.Text(0, 0, 0), item.Lines[o.line], 0, 0)
+	columns := ir.renderLine(scratch.Text(0, 0, 0), item.Lines[o.line])
 	start := screenColumn(columns, o.x)
 	return start, start + o.width, true
 }
@@ -256,21 +252,13 @@ func (r *DisplayContextRenderer) calculateItemHeight(
 	// Base height from the item's lines
 	height := len(item.Lines)
 
-	if operation != nil && item.Commit != nil {
-		before := operation.Render(item.Commit, operations.RenderPositionBefore)
-		if before != "" {
-			height += renderedHeight(before)
-		}
-	}
+	height += r.beforeHeight(operation, item, viewWidth)
 
 	// Add operation height if item is selected and operation exists
-	if isSelected && operation != nil {
+	if isSelected && operation != nil && item.Commit != nil {
 		contentWidth := r.itemContentWidth(item, viewWidth)
 
-		overlayHeight := r.embeddedHeight(operation, item.Commit, operations.RenderOverDescription, contentWidth)
-		if overlayHeight <= 0 {
-			overlayHeight = renderedHeight(operation.Render(item.Commit, operations.RenderOverDescription))
-		}
+		overlayHeight := operation.BlockHeight(item.Commit, operations.SlotOverDescription, contentWidth)
 		if overlayHeight > 0 {
 			descriptionLines := 0
 			for _, line := range item.Lines {
@@ -281,10 +269,7 @@ func (r *DisplayContextRenderer) calculateItemHeight(
 			height = height - descriptionLines + overlayHeight
 		}
 
-		afterHeight := r.afterHeight(operation, item, contentWidth)
-		if afterHeight > 0 {
-			height += afterHeight
-		}
+		height += operation.BlockHeight(item.Commit, operations.SlotAfter, contentWidth)
 	}
 
 	return height
@@ -314,76 +299,23 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 		SearchText:      quickSearch,
 	}
 
-	// Handle operation rendering for before section
-	if operation != nil && item.Commit != nil {
-		before := operation.Render(item.Commit, operations.RenderPositionBefore)
-		if before != "" {
-			// Render before section
-			lines := strings.Split(before, "\n")
-			extended := parser.GraphGutter{}
-			if item.Previous != nil {
-				extended = item.Previous.Extend()
-			}
-
-			for _, line := range lines {
-				if y >= rect.Max.Y {
-					break
-				}
-
-				lineRect := layout.Rect(rect.Min.X, y, rect.Dx(), 1)
-				r.renderOperationLine(dl, lineRect, extended, line)
-				y++
-			}
-		}
+	if height := r.beforeHeight(operation, item, rect.Dx()); height > 0 {
+		y += r.renderBlock(dl, operation, item.Commit, operations.SlotBefore, beforeGutter(item), rect, y, height)
 	}
 
 	// If we render an "after" operation (e.g. details) we defer elided markers so
 	// the operation can be inserted before elided markers (keeping them "between" commits).
-	insertAfterBeforeElided := false
-	if isSelected && operation != nil {
-		if afterHeight := r.afterHeight(operation, item, rect.Dx()); afterHeight > 0 {
-			insertAfterBeforeElided = true
-		} else if after := operation.Render(item.Commit, operations.RenderPositionAfter); after != "" {
-			insertAfterBeforeElided = true
-		}
+	afterHeight := 0
+	if isSelected && operation != nil && item.Commit != nil {
+		afterHeight = operation.BlockHeight(item.Commit, operations.SlotAfter, r.itemContentWidth(item, rect.Dx()))
 	}
+	insertAfterBeforeElided := afterHeight > 0
 
 	renderAfter := func() {
-		// Handle operation rendering for after section
-		if !isSelected || operation == nil || item.Commit.IsRoot() {
+		if afterHeight == 0 || item.Commit.IsRoot() {
 			return
 		}
-
-		contentRect, extended, gutterWidth := r.itemContentRect(item, rect, y)
-		height := r.renderEmbeddedOperation(dl, operation, item.Commit, operations.RenderPositionAfter, contentRect)
-
-		if height > 0 {
-			// Render gutters for each line
-			for i := range height {
-				gutterContent := r.renderGutter(extended)
-				gutterRect := layout.Rect(rect.Min.X, y+i, gutterWidth, 1)
-				dl.AddDraw(gutterRect, gutterContent, 0)
-			}
-			y += height
-			return
-		}
-
-		// Fall back to string-based rendering
-		after := operation.Render(item.Commit, operations.RenderPositionAfter)
-		if after == "" {
-			return
-		}
-
-		lines := strings.SplitSeq(after, "\n")
-		for line := range lines {
-			if y >= rect.Max.Y {
-				break
-			}
-
-			lineRect := layout.Rect(rect.Min.X, y, rect.Dx(), 1)
-			r.renderOperationLine(dl, lineRect, extended, line)
-			y++
-		}
+		y += r.renderBlock(dl, operation, item.Commit, operations.SlotAfter, item.Extend(), rect, y, afterHeight)
 	}
 
 	var objects []textObject
@@ -451,7 +383,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 			dl.AddHighlight(lineRect, r.selectedStyle, 1)
 		}
 		tb := dl.Text(lineRect.Min.X, lineRect.Min.Y, 0)
-		columns := ir.renderLine(tb, line, lineRect.Min.X, lineRect.Min.Y)
+		columns := ir.renderLine(tb, line)
 		tb.Done()
 		for _, o := range objects {
 			if o.line == i && o.width > 0 {
@@ -528,48 +460,53 @@ func isDescriptionLine(line *parser.GraphRowLine) bool {
 	return line.Flags&parser.Description == parser.Description && line.Flags&parser.Revision != parser.Revision
 }
 
-func (r *DisplayContextRenderer) embeddedHeight(
-	operation operations.Operation,
-	commit *jj.Commit,
-	pos operations.RenderPosition,
-	width int,
-) int {
-	embedded, ok := operation.(operations.EmbeddedOperation)
-	if !ok || !embedded.CanEmbed(commit, pos) {
+// beforeGutter is the graph gutter continuing from the row above, which the
+// lines before a row sit under.
+func beforeGutter(item parser.Row) parser.GraphGutter {
+	if item.Previous == nil {
+		return parser.GraphGutter{}
+	}
+	return item.Previous.Extend()
+}
+
+func gutterWidth(gutter parser.GraphGutter) int {
+	width := 0
+	for _, segment := range gutter.Segments {
+		width += render.StringWidth(segment.Text)
+	}
+	return width
+}
+
+func (r *DisplayContextRenderer) beforeHeight(operation operations.Operation, item parser.Row, width int) int {
+	if operation == nil || item.Commit == nil {
 		return 0
 	}
-	return embedded.EmbeddedHeight(commit, pos, width)
+	return operation.BlockHeight(item.Commit, operations.SlotBefore, width-gutterWidth(beforeGutter(item)))
 }
 
-func (r *DisplayContextRenderer) afterHeight(
-	operation operations.Operation,
-	item parser.Row,
-	width int,
-) int {
-	if embeddedHeight := r.embeddedHeight(operation, item.Commit, operations.RenderPositionAfter, width); embeddedHeight > 0 {
-		return embeddedHeight
-	}
-	return renderedHeight(operation.Render(item.Commit, operations.RenderPositionAfter))
-}
-
-func (r *DisplayContextRenderer) renderEmbeddedOperation(
+// renderBlock draws the gutter and background of a slot's lines from y and lets
+// the operation draw beside them, returning the lines used.
+func (r *DisplayContextRenderer) renderBlock(
 	dl *render.DisplayContext,
 	operation operations.Operation,
 	commit *jj.Commit,
-	pos operations.RenderPosition,
+	slot operations.Slot,
+	gutter parser.GraphGutter,
 	rect layout.Rectangle,
+	y int,
+	height int,
 ) int {
-	embedded, ok := operation.(operations.EmbeddedOperation)
-	if !ok || !embedded.CanEmbed(commit, pos) {
-		return 0
-	}
-
-	height := min(embedded.EmbeddedHeight(commit, pos, rect.Dx()), rect.Dy())
+	height = min(height, rect.Max.Y-y)
 	if height <= 0 {
 		return 0
 	}
-
-	embedded.ViewRect(dl, layout.Box{R: layout.Rect(rect.Min.X, rect.Min.Y, rect.Dx(), height)})
+	width := gutterWidth(gutter)
+	gutterContent := r.renderGutter(gutter)
+	for i := range height {
+		dl.AddFill(layout.Rect(rect.Min.X, y+i, rect.Dx(), 1), ' ', r.textStyle, 0)
+		dl.AddDraw(layout.Rect(rect.Min.X, y+i, width, 1), gutterContent, 0)
+	}
+	operation.RenderBlock(dl, commit, slot, layout.Rect(rect.Min.X+width, y, rect.Dx()-width, height))
 	return height
 }
 
@@ -582,16 +519,11 @@ func (r *DisplayContextRenderer) renderDescriptionOverlay(
 	extended parser.GraphGutter,
 	gutterWidth int,
 ) (int, bool) {
-	height := r.renderEmbeddedOperation(dl, operation, item.Commit, operations.RenderOverDescription, contentRect)
-	if height == 0 {
-		overlay := operation.Render(item.Commit, operations.RenderOverDescription)
-		height = min(renderedHeight(overlay), contentRect.Dy())
-		if height == 0 {
-			return 0, false
-		}
-		drawRect := layout.Rect(contentRect.Min.X, contentRect.Min.Y, contentRect.Dx(), height)
-		dl.AddDraw(drawRect, overlay, 0)
+	height := min(operation.BlockHeight(item.Commit, operations.SlotOverDescription, contentRect.Dx()), contentRect.Dy())
+	if height <= 0 {
+		return 0, false
 	}
+	operation.RenderBlock(dl, item.Commit, operations.SlotOverDescription, layout.Rect(contentRect.Min.X, contentRect.Min.Y, contentRect.Dx(), height))
 
 	for j := range height {
 		gutter := firstGutter
@@ -603,13 +535,6 @@ func (r *DisplayContextRenderer) renderDescriptionOverlay(
 		dl.AddDraw(gutterRect, gutterContent, 0)
 	}
 	return height, true
-}
-
-func renderedHeight(content string) int {
-	if content == "" {
-		return 0
-	}
-	return strings.Count(content, "\n") + 1
 }
 
 // segmentColumn is where a segment of the line, at column raw of the jj
@@ -632,7 +557,7 @@ func screenColumn(columns []segmentColumn, raw int) int {
 
 // renderLine writes a line into a TextBuilder (helper for itemRenderer) and
 // returns where its segments landed.
-func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRowLine, x, y int) []segmentColumn {
+func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRowLine) []segmentColumn {
 	currentX := 0
 	rawX := 0
 	var columns []segmentColumn
@@ -656,20 +581,28 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		writeStyled(segment.Text, style)
 	}
 
-	// Add operation content before ChangeID
-	if line.Flags&parser.Revision == parser.Revision {
-		if ir.op != nil {
-			beforeChangeID := ir.op.Render(ir.row.Commit, operations.RenderBeforeChangeId)
-			if beforeChangeID != "" {
-				write(beforeChangeID)
-			}
-		}
+	// writeWith lets an operation write into the line and keeps currentX in step.
+	writeWith := func(draw func()) {
+		before, _ := tb.Measure()
+		draw()
+		after, _ := tb.Measure()
+		currentX += after - before
+	}
+	isRevisionLine := line.Flags&parser.Revision == parser.Revision && ir.op != nil && ir.row.Commit != nil
+	if isRevisionLine {
+		writeWith(func() { ir.op.RenderInline(tb, ir.row.Commit, operations.AnchorBeforeChangeId) })
 	}
 
 	// Render segments
-	beforeCommitID := ""
-	if ir.op != nil && line.Flags&parser.Revision == parser.Revision {
-		beforeCommitID = ir.op.Render(ir.row.Commit, operations.RenderBeforeCommitId)
+	hasBeforeCommitID := false
+	if isRevisionLine {
+		probe := render.NewDisplayContext().Text(0, 0, 0)
+		ir.op.RenderInline(probe, ir.row.Commit, operations.AnchorBeforeCommitId)
+		width, _ := probe.Measure()
+		hasBeforeCommitID = width > 0
+	}
+	writeBeforeCommitID := func() {
+		writeWith(func() { ir.op.RenderInline(tb, ir.row.Commit, operations.AnchorBeforeCommitId) })
 	}
 
 	// A flag to track whether beforeCommitID was successfully inserted
@@ -689,13 +622,8 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Segments {
 		segmentOffset := offset
 		offset += len(segment.Text)
-		if beforeCommitID != "" && !beforeCommitIDRendered && segment.HasLabel("commit_id") {
-			if cursorProvider, ok := ir.op.(operations.InlineCursorProvider); ok {
-				if cursor := cursorProvider.InlineCursor(ir.row.Commit, operations.RenderBeforeCommitId); cursor != nil {
-					ir.dl.SetCursorAt(cursor, x+currentX, y)
-				}
-			}
-			write(beforeCommitID)
+		if hasBeforeCommitID && !beforeCommitIDRendered && segment.HasLabel("commit_id") {
+			writeBeforeCommitID()
 			beforeCommitIDRendered = true
 		}
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
@@ -703,28 +631,18 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 
 		style := ir.getSegmentStyleForLine(*segment, lineIsHighlightable)
 		if ir.segmentRenderer != nil {
-			rendered := ir.segmentRenderer.RenderSegment(style, segment, ir.row)
-			if rendered != "" {
-				if cursorProvider, ok := ir.segmentRenderer.(operations.InlineCursorProvider); ok {
-					if cursor := cursorProvider.InlineCursor(ir.row.Commit, operations.RenderOverSegment); cursor != nil {
-						ir.dl.SetCursorAt(cursor, x+currentX, y)
-					}
-				}
-				write(rendered)
+			rendered := false
+			writeWith(func() { rendered = ir.segmentRenderer.RenderSegment(tb, style, segment, ir.row) })
+			if rendered {
 				continue
 			}
 		}
 		ir.renderSegmentForLine(tb, segment, lineIsHighlightable, segmentOffset, matches)
 		currentX += render.StringWidth(segment.Text)
 	}
-	if beforeCommitID != "" && !beforeCommitIDRendered {
-		// Add a space before blinking cursor for aesthetics
-		if cursorProvider, ok := ir.op.(operations.InlineCursorProvider); ok {
-			if cursor := cursorProvider.InlineCursor(ir.row.Commit, operations.RenderBeforeCommitId); cursor != nil {
-				ir.dl.SetCursorAt(cursor, x+currentX+render.StringWidth(" "), y)
-			}
-		}
-		write(" " + beforeCommitID)
+	if hasBeforeCommitID && !beforeCommitIDRendered {
+		write(" ")
+		writeBeforeCommitID()
 	}
 
 	// Add affected marker
@@ -732,26 +650,6 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		writeStyled(" (affected by last operation)", ir.renderer.dimmedStyle)
 	}
 	return columns
-}
-
-// renderOperationLine renders an operation line with gutter
-func (r *DisplayContextRenderer) renderOperationLine(
-	dl *render.DisplayContext,
-	rect layout.Rectangle,
-	gutter parser.GraphGutter,
-	line string,
-) {
-	dl.AddFill(rect, ' ', r.textStyle, 0)
-	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
-	// Render gutter with text style (matching original behavior)
-	for _, segment := range gutter.Segments {
-		style := segment.Style.Inherit(r.textStyle)
-		tb.Styled(segment.Text, style)
-	}
-
-	// Add line content
-	tb.Write(line)
-	tb.Done()
 }
 
 // renderGutter renders just the gutter portion (for embedded operations)

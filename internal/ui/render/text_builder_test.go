@@ -212,3 +212,27 @@ func TestTextBuilder_NewLineAndMeasure(t *testing.T) {
 		t.Errorf("expected second segment at 0,1 got %d,%d", draws[1].Rect.Min.X, draws[1].Rect.Min.Y)
 	}
 }
+
+func TestTextBuilder_CursorLandsWhereTheNextTextWouldGo(t *testing.T) {
+	dl := NewDisplayContext()
+	cursor := tea.NewCursor(1, 0)
+
+	dl.Text(10, 4, 0).
+		Styled("ab", lipgloss.NewStyle()).
+		NewLine().
+		Write("cde").
+		Cursor(cursor).
+		Write("f").
+		Done()
+
+	got := dl.Cursor()
+	if got == nil {
+		t.Fatal("expected a cursor")
+	}
+	if got.Position.X != 10+3+1 || got.Position.Y != 4+1 {
+		t.Fatalf("cursor at (%d,%d), want (14,5)", got.Position.X, got.Position.Y)
+	}
+	if w, h := dl.Text(0, 0, 0).Cursor(cursor).Measure(); w != 0 || h != 0 {
+		t.Fatalf("a cursor alone measured %dx%d, want 0x0", w, h)
+	}
+}

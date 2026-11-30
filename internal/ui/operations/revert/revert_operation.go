@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -110,93 +109,87 @@ func (r *Operation) setSelectedRevision(commit *jj.Commit) tea.Cmd {
 	return nil
 }
 
-func (r *Operation) Render(commit *jj.Commit, pos operations.RenderPosition) string {
+func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at operations.Anchor) {
+	if at != operations.AnchorBeforeChangeId {
+		return
+	}
+	sourceMarkerStyle := theme.DefaultPalette.Get("revert", "", "source_marker", false)
+	changeId := commit.GetChangeId()
+	switch {
+	case slices.Contains(r.highlightedIds, changeId):
+		tb.Styled("<< revert >>", sourceMarkerStyle)
+	case r.Target == intents.ModeTargetInsert && r.InsertStart.GetChangeId() == changeId:
+		tb.Styled("<< after this >>", sourceMarkerStyle)
+	case r.Target == intents.ModeTargetInsert && r.To.GetChangeId() == changeId:
+		tb.Styled("<< before this >>", sourceMarkerStyle)
+	}
+}
+
+// targetSlot is where the line describing the revert goes.
+func (r *Operation) targetSlot() operations.Slot {
+	if r.Target == intents.ModeTargetBefore || r.Target == intents.ModeTargetInsert {
+		return operations.SlotAfter
+	}
+	return operations.SlotBefore
+}
+
+func (r *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot == r.targetSlot() && r.To != nil && r.To.GetChangeId() == commit.GetChangeId() {
+		return 1
+	}
+	return 0
+}
+
+func (r *Operation) targetVerb() string {
+	switch r.Target {
+	case intents.ModeTargetDestination:
+		return "onto"
+	case intents.ModeTargetAfter:
+		return "after"
+	case intents.ModeTargetBefore:
+		return "before"
+	case intents.ModeTargetInsert:
+		return "insert"
+	}
+	return ""
+}
+
+func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	changeIdStyle := theme.DefaultPalette.Get("revert", "", "change_id", false)
 	dimmedStyle := theme.DefaultPalette.Get("revert", "", "dimmed", false)
-	sourceMarkerStyle := theme.DefaultPalette.Get("revert", "", "source_marker", false)
 	targetMarkerStyle := theme.DefaultPalette.Get("revert", "", "target_marker", false)
 
-	if pos == operations.RenderBeforeChangeId {
-		changeId := commit.GetChangeId()
-		if slices.Contains(r.highlightedIds, changeId) {
-			return sourceMarkerStyle.Render("<< revert >>")
-		}
-		if r.Target == intents.ModeTargetInsert && r.InsertStart.GetChangeId() == commit.GetChangeId() {
-			return sourceMarkerStyle.Render("<< after this >>")
-		}
-		if r.Target == intents.ModeTargetInsert && r.To.GetChangeId() == commit.GetChangeId() {
-			return sourceMarkerStyle.Render("<< before this >>")
-		}
-		return ""
-	}
-	expectedPos := operations.RenderPositionBefore
-	if r.Target == intents.ModeTargetBefore || r.Target == intents.ModeTargetInsert {
-		expectedPos = operations.RenderPositionAfter
-	}
-
-	if pos != expectedPos {
-		return ""
-	}
-
-	isSelected := r.To != nil && r.To.GetChangeId() == commit.GetChangeId()
-	if !isSelected {
-		return ""
-	}
-
-	var source string
-	isMany := len(r.From.Revisions) > 0
-	switch {
-	case isMany:
+	source := "revision "
+	if len(r.From.Revisions) > 0 {
 		source = "revisions "
-	default:
-		source = "revision "
-	}
-	var ret string
-	if r.Target == intents.ModeTargetDestination {
-		ret = "onto"
-	}
-	if r.Target == intents.ModeTargetAfter {
-		ret = "after"
-	}
-	if r.Target == intents.ModeTargetBefore {
-		ret = "before"
-	}
-	if r.Target == intents.ModeTargetInsert {
-		ret = "insert"
 	}
 
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
 	if r.Target == intents.ModeTargetInsert {
-		return lipgloss.JoinHorizontal(
-			lipgloss.Left,
-			targetMarkerStyle.Render("<< insert >>"),
-			" ",
-			dimmedStyle.Render(source),
-			changeIdStyle.Render(strings.Join(r.From.GetIds(), " ")),
-			dimmedStyle.Render(" between "),
-			changeIdStyle.Render(r.InsertStart.GetChangeId()),
-			dimmedStyle.Render(" and "),
-			changeIdStyle.Render(r.To.GetChangeId()),
-		)
+		tb.Styled("<< insert >>", targetMarkerStyle).
+			Write(" ").
+			Styled(source, dimmedStyle).
+			Styled(strings.Join(r.From.GetIds(), " "), changeIdStyle).
+			Styled(" between ", dimmedStyle).
+			Styled(r.InsertStart.GetChangeId(), changeIdStyle).
+			Styled(" and ", dimmedStyle).
+			Styled(r.To.GetChangeId(), changeIdStyle).
+			Done()
+		return
 	}
-
-	return lipgloss.JoinHorizontal(
-		lipgloss.Left,
-		targetMarkerStyle.Render("<< "+ret+" >>"),
-		dimmedStyle.Render(" revert "),
-		dimmedStyle.Render(source),
-		changeIdStyle.Render(strings.Join(r.From.GetIds(), " ")),
-		dimmedStyle.Render(" "),
-		dimmedStyle.Render(ret),
-		dimmedStyle.Render(" "),
-		changeIdStyle.Render(r.To.GetChangeId()),
-	)
+	verb := r.targetVerb()
+	tb.Styled("<< "+verb+" >>", targetMarkerStyle).
+		Styled(" revert ", dimmedStyle).
+		Styled(source, dimmedStyle).
+		Styled(strings.Join(r.From.GetIds(), " "), changeIdStyle).
+		Styled(" "+verb+" ", dimmedStyle).
+		Styled(r.To.GetChangeId(), changeIdStyle).
+		Done()
 }
 
 func (r *Operation) Name() string {
 	return "revert"
 }
-
-func (r *Operation) ViewRect(_ *render.DisplayContext, _ layout.Box) {}
 
 func (r *Operation) targetArg() string {
 	if strings.TrimSpace(r.targetName) != "" {

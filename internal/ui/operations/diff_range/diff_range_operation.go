@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -126,28 +125,52 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
-func (o *Operation) ViewRect(dl *render.DisplayContext, box layout.Box) {}
+type rangeLine int
 
-func (o *Operation) Render(commit *jj.Commit, renderPosition operations.RenderPosition) string {
-	if o.swapped && o.from.GetChangeId() == o.to.GetChangeId() && commit.GetChangeId() == o.from.GetChangeId() {
-		goto renderTo
+const (
+	noLine rangeLine = iota
+	fromLine
+	toLine
+)
+
+// lineFor is the line drawn above the commit; a swapped range on one revision shows its target.
+func (o *Operation) lineFor(commit *jj.Commit) rangeLine {
+	changeId := commit.GetChangeId()
+	swappedOnto := o.swapped && o.from.GetChangeId() == o.to.GetChangeId() && changeId == o.from.GetChangeId()
+	if !swappedOnto && o.from != nil && changeId == o.from.GetChangeId() {
+		return fromLine
 	}
-
-	if renderPosition == operations.RenderPositionBefore && o.from != nil && commit.GetChangeId() == o.from.GetChangeId() {
-		sourceMarkerStyle := theme.DefaultPalette.Get("diff_range", "", "source_marker", false)
-		dimmedStyle := theme.DefaultPalette.Get("diff_range", "", "dimmed", false)
-		return lipgloss.JoinHorizontal(0, sourceMarkerStyle.Render("<< from >>"), dimmedStyle.Render(" excluding this revision"))
+	if o.to != nil && changeId == o.to.GetChangeId() {
+		return toLine
 	}
+	return noLine
+}
 
-renderTo:
-	if renderPosition == operations.RenderPositionBefore && o.to != nil && commit.GetChangeId() == o.to.GetChangeId() {
-		targetMarkerStyle := theme.DefaultPalette.Get("diff_range", "", "target_marker", false).PaddingRight(1)
+func (o *Operation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+
+func (o *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if slot == operations.SlotBefore && o.lineFor(commit) != noLine {
+		return 1
+	}
+	return 0
+}
+
+func (o *Operation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
+	dimmedStyle := theme.DefaultPalette.Get("diff_range", "", "dimmed", false)
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
+	switch o.lineFor(commit) {
+	case fromLine:
+		tb.Styled("<< from >>", theme.DefaultPalette.Get("diff_range", "", "source_marker", false)).
+			Styled(" excluding this revision", dimmedStyle)
+	case toLine:
 		changeIdStyle := theme.DefaultPalette.Get("diff_range", "", "change_id", false)
-		dimmedStyle := theme.DefaultPalette.Get("diff_range", "", "dimmed", false)
-		commandHint := lipgloss.JoinHorizontal(0, dimmedStyle.Render(" jj diff --from "), changeIdStyle.Render(o.from.GetChangeId()), dimmedStyle.Render(" --to "), changeIdStyle.Render(o.to.GetChangeId()))
-		return lipgloss.JoinHorizontal(0, targetMarkerStyle.Render("<< to >>"), commandHint)
+		tb.Styled("<< to >>", theme.DefaultPalette.Get("diff_range", "", "target_marker", false).PaddingRight(1)).
+			Styled(" jj diff --from ", dimmedStyle).
+			Styled(o.from.GetChangeId(), changeIdStyle).
+			Styled(" --to ", dimmedStyle).
+			Styled(o.to.GetChangeId(), changeIdStyle)
 	}
-	return ""
+	tb.Done()
 }
 
 func (o *Operation) Name() string {

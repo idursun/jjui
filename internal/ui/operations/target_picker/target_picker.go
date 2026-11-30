@@ -14,7 +14,6 @@ import (
 	"github.com/idursun/jjui/internal/ui/fuzzy_search"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
-	"github.com/idursun/jjui/internal/ui/operations"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
 	"github.com/sahilm/fuzzy"
@@ -27,7 +26,6 @@ const (
 )
 
 var (
-	_ operations.Operation = (*Model)(nil)
 	_ common.ScopeProvider = (*Model)(nil)
 	_ common.ScopeHandler  = (*Model)(nil)
 	_ common.Editable      = (*Model)(nil)
@@ -78,8 +76,6 @@ func (m *Model) IsEditing() bool { return true }
 func (m *Model) IsOverlay() bool { return true }
 
 func (m *Model) Name() string { return "target_picker" }
-
-func (m *Model) Render(_ *jj.Commit, _ operations.RenderPosition) string { return "" }
 
 func (m *Model) Scopes() []common.Scope {
 	return []common.Scope{

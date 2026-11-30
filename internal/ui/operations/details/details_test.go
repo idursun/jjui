@@ -366,7 +366,7 @@ func TestOperation_FilterLifecycle(t *testing.T) {
 	assert.Equal(t, filterApplied, operation.filterState)
 	assert.False(t, operation.IsEditing())
 	assert.Equal(t, 1, operation.VisibleLen())
-	assert.Contains(t, test.Stripped(test.RenderImmediate(operation, 40, 2)), "/ new")
+	assert.Contains(t, test.Stripped(test.RenderBlock(operation, operation.Current, operations.SlotAfter, 40)), "/ new")
 
 	_, handled = operation.HandleIntent(intents.DetailsCancelFilter{})
 	require.True(t, handled)
@@ -428,11 +428,11 @@ func TestOperation_FilterNoMatchesRendersInsideDetails(t *testing.T) {
 	operation.filterState = filterApplied
 	operation.setFilter("missing", true)
 
-	output := test.Stripped(test.RenderImmediate(operation, 40, 2))
+	output := test.Stripped(test.RenderBlock(operation, operation.Current, operations.SlotAfter, 40))
 
 	assert.Contains(t, output, "/ missing")
 	assert.Contains(t, output, "No matching files")
-	assert.Equal(t, 2, operation.EmbeddedHeight(commit, operations.RenderPositionAfter, 40))
+	assert.Equal(t, 2, operation.BlockHeight(commit, operations.SlotAfter, 40))
 
 	cmd, handled := operation.HandleIntent(intents.DetailsRestore{})
 	assert.True(t, handled)

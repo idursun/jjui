@@ -86,7 +86,10 @@ func (o *viewRectTrackingOp) ViewRect(_ *render.DisplayContext, _ layout.Box) {
 	}
 }
 
-func (o *viewRectTrackingOp) Render(*jj.Commit, operations.RenderPosition) string { return "" }
+func (o *viewRectTrackingOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+func (o *viewRectTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int                { return 0 }
+func (o *viewRectTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
+}
 
 func (o *viewRectTrackingOp) Name() string { return o.name }
 
@@ -126,11 +129,13 @@ func (o embeddedClickOp) Init() tea.Cmd { return nil }
 
 func (o embeddedClickOp) Update(tea.Msg) tea.Cmd { return nil }
 
-func (o embeddedClickOp) ViewRect(dl *render.DisplayContext, box layout.Box) {
+func (o embeddedClickOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
+
+func (o embeddedClickOp) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	for i := range o.height {
 		index := i
 		dl.AddInteractionFn(
-			layout.Rect(box.R.Min.X, box.R.Min.Y+i, box.R.Dx(), 1),
+			layout.Rect(rect.Min.X, rect.Min.Y+i, rect.Dx(), 1),
 			func(tea.MouseMsg) tea.Msg { return embeddedClickMsg{index: index} },
 			render.InteractionClick,
 			0,
@@ -138,16 +143,10 @@ func (o embeddedClickOp) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 }
 
-func (o embeddedClickOp) Render(*jj.Commit, operations.RenderPosition) string { return "" }
-
 func (o embeddedClickOp) Name() string { return "embedded click" }
 
-func (o embeddedClickOp) CanEmbed(commit *jj.Commit, pos operations.RenderPosition) bool {
-	return commit != nil && commit.GetChangeId() == o.targetChangeID && pos == operations.RenderPositionAfter
-}
-
-func (o embeddedClickOp) EmbeddedHeight(commit *jj.Commit, pos operations.RenderPosition, _ int) int {
-	if !o.CanEmbed(commit, pos) {
+func (o embeddedClickOp) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
+	if commit == nil || commit.GetChangeId() != o.targetChangeID || slot != operations.SlotAfter {
 		return 0
 	}
 	return o.height
@@ -393,22 +392,19 @@ func TestModel_RenderImmediateInNormalMode(t *testing.T) {
 	})
 }
 
-func TestModel_ViewRectRendersBaseOperationAndStackedChildren(t *testing.T) {
+func TestModel_ViewRectRendersStackedLayersInOrder(t *testing.T) {
 	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
 	model := New(ctx)
 	model.updateGraphRows(rows, "a", true)
 
 	var order []string
-	base := &viewRectTrackingOp{name: "base", viewRectOrder: &order}
-	child := &viewRectTrackingOp{name: "child", viewRectOrder: &order}
-	model.baseOp = base
-	model.layers = []common.ImmediateModel{child}
+	first := &viewRectTrackingOp{name: "first", viewRectOrder: &order}
+	second := &viewRectTrackingOp{name: "second", viewRectOrder: &order}
+	model.layers = []common.ImmediateModel{first, second}
 
 	_ = test.RenderImmediate(model, 100, 20)
 
-	assert.Equal(t, 1, base.viewRectCalls)
-	assert.Equal(t, 1, child.viewRectCalls)
-	assert.Equal(t, []string{"base", "child"}, order)
+	assert.Equal(t, []string{"first", "second"}, order)
 }
 
 func TestModel_QueryStateFindsRetainedLayerAndLosesPoppedLayer(t *testing.T) {

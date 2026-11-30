@@ -16,7 +16,6 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
 	"github.com/idursun/jjui/internal/ui/render"
-	"github.com/idursun/jjui/internal/ui/theme"
 )
 
 var _ operations.Operation = (*RenameWorkspaceOperation)(nil)
@@ -32,9 +31,6 @@ type RenameWorkspaceOperation struct {
 	root     string
 	oldName  string
 	name     textinput.Model
-	// cursorOffset is the width of the workspace names rendered before the
-	// input in the same segment.
-	cursorOffset int
 }
 
 func NewRenameWorkspaceOperation(context *context.MainContext, changeId string, root string, oldName string) *RenameWorkspaceOperation {
@@ -98,23 +94,18 @@ func (r *RenameWorkspaceOperation) Init() tea.Cmd {
 	return textinput.Blink
 }
 
-func (r *RenameWorkspaceOperation) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	content := r.styledContent(theme.DefaultPalette.Get("revisions", "", "text", false))
-	w, h := lipgloss.Size(content)
-	rect := layout.Rect(box.R.Min.X, box.R.Min.Y, w, h)
-	dl.AddDraw(rect, content, 0)
-	dl.SetCursorInRect(r.name.Cursor(), rect, 0, 0)
-}
+func (r *RenameWorkspaceOperation) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 
-func (r *RenameWorkspaceOperation) Render(*jj.Commit, operations.RenderPosition) string {
-	return ""
+func (r *RenameWorkspaceOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
+
+func (r *RenameWorkspaceOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
 // RenderSegment replaces the old name in the segment listing the workspaces
 // of the working-copy commit, which reads "a@ b@".
-func (r *RenameWorkspaceOperation) RenderSegment(style lipgloss.Style, segment *screen.Segment, row parser.Row) string {
+func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() != r.revision || !segment.HasLabel("working_copies") {
-		return ""
+		return false
 	}
 	names := strings.Split(segment.Text, " ")
 	i := 0
@@ -122,7 +113,7 @@ func (r *RenameWorkspaceOperation) RenderSegment(style lipgloss.Style, segment *
 		i++
 	}
 	if i == len(names) {
-		return ""
+		return false
 	}
 	before := strings.Join(names[:i], " ")
 	after := strings.Join(names[i+1:], " ")
@@ -132,19 +123,8 @@ func (r *RenameWorkspaceOperation) RenderSegment(style lipgloss.Style, segment *
 	if after != "" {
 		after = " " + after
 	}
-	r.cursorOffset = render.StringWidth(before)
-	return style.Render(before) + r.styledContent(style) + style.Render("@"+after)
-}
-
-func (r *RenameWorkspaceOperation) InlineCursor(commit *jj.Commit, pos operations.RenderPosition) *tea.Cursor {
-	if pos != operations.RenderOverSegment || commit.GetChangeId() != r.revision {
-		return nil
-	}
-	cursor := r.name.Cursor()
-	if cursor != nil {
-		cursor.X += r.cursorOffset
-	}
-	return cursor
+	tb.Styled(before, style).Cursor(r.name.Cursor()).Write(r.styledContent(style)).Styled("@"+after, style)
+	return true
 }
 
 func (r *RenameWorkspaceOperation) Name() string {

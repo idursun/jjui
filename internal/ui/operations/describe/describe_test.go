@@ -50,7 +50,7 @@ func TestCancelChangedDescriptionShowsConfirmation(t *testing.T) {
 	assert.Equal(t, keybindings.ScopeName(actions.ScopeInlineDescribeConfirmation), op.Scopes()[0].Name)
 	assert.Equal(t, op.confirmation.Styles.Border.GetBackground(), op.confirmation.Styles.Text.GetBackground())
 	assert.Equal(t, op.confirmation.Styles.Border.GetBackground(), op.confirmation.Styles.Dimmed.GetBackground())
-	assert.Contains(t, test.Stripped(test.RenderImmediate(op, 60, 10)), "You have unsaved changes. Discard them?")
+	assert.Contains(t, test.Stripped(test.RenderBlock(op, &jj.Commit{}, operations.SlotOverDescription, 60)), "You have unsaved changes. Discard them?")
 }
 
 func TestCancelConfirmationKeepsEmptyDescriptionDraft(t *testing.T) {
@@ -104,7 +104,7 @@ func TestDiscardConfirmationClosesEditor(t *testing.T) {
 	assert.IsType(t, common.CloseViewMsg{}, cmd())
 }
 
-func TestEmbeddedHeight_UsesDynamicHeight(t *testing.T) {
+func TestBlockHeight_UsesDynamicHeight(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte("this description should wrap onto multiple lines"))
 	defer commandRunner.Verify()
@@ -112,16 +112,16 @@ func TestEmbeddedHeight_UsesDynamicHeight(t *testing.T) {
 	ctx := test.NewTestContext(commandRunner)
 	op := NewOperation(ctx, &jj.Commit{ChangeId: "change", CommitId: "commit"})
 
-	height := op.EmbeddedHeight(
+	height := op.BlockHeight(
 		&jj.Commit{ChangeId: "change", CommitId: "commit"},
-		operations.RenderOverDescription,
+		operations.SlotOverDescription,
 		12,
 	)
 
 	assert.Greater(t, height, 1)
 }
 
-func TestViewRect_SyncsInputSizeForWrappedCursorMovement(t *testing.T) {
+func TestRenderBlock_SyncsInputSizeForWrappedCursorMovement(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte("one two three four five six"))
 	defer commandRunner.Verify()
@@ -131,7 +131,7 @@ func TestViewRect_SyncsInputSizeForWrappedCursorMovement(t *testing.T) {
 	op.input.MoveToBegin()
 
 	dl := render.NewDisplayContext()
-	op.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 8, 2)))
+	op.RenderBlock(dl, &jj.Commit{}, operations.SlotOverDescription, layout.Rect(0, 0, 8, 2))
 
 	assert.Equal(t, 8, op.input.Width())
 	assert.Equal(t, 2, op.input.Height())
