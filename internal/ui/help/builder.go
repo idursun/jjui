@@ -45,9 +45,12 @@ func buildFromBindings(
 	entries := make([]Entry, 0)
 	seenActions := map[string]struct{}{}
 
-	for _, b := range slices.Backward(bindings) {
+	for i, b := range slices.Backward(bindings) {
 
 		if keybindings.ScopeName(strings.TrimSpace(b.Scope)) != scope {
+			continue
+		}
+		if reboundLater(bindings, i, isAvailable) {
 			continue
 		}
 		action := keybindings.Action(strings.TrimSpace(b.Action))
@@ -88,6 +91,27 @@ func buildFromBindings(
 	}
 
 	return entries
+}
+
+// reboundLater reports whether active later bindings in the same scope take
+// every key of bindings[i], which the dispatcher then never resolves to it.
+func reboundLater(bindings []config.BindingConfig, i int, isActive func(config.BindingConfig) bool) bool {
+	b := bindings[i]
+	if len(b.Key) == 0 {
+		return false
+	}
+	scope := strings.TrimSpace(b.Scope)
+	for _, key := range b.Key {
+		taken := slices.ContainsFunc(bindings[i+1:], func(later config.BindingConfig) bool {
+			return strings.TrimSpace(later.Scope) == scope &&
+				slices.Contains(later.Key, key) &&
+				(isActive == nil || isActive(later))
+		})
+		if !taken {
+			return false
+		}
+	}
+	return true
 }
 
 // BuildGroupedFromBindingsWithAvailability preserves currently unavailable

@@ -413,9 +413,10 @@ func buildGroups(bindings []config.BindingConfig) []ScopeGroup {
 func bindingsToEntries(bindings []config.BindingConfig) []Entry {
 	var entries []Entry
 	seenActions := make(map[string]bool)
-	for _, b := range bindings {
+	unconditional := func(b config.BindingConfig) bool { return strings.TrimSpace(b.When) == "" }
+	for i, b := range bindings {
 		action := strings.TrimSpace(b.Action)
-		if action == "" {
+		if action == "" || reboundLater(bindings, i, unconditional) {
 			continue
 		}
 		label := BindingLabel(b)

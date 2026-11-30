@@ -165,3 +165,50 @@ func TestNormalizeDisplayKey_PrettyKeys(t *testing.T) {
 	assert.Equal(t, "esc", NormalizeDisplayKey("esc"))
 	assert.Equal(t, "enter", NormalizeDisplayKey("enter"))
 }
+
+func TestBuildGroups_HidesBindingWhoseKeyIsReboundInSameScope(t *testing.T) {
+	bindings := []config.BindingConfig{
+		{Action: "revisions.diff", Scope: "revisions", Key: config.StringList{"d"}},
+		{Action: "revisions.refresh", Scope: "revisions", Key: config.StringList{"ctrl+r"}},
+		{Action: "nvim_diff", Scope: "revisions", Key: config.StringList{"d"}, Desc: "show diff in nvim"},
+	}
+
+	groups := buildGroups(bindings)
+	assert.Equal(t, []Entry{
+		{Label: "ctrl+r", Desc: "refresh"},
+		{Label: "d", Desc: "show diff in nvim"},
+	}, groups[0].Entries)
+}
+
+func TestBuildFromBindings_HidesBindingWhoseKeyIsReboundInSameScope(t *testing.T) {
+	bindings := []config.BindingConfig{
+		{Action: "revisions.diff", Scope: "revisions", Key: config.StringList{"d"}},
+		{Action: "nvim_diff", Scope: "revisions", Key: config.StringList{"d"}, Desc: "show diff in nvim"},
+	}
+
+	entries := buildFromBindings("revisions", bindings, nil)
+	assert.Equal(t, []Entry{{Action: "nvim_diff", Label: "d", Desc: "show diff in nvim"}}, entries)
+}
+
+func TestBuildFromBindings_ConditionalReboundKeepsEarlierBinding(t *testing.T) {
+	bindings := []config.BindingConfig{
+		{Action: "revisions.diff", Scope: "revisions", Key: config.StringList{"d"}},
+		{Action: "nvim_diff", Scope: "revisions", Key: config.StringList{"d"}, When: "revisions.has_selection"},
+	}
+
+	entries := buildFromBindings("revisions", bindings, func(b config.BindingConfig) bool { return b.When == "" })
+	assert.Equal(t, []Entry{
+		{Action: "revisions.diff", Label: "d", Desc: "diff"},
+		{Action: "nvim_diff", Label: "d", Desc: "nvim diff", Disabled: true},
+	}, entries)
+}
+
+func TestBuildFromBindings_PartiallyReboundKeysKeepBinding(t *testing.T) {
+	bindings := []config.BindingConfig{
+		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j", "down"}},
+		{Action: "custom", Scope: "revisions", Key: config.StringList{"j"}},
+	}
+
+	entries := buildFromBindings("revisions", bindings, nil)
+	assert.Len(t, entries, 2)
+}
