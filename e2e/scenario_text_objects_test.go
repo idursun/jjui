@@ -833,3 +833,30 @@ func Test_TextObjects_DeletesCheckedBookmarks(t *testing.T) {
 		return !bookmarkExists(t, repo.Path(), repo.Env(), "first-mark") && !bookmarkExists(t, repo.Path(), repo.Env(), "second-mark"), nil
 	})
 }
+
+func Test_TextObjects_PushesBookmarkToItsTrackedRemote(t *testing.T) {
+	t.Parallel()
+	repo := newTestRepo(t)
+	root := filepath.Dir(repo.Path())
+	gh := filepath.Join(root, "gh.git")
+	up := filepath.Join(root, "up.git")
+	runCommand(t, root, repo.Env(), "git", "init", "--bare", gh)
+	runCommand(t, root, repo.Env(), "git", "init", "--bare", up)
+	repo.JJ("git", "remote", "add", "gh", gh)
+	repo.JJ("git", "remote", "add", "up", up)
+	repo.JJ("describe", "-m", "to push")
+	repo.JJ("bookmark", "create", "pushme", "-r", "@")
+	repo.JJ("bookmark", "track", "pushme", "--remote", "gh")
+
+	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "pushme")
+	focusTextOnRow(t, session, ctx, "pushme")
+	if err := session.SendKey(ghostty.KeyG, "G", ghostty.ModShift); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, ctx, func() (bool, error) {
+		return remoteHasBranch(t, repo, gh, "pushme"), nil
+	})
+	if remoteHasBranch(t, repo, up, "pushme") {
+		t.Fatalf("pushed to an untracked remote\n%s", session.RawOutput())
+	}
+}

@@ -243,11 +243,27 @@ lua = '''
    targets = { context.object() }
  end
 
- -- One push per remote, since a push takes a single remote. A local tag goes
- -- to jj's default push remote.
+ -- One push per remote, since a push takes a single remote. A local tag
+ -- goes to the one remote it tracks, otherwise to jj's default push remote.
  local remotes, commands = {}, {}
  for _, target in ipairs(targets) do
-   local remote = target.remote or ""
+   local remote = target.remote
+   if not remote then
+     if not target.remotes then
+       flash("Tag tracking state is still loading")
+       return
+     end
+     local tracked = {}
+     for _, r in ipairs(target.remotes) do
+       if r.tracked then
+         table.insert(tracked, r.name)
+       end
+     end
+     if #tracked == 1 then
+       remote = tracked[1]
+     end
+   end
+   remote = remote or ""
    if not commands[remote] then
      commands[remote] = { "git", "push" }
      table.insert(remotes, remote)
@@ -523,10 +539,26 @@ lua = '''
  end
 
  -- One push per remote, since a push takes a single remote. A local bookmark
- -- goes to jj's default push remote.
+ -- goes to the one remote it tracks, otherwise to jj's default push remote.
  local remotes, commands = {}, {}
  for _, target in ipairs(targets) do
-   local remote = target.remote or ""
+   local remote = target.remote
+   if not remote then
+     if not target.remotes then
+       flash("Bookmark tracking state is still loading")
+       return
+     end
+     local tracked = {}
+     for _, r in ipairs(target.remotes) do
+       if r.tracked then
+         table.insert(tracked, r.name)
+       end
+     end
+     if #tracked == 1 then
+       remote = tracked[1]
+     end
+   end
+   remote = remote or ""
    if not commands[remote] then
      commands[remote] = { "git", "push" }
      table.insert(remotes, remote)
