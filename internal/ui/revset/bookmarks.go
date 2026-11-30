@@ -155,6 +155,32 @@ func (m *Model) BookmarksScopes() []common.Scope {
 	return []common.Scope{{Name: scopeBookmarks, Leak: common.LeakAll, Handler: m}}
 }
 
+// InsertBookmarksScopes places the bookmarks view's keys in the log's scopes:
+// before the revisions scope, which also binds tab, / and esc, or first while
+// the remotes line is focused so the log's keys stay away from it.
+func (m *Model) InsertBookmarksScopes(content []common.Scope) []common.Scope {
+	bookmarks := m.BookmarksScopes()
+	if len(bookmarks) == 0 {
+		return content
+	}
+	i := 0
+	if !m.RemotesFocused() {
+		if j := slices.IndexFunc(content, func(s common.Scope) bool { return s.Name == actions.ScopeRevisions }); j >= 0 {
+			i = j
+		}
+	}
+	return slices.Concat(content[:i], bookmarks, content[i:])
+}
+
+// SelectFocusedRemote points the revision's object at the focused remote, if any.
+func (m *Model) SelectFocusedRemote(rev common.SelectedRevision) common.SelectedRevision {
+	if kind, value, name, focused := m.FocusedRemote(); focused {
+		rev.ObjectKind, rev.ObjectValue = kind, value
+		rev.ObjectText, rev.ObjectRemote, rev.ObjectConflicted, rev.ObjectRemotes = name, "", false, nil
+	}
+	return rev
+}
+
 // IsStaleRevset reports a revset the bookmarks view issued and has moved on
 // from. Its commands run concurrently, so a quick second change can arrive
 // before the first.

@@ -109,11 +109,7 @@ func (m *Model) Selection() common.SelectionSnapshot {
 		snapshot.CheckedObjects = append(snapshot.CheckedObjects, part.CheckedObjects...)
 	}
 	if rev, ok := snapshot.Highlighted.(common.SelectedRevision); ok {
-		if kind, value, name, focused := m.revsetModel.FocusedRemote(); focused {
-			rev.ObjectKind, rev.ObjectValue = kind, value
-			rev.ObjectText, rev.ObjectRemote, rev.ObjectConflicted, rev.ObjectRemotes = name, "", false, nil
-			snapshot.Highlighted = rev
-		}
+		snapshot.Highlighted = m.revsetModel.SelectFocusedRemote(rev)
 	}
 	return snapshot
 }
@@ -540,17 +536,8 @@ func (m *Model) dispatchScopes() []common.Scope {
 		scopes = append(scopes, top.model.Scopes()...)
 	} else {
 		content := m.splitScopes(primary.Scopes())
-		// The bookmarks view's keys go just before the revisions scope, which
-		// also binds tab, / and esc. A focused remotes line goes first so the
-		// log's keys stay away from it.
-		if bookmarks := m.revsetModel.BookmarksScopes(); m.revisions.InNormalMode() && len(bookmarks) > 0 {
-			i := 0
-			if !m.revsetModel.RemotesFocused() {
-				if j := slices.IndexFunc(content, func(s common.Scope) bool { return s.Name == actions.ScopeRevisions }); j >= 0 {
-					i = j
-				}
-			}
-			content = slices.Concat(content[:i], bookmarks, content[i:])
+		if m.revisions.InNormalMode() {
+			content = m.revsetModel.InsertBookmarksScopes(content)
 		}
 		scopes = append(scopes, content...)
 	}
