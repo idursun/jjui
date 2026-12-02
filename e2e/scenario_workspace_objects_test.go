@@ -28,9 +28,7 @@ func Test_WorkspaceObjects_ForgetsFocusedWorkspace(t *testing.T) {
 	side := strings.TrimSpace(runCommand(t, repo.Path(), repo.Env(), "jj", "workspace", "root", "--name", "side", "--ignore-working-copy"))
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "side@")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "side@")
 	if err := session.SendKey(ghostty.KeyX, "X", ghostty.ModShift); err != nil {
 		t.Fatal(err)
@@ -49,9 +47,7 @@ func Test_WorkspaceObjects_RemovesFocusedWorkspace(t *testing.T) {
 	side := strings.TrimSpace(runCommand(t, repo.Path(), repo.Env(), "jj", "workspace", "root", "--name", "side", "--ignore-working-copy"))
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "side@")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "side@")
 	if err := session.SendKey(ghostty.KeyX, "x", 0); err != nil {
 		t.Fatal(err)
@@ -73,9 +69,7 @@ func Test_WorkspaceObjects_SwitchesToFocusedWorkspace(t *testing.T) {
 	repo := newRepoWithSideWorkspace(t)
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "side@")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "side@")
 	if err := session.SendKey(ghostty.KeyS, "s", 0); err != nil {
 		t.Fatal(err)
@@ -134,9 +128,7 @@ func Test_WorkspaceObjects_UpdatesStaleWorkspace(t *testing.T) {
 	}
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "side@")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "side@")
 	// SendKey drops alt on letter keys.
 	if err := session.SendText("\x1bw"); err != nil {

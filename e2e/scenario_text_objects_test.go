@@ -49,6 +49,22 @@ func focusTextOnRow(t *testing.T, session *ptySession, ctx context.Context, text
 	t.Fatalf("cursor never reached %q at (%d,%d); last at (%d,%d)\n%s", text, wantX, wantY, cursor.X, cursor.Y, strings.Join(screen, "\n"))
 }
 
+// moveDown presses j and waits for the cursor to change rows. focusTextOnRow
+// would take a late j frame for its own l and stay a frame behind.
+func moveDown(t *testing.T, session *ptySession, ctx context.Context) {
+	t.Helper()
+	before, err := session.Cursor()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.WaitForCursor(ctx, func(c cursorPosition) bool { return c.Y != before.Y }); err != nil {
+		t.Fatalf("j did not move the cursor: %v", err)
+	}
+}
+
 func Test_TextObjects_DeletesFocusedBookmark(t *testing.T) {
 	t.Parallel()
 	repo := newTestRepo(t)
@@ -151,9 +167,7 @@ func Test_TextObjects_MovesFocusedBookmark(t *testing.T) {
 	workingCopy := bookmarkTarget(t, repo, "@")
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "mover")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "mover")
 	if err := session.SendKey(ghostty.KeyM, "m", 0); err != nil {
 		t.Fatal(err)
@@ -242,9 +256,7 @@ func Test_TextObjects_FetchesFocusedBookmarkOnly(t *testing.T) {
 	}
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "fetch-me")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "fetch-me")
 	if err := session.SendKey(ghostty.KeyF, "F", ghostty.ModShift); err != nil {
 		t.Fatal(err)
@@ -272,9 +284,7 @@ func Test_TextObjects_DeletesUntrackedRemoteBookmark(t *testing.T) {
 	}
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "other@origin")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "other@origin")
 	if err := session.SendKey(ghostty.KeyX, "x", 0); err != nil {
 		t.Fatal(err)
@@ -319,9 +329,7 @@ func Test_TextObjects_DeletesFocusedTag(t *testing.T) {
 	repo.JJ("tag", "set", "v1.0", "-r", "@-")
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "v1.0")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "v1.0")
 	if err := session.SendKey(ghostty.KeyX, "x", 0); err != nil {
 		t.Fatal(err)
@@ -355,9 +363,7 @@ func Test_TextObjects_ForgetsTrackedBookmarkWithItsRemotes(t *testing.T) {
 	repo.JJ("git", "push", "--bookmark", "forget-me")
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "forget-me")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "forget-me")
 	if err := session.SendKey(ghostty.KeyX, "X", ghostty.ModShift); err != nil {
 		t.Fatal(err)
@@ -455,9 +461,7 @@ func Test_TextObjects_AdvancesFocusedBookmarkToWorkingCopy(t *testing.T) {
 	repo.JJ("describe", "-m", "working copy")
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "advance-me")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "advance-me")
 	if err := session.SendKey(ghostty.KeyA, "a", 0); err != nil {
 		t.Fatal(err)
@@ -509,9 +513,7 @@ func Test_TextObjects_MovesConflictedBookmark(t *testing.T) {
 	merge := bookmarkTarget(t, repo, "@")
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "split??")
-	if err := session.SendKey(ghostty.KeyJ, "j", 0); err != nil {
-		t.Fatal(err)
-	}
+	moveDown(t, session, ctx)
 	focusTextOnRow(t, session, ctx, "split??")
 	if err := session.SendKey(ghostty.KeyM, "m", 0); err != nil {
 		t.Fatal(err)
