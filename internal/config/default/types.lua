@@ -579,6 +579,7 @@ function wait_refresh() end
 
 ---@class jjui.revset
 ---@field bookmarks jjui.revset.bookmarks
+---@field workspaces jjui.revset.workspaces
 ---@field apply fun()
 ---@field autocomplete fun()
 ---@field autocomplete_back fun()
@@ -590,6 +591,7 @@ function wait_refresh() end
 ---@field set fun(value?: string|{value: string})
 ---@field show_bookmarks fun()
 ---@field show_remotes fun()
+---@field show_workspaces fun()
 ---@field close fun()
 
 ---@class jjui.revset.bookmarks
@@ -633,6 +635,11 @@ function wait_refresh() end
 ---@class jjui.revset.bookmarks.remotes.editor
 ---@field apply fun()
 ---@field cancel fun()
+---@field close fun()
+
+---@class jjui.revset.workspaces
+---@field cancel fun()
+---@field exit fun()
 ---@field close fun()
 
 ---@class jjui.status

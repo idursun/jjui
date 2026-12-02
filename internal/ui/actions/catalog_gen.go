@@ -62,6 +62,7 @@ const (
 	ScopeRevsetBookmarksRemotes             = "revset.bookmarks.remotes"
 	ScopeRevsetBookmarksRemotesConfirmation = "revset.bookmarks.remotes.confirmation"
 	ScopeRevsetBookmarksRemotesEditor       = "revset.bookmarks.remotes.editor"
+	ScopeRevsetWorkspaces                   = "revset.workspaces"
 	ScopeStatusInput                        = "status.input"
 	ScopeUi                                 = "ui"
 	ScopeUiOverlay                          = "ui.overlay"
@@ -841,6 +842,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.RevsetBookmarks{}, true
 		case keybindings.Action("revset.show_remotes"):
 			return intents.RevsetBookmarks{FocusRemotes: true}, true
+		case keybindings.Action("revset.show_workspaces"):
+			return intents.RevsetWorkspaces{}, true
 		}
 	case ScopeRevsetBookmarks:
 		switch action {
@@ -906,6 +909,13 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Apply{}, true
 		case keybindings.Action("revset.bookmarks.remotes.editor.cancel"):
 			return intents.Cancel{}, true
+		}
+	case ScopeRevsetWorkspaces:
+		switch action {
+		case keybindings.Action("revset.workspaces.cancel"):
+			return intents.RevsetWorkspacesExit{}, true
+		case keybindings.Action("revset.workspaces.exit"):
+			return intents.RevsetWorkspacesExit{}, true
 		}
 	case ScopeStatusInput:
 		switch action {

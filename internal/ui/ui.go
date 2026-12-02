@@ -536,9 +536,10 @@ func (m *Model) dispatchScopes() []common.Scope {
 		scopes = append(scopes, top.model.Scopes()...)
 	} else {
 		content := m.splitScopes(primary.Scopes())
-		// The bookmarks view is drawn only above the revisions view.
+		// The bookmarks and workspaces views belong to the revisions view.
 		if primary == m.revisions && m.revisions.InNormalMode() {
 			content = m.revsetModel.InsertBookmarksScopes(content)
+			content = m.revsetModel.InsertWorkspacesScopes(content)
 		}
 		scopes = append(scopes, content...)
 	}

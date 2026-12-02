@@ -130,6 +130,23 @@ lua = """
  """
 
 [[actions]]
+name = "revisions.show_workspaces"
+lua = """
+ local names, err = jj({ "workspace", "list", "--ignore-working-copy", "-T", 'name ++ "\\n"' })
+ if err then
+   flash({ text = "Could not list workspaces: " .. err, error = true })
+   return
+ end
+ local _, count = names:gsub("[^\\n]+", "")
+ if count < 2 then
+   flash("Only one workspace")
+   return
+ end
+ jjui.builtin.revset.show_workspaces()
+ jjui.builtin.revisions.object_focus({ kind = "workspace" })
+ """
+
+[[actions]]
 name = "revisions.show_remotes"
 lua = """
  jjui.builtin.revset.show_remotes()
@@ -352,7 +369,9 @@ lua = """
    flash({ text = "Workspace " .. name .. " is missing on disk", error = true })
    return
  end
- jjui.builtin.revisions.refresh()
+ jjui.builtin.revset.workspaces.exit()
+ jjui.builtin.revisions.object_node()
+ revisions.refresh({ selected_revision = "@" })
  """
 
 [[actions]]

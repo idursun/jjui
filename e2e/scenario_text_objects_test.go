@@ -303,7 +303,8 @@ func Test_TextObjects_ForceRewritesFocusedChange(t *testing.T) {
 
 	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, changeId)
 	focusTextOnRow(t, session, ctx, changeId)
-	if err := session.SendKey(ghostty.KeyW, "w", 0); err != nil {
+	// SendKey drops alt on letter keys.
+	if err := session.SendText("\x1bw"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, ctx, func() (bool, error) {

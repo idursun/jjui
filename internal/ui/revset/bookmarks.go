@@ -268,7 +268,10 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 		restore := m.context.CurrentRevset
 		if m.bookmarks != nil {
 			restore = m.bookmarks.restore
+		} else if m.workspaces != nil {
+			restore = m.workspaces.restore
 		}
+		m.workspaces = nil
 		m.bookmarks = &bookmarksView{remotes: m.loadRemotes(), filter: newBookmarksInput(""), restore: restore, issued: map[string]bool{}}
 		cmd := m.applyBookmarks()
 		m.bookmarks.focused = intent.FocusRemotes

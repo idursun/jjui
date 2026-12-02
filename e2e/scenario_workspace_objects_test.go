@@ -138,7 +138,8 @@ func Test_WorkspaceObjects_UpdatesStaleWorkspace(t *testing.T) {
 		t.Fatal(err)
 	}
 	focusTextOnRow(t, session, ctx, "side@")
-	if err := session.SendKey(ghostty.KeyW, "w", 0); err != nil {
+	// SendKey drops alt on letter keys.
+	if err := session.SendText("\x1bw"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, ctx, func() (bool, error) { return !isStale(), nil })

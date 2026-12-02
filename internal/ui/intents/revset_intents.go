@@ -44,6 +44,17 @@ type RevsetBookmarks struct {
 
 func (RevsetBookmarks) isIntent() {}
 
+//jjui:bind scope=revset action=show_workspaces
+type RevsetWorkspaces struct{}
+
+func (RevsetWorkspaces) isIntent() {}
+
+//jjui:bind scope=revset.workspaces action=exit
+//jjui:bind scope=revset.workspaces action=cancel
+type RevsetWorkspacesExit struct{}
+
+func (RevsetWorkspacesExit) isIntent() {}
+
 //jjui:bind scope=revset.bookmarks action=next_remote set=Delta:1
 //jjui:bind scope=revset.bookmarks action=prev_remote set=Delta:-1
 //jjui:bind scope=revset.bookmarks.remotes action=next set=Delta:1

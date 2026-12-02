@@ -60,6 +60,7 @@ type Model struct {
 	selectedIndex      int
 	userInput          string // tracks what the user actually typed (separate from preview)
 	bookmarks          *bookmarksView
+	workspaces         *workspacesView
 }
 
 func (m *Model) IsEditing() bool {
@@ -137,7 +138,7 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) AddToHistory(input string) {
-	if input == "" || (m.bookmarks != nil && m.bookmarks.issued[input]) {
+	if input == "" || (m.bookmarks != nil && m.bookmarks.issued[input]) || (m.workspaces != nil && input == workspacesRevset) {
 		return
 	}
 
@@ -195,6 +196,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 	case common.UpdateRevSetMsg:
+		if string(msg) != workspacesRevset {
+			m.workspaces = nil
+		}
 		if m.editing {
 			m.editing = false
 		}
@@ -258,6 +262,9 @@ func (m *Model) updatePreview() {
 }
 
 func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
+	if cmd, handled := m.handleWorkspacesIntent(intent); handled {
+		return cmd, true
+	}
 	if cmd, handled := m.handleBookmarksIntent(intent); handled {
 		return cmd, true
 	}
