@@ -107,21 +107,13 @@ func (m *MoveBookmarkOperation) SetSelectedRevision(commit *jj.Commit) tea.Cmd {
 }
 
 func (m *MoveBookmarkOperation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
-	switch intent := intent.(type) {
+	switch intent.(type) {
 	case intents.Apply:
 		if m.target == nil {
 			return nil, true
 		}
-		direction := m.direction
-		if m.directionTarget != m.target.GetChangeId() {
-			direction = m.queryDirection(m.target.GetChangeId())
-		}
-		var extraFlags []string
-		if intent.Force || direction != moveForward {
-			extraFlags = append(extraFlags, "--allow-backwards")
-		}
 		return m.context.RunCommand(
-			jj.BookmarkMove(m.target.GetChangeId(), m.bookmarkNames, extraFlags...),
+			jj.BookmarkMove(m.target.GetChangeId(), m.bookmarkNames),
 			common.CloseApplied,
 			common.Refresh,
 		), true

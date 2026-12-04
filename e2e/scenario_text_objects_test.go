@@ -507,8 +507,8 @@ func Test_TextObjects_MovesConflictedBookmark(t *testing.T) {
 	repo.JJ("bookmark", "create", "split", "-r", "@")
 	repo.JJ("new", "base", "-m", "right")
 	op := strings.TrimSpace(runCommand(t, repo.Path(), repo.Env(), "jj", "op", "log", "--no-graph", "--limit", "1", "-T", "id"))
-	repo.JJ("bookmark", "set", "split", "-r", "@", "--allow-backwards")
-	repo.JJ("--at-op", op, "bookmark", "set", "split", "-r", "base", "--allow-backwards")
+	repo.JJ("bookmark", "set", "split", "-r", "@")
+	repo.JJ("--at-op", op, "bookmark", "set", "split", "-r", "base")
 	repo.JJ("new", "description(exact:'left\n')", "description(exact:'right\n')", "-m", "merge")
 	merge := bookmarkTarget(t, repo, "@")
 

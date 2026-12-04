@@ -96,7 +96,7 @@ func TestSetBookmarkModel_EmptyInputMovesNearest(t *testing.T) {
 func TestSetBookmarkModel_CycleStepsThroughRankedCandidates(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	op := newRankingOperation(t, commandRunner)
-	commandRunner.Expect(jj.BookmarkSet("target", "above-near", "--allow-backwards"))
+	commandRunner.Expect(jj.BookmarkSet("target", "above-near"))
 	defer commandRunner.Verify()
 
 	for range 3 {

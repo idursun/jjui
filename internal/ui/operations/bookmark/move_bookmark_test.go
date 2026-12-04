@@ -11,20 +11,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMoveBookmarkOperation_PassesAllowBackwardsUnlessForward(t *testing.T) {
+func TestMoveBookmarkOperation_MarksBackwardsAndSidewaysMoves(t *testing.T) {
 	for _, tc := range []struct {
 		name, directions string
 		label            string
-		args             jj.CommandArgs
 	}{
-		{name: "forward", directions: "f\n", args: jj.BookmarkMove("target", []string{"main", "dev"})},
-		{name: "backwards", directions: "f\nb\n", label: "backwards", args: jj.BookmarkMove("target", []string{"main", "dev"}, "--allow-backwards")},
-		{name: "sideways", directions: "b\ns\n", label: "sideways", args: jj.BookmarkMove("target", []string{"main", "dev"}, "--allow-backwards")},
+		{name: "forward", directions: "f\n"},
+		{name: "backwards", directions: "f\nb\n", label: "backwards"},
+		{name: "sideways", directions: "b\ns\n", label: "sideways"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			commandRunner := test.NewTestCommandRunner(t)
 			commandRunner.Expect(jj.BookmarkMoveDirections("target", []string{"main", "dev"})).SetOutput([]byte(tc.directions))
-			commandRunner.Expect(tc.args)
+			commandRunner.Expect(jj.BookmarkMove("target", []string{"main", "dev"}))
 			defer commandRunner.Verify()
 
 			target := &jj.Commit{ChangeId: "target"}
@@ -43,26 +42,14 @@ func TestMoveBookmarkOperation_PassesAllowBackwardsUnlessForward(t *testing.T) {
 	}
 }
 
-func TestMoveBookmarkOperation_ApplyAsksForADirectionNotYetKnown(t *testing.T) {
+func TestMoveBookmarkOperation_ApplyDoesNotWaitForTheDirection(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.BookmarkMoveDirections("target", []string{"main"})).SetOutput([]byte("b\n"))
-	commandRunner.Expect(jj.BookmarkMove("target", []string{"main"}, "--allow-backwards"))
+	commandRunner.Expect(jj.BookmarkMove("target", []string{"main"}))
 	defer commandRunner.Verify()
 
 	op := NewMoveBookmarkOperation(test.NewTestContext(commandRunner), []string{"main"}, nil)
 	op.SetSelectedRevision(&jj.Commit{ChangeId: "target"})
 	test.SimulateModel(op, op.Update(intents.Apply{}))
-}
-
-func TestMoveBookmarkOperation_ForceApplyRunsMoveWithAllowBackwards(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.BookmarkMoveDirections("target", []string{"main"})).SetOutput([]byte("f\n"))
-	commandRunner.Expect(jj.BookmarkMove("target", []string{"main"}, "--allow-backwards"))
-	defer commandRunner.Verify()
-
-	op := NewMoveBookmarkOperation(test.NewTestContext(commandRunner), []string{"main"}, nil)
-	test.SimulateModel(op, op.SetSelectedRevision(&jj.Commit{ChangeId: "target"}))
-	test.SimulateModel(op, op.Update(intents.Apply{Force: true}))
 }
 
 func TestMoveBookmarkOperation_CancelReturnsCommand(t *testing.T) {

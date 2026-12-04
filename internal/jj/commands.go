@@ -214,8 +214,8 @@ func Status(revision string) CommandArgs {
 	return []string{"log", "-r", revision, "--no-graph", "--color", "debug", "--quiet", "--template", template, "--ignore-working-copy"}
 }
 
-func BookmarkSet(revision string, name string, extraFlags ...string) CommandArgs {
-	return append([]string{"bookmark", "set", "-r", revision, name}, extraFlags...)
+func BookmarkSet(revision string, name string) CommandArgs {
+	return []string{"bookmark", "set", "-r", revision, name}
 }
 
 func TagSet(revision string, name string) CommandArgs {
@@ -236,13 +236,9 @@ func UnquoteRefName(rendered string) string {
 	return rendered
 }
 
-func BookmarkMove(revision string, bookmarks []string, extraFlags ...string) CommandArgs {
+func BookmarkMove(revision string, bookmarks []string) CommandArgs {
 	args := append([]string{"bookmark", "move"}, exactStringPatterns(bookmarks)...)
-	args = append(args, "--to", revision)
-	if extraFlags != nil {
-		args = append(args, extraFlags...)
-	}
-	return args
+	return append(args, "--to", revision)
 }
 
 func BookmarkRename(oldName string, newName string) CommandArgs {

@@ -85,11 +85,7 @@ func (s *SetBookmarkOperation) HandleIntent(intent intents.Intent) (tea.Cmd, boo
 			}
 			name = chosen.name
 		}
-		var extraFlags []string
-		if chosen != nil && chosen.backwards {
-			extraFlags = append(extraFlags, "--allow-backwards")
-		}
-		return s.context.RunCommand(jj.BookmarkSet(s.revision, name, extraFlags...), common.CloseApplied, common.Refresh), true
+		return s.context.RunCommand(jj.BookmarkSet(s.revision, name), common.CloseApplied, common.Refresh), true
 	case intents.AutocompleteCycle:
 		s.cycleSuggestion(intent.Reverse)
 		return nil, true
