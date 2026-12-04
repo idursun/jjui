@@ -11,6 +11,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/theme"
 
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
@@ -60,6 +61,7 @@ type Model struct {
 	sequenceAutoOpen bool
 	resolver         *dispatch.Resolver
 	displayContext   *render.DisplayContext
+	screenBuf        uv.ScreenBuffer
 	frameCursor      *tea.Cursor
 	lastHighlighted  common.SelectedItem
 	width            int
@@ -430,7 +432,7 @@ func (m *Model) View() string {
 	m.updateStatus()
 
 	box := layout.NewBox(layout.Rect(0, 0, m.width, m.height))
-	screenBuf := render.NewScreenBuffer(m.width, m.height)
+	m.screenBuf = render.ReuseScreenBuffer(m.screenBuf, m.width, m.height)
 
 	switch screen := m.screen().(type) {
 	case nil:
@@ -471,8 +473,8 @@ func (m *Model) View() string {
 		m.password.ViewRect(m.displayContext, box)
 	}
 
-	m.displayContext.Render(screenBuf)
-	finalView := screenBuf.Render()
+	m.displayContext.Render(m.screenBuf)
+	finalView := m.screenBuf.Render()
 	m.frameCursor = m.displayContext.Cursor()
 	return strings.ReplaceAll(finalView, "\r", "")
 }
