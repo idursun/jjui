@@ -296,3 +296,20 @@ func TestDisplayContext_PassiveCursorDoesNotReplaceCursor(t *testing.T) {
 	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 1, 1)
 	assert.Equal(t, 5, dl.Cursor().Position.X)
 }
+
+func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.AddDraw(layout.Rect(0, 0, 5, 1), "Old", 1)
+	dl.AddFill(layout.Rect(0, 1, 5, 1), '#', lipgloss.NewStyle(), 0)
+	dl.AddInteraction(layout.Rect(0, 0, 5, 2), "clicked", InteractionClick, 0)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 1, 1)
+	assert.Contains(t, dl.RenderToString(5, 2), "Old")
+
+	dl.Reset()
+	dl.AddDraw(layout.Rect(0, 0, 5, 1), "New", 0)
+
+	assert.Equal(t, "New  \n     ", ansi.Strip(dl.RenderToString(5, 2)))
+	_, handled := dl.ProcessMouseEvent(tea.MouseClickMsg{X: 1, Y: 0})
+	assert.False(t, handled)
+	assert.Nil(t, dl.Cursor())
+}

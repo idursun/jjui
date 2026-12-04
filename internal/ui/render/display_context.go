@@ -20,6 +20,7 @@ type DisplayContext struct {
 	interactions []interactionOp
 	cursor       *tea.Cursor
 	orderCounter int
+	ops          []renderOp
 }
 
 // NewDisplayContext creates a new empty display context.
@@ -28,6 +29,21 @@ func NewDisplayContext() *DisplayContext {
 		draws:        make([]drawOp, 0, 16),
 		effects:      make([]effectOp, 0, 8),
 		interactions: make([]interactionOp, 0, 8),
+	}
+}
+
+// Reset empties the context for the next frame, keeping the memory it has
+// already grown to.
+func (dl *DisplayContext) Reset() {
+	clear(dl.draws)
+	clear(dl.effects)
+	clear(dl.interactions)
+	clear(dl.ops)
+	*dl = DisplayContext{
+		draws:        dl.draws[:0],
+		effects:      dl.effects[:0],
+		interactions: dl.interactions[:0],
+		ops:          dl.ops[:0],
 	}
 }
 
@@ -166,7 +182,7 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 		return
 	}
 
-	ops := make([]renderOp, 0, len(dl.draws)+len(dl.effects))
+	ops := dl.ops[:0]
 	for _, op := range dl.draws {
 		ops = append(ops, renderOp{
 			z:      op.Z,
@@ -189,6 +205,7 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 		}
 		return ops[i].order < ops[j].order
 	})
+	dl.ops = ops
 
 	for _, op := range ops {
 		if op.isDraw {

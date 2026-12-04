@@ -427,7 +427,11 @@ func (m *Model) View() string {
 		return ""
 	}
 
-	m.displayContext = render.NewDisplayContext()
+	if m.displayContext == nil {
+		m.displayContext = render.NewDisplayContext()
+	} else {
+		m.displayContext.Reset()
+	}
 
 	m.updateStatus()
 
