@@ -81,6 +81,10 @@ func (row *Row) Extend() GraphGutter {
 		if gl.Flags&Highlightable != Highlightable {
 			continue
 		}
+		// Lanes can open below the revision line, so the mask grows with the widest line.
+		for len(extendMask) < len(gl.Gutter.Segments) {
+			extendMask = append(extendMask, false)
+		}
 		for i, s := range gl.Gutter.Segments {
 			answer := canExtend(s.Text)
 			switch answer {

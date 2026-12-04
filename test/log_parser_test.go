@@ -140,6 +140,19 @@ func TestParser_Extend(t *testing.T) {
 	assert.Len(t, rows[0].Extend().Segments, 3)
 }
 
+func TestParser_ExtendLanesOpeningBelowTheRevision(t *testing.T) {
+	var lb LogBuilder
+	lb.Revision("", "○", "longer", "2")
+	lb.Description("│ │  ", "wider")
+	rows := parser.ParseRows(strings.NewReader(lb.String()))
+	require.Len(t, rows, 1)
+	var gutter strings.Builder
+	for _, s := range rows[0].Extend().Segments {
+		gutter.WriteString(s.Text)
+	}
+	assert.Equal(t, "│ │  ", gutter.String())
+}
+
 func TestParser_WorkingCopy(t *testing.T) {
 	var lb LogBuilder
 	lb.Revision("", "○", "abcde", "xyrq")
