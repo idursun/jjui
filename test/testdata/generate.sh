@@ -69,3 +69,15 @@ j describe -m "one"
 j describe -m "two"
 j --at-op @- describe -m "three"
 log -r 'all()' >"$out/divergent.log"
+
+# lanes.log: a revision drawn left of another lane.
+new_repo
+j describe -m "base"
+j bookmark create base -r @
+j new -m "a"
+j bookmark create a -r @
+j new base -m "b"
+j bookmark create b -r @
+j new a b -m "merge"
+j new a -m "on a"
+log -r 'all()' >"$out/lanes.log"

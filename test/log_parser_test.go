@@ -100,7 +100,7 @@ func TestParser_CommitIdOnASeparateLine(t *testing.T) {
 
 func TestParser_Divergent(t *testing.T) {
 	rows := parseFixture(t, "divergent.log")
-	assert.Equal(t, []string{"n/1 1", "n/0 7", "z 0"}, ids(rows))
+	assert.Equal(t, []string{"n/1 7", "n/0 1", "z 0"}, ids(rows))
 }
 
 func TestParser_Evolog(t *testing.T) {
@@ -150,4 +150,28 @@ func TestParser_WorkingCopy(t *testing.T) {
 	require.Len(t, rows, 2)
 	assert.False(t, rows[0].Commit.IsWorkingCopy)
 	assert.True(t, rows[1].Commit.IsWorkingCopy)
+}
+
+func TestParser_RevisionLeftOfAnotherLane(t *testing.T) {
+	rows := parseFixture(t, "lanes.log")
+	require.Len(t, rows, 6)
+	a := rows[3]
+	assert.Equal(t, "o 8", a.Commit.ChangeId+" "+a.Commit.CommitId)
+	assert.Equal(t, 5, a.Indent)
+
+	var gutters, contents []string
+	for _, line := range a.Lines {
+		var gutter, content strings.Builder
+		for _, s := range line.Gutter.Segments {
+			gutter.WriteString(s.Text)
+		}
+		for _, s := range line.Segments {
+			content.WriteString(s.Text)
+		}
+		gutters = append(gutters, gutter.String())
+		contents = append(contents, content.String())
+	}
+	assert.Equal(t, []string{"○ │  ", "├─╯  "}, gutters)
+	assert.True(t, strings.HasPrefix(contents[0], "oupztwtk "), contents[0])
+	assert.Equal(t, "(empty) a", contents[1])
 }

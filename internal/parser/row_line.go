@@ -25,59 +25,40 @@ func NewGraphRowLine(segments []*screen.Segment) GraphRowLine {
 	}
 }
 
-func (gr *GraphRowLine) chop(indent int) {
-	if len(gr.Segments) == 0 {
-		return
-	}
-	segments := gr.Segments
-	gr.Segments = make([]*screen.Segment, 0)
+// isGraph reports whether a segment draws the graph: jj labels lanes `graph`
+// and nodes `node`, and leaves the spacing around them unlabelled.
+func isGraph(s *screen.Segment) bool {
+	return len(s.Labels) == 0 || s.HasLabel("graph") || s.HasLabel("node")
+}
 
+// gutterEnd returns the index of the first segment after the graph.
+func gutterEnd(segments []*screen.Segment) int {
 	for i, s := range segments {
-		extended := screen.Segment{
-			Style:  s.Style,
-			Labels: s.Labels,
+		if !isGraph(s) {
+			return i
 		}
-		var textBuilder strings.Builder
-		for _, p := range s.Text {
-			if indent <= 0 {
-				break
-			}
-			textBuilder.WriteRune(p)
-			indent--
-		}
-		extended.Text = textBuilder.String()
-		gr.Gutter.Segments = append(gr.Gutter.Segments, &extended)
-		if len(extended.Text) < len(s.Text) {
-			gr.Segments = append(gr.Segments, &screen.Segment{
-				Text:   s.Text[len(extended.Text):],
+	}
+	return len(segments)
+}
+
+// splitGutter moves the graph at the start of the line into the gutter, one
+// segment per rune. Graph-only lines are padded to the revision's indent.
+func (gr *GraphRowLine) splitGutter(indent int) {
+	end := gutterEnd(gr.Segments)
+	for _, s := range gr.Segments[:end] {
+		for _, r := range s.Text {
+			gr.Gutter.Segments = append(gr.Gutter.Segments, &screen.Segment{
+				Text:   string(r),
 				Style:  s.Style,
 				Labels: s.Labels,
 			})
 		}
-		if indent <= 0 && len(segments)-i-1 > 0 {
-			gr.Segments = segments[i+1:]
-			break
-		}
 	}
+	gr.Segments = gr.Segments[end:]
 
-	// break gutter into segments per rune
-	segments = gr.Gutter.Segments
-	gr.Gutter.Segments = make([]*screen.Segment, 0)
-	for _, s := range segments {
-		for _, p := range s.Text {
-			extended := screen.Segment{
-				Text:   string(p),
-				Style:  s.Style,
-				Labels: s.Labels,
-			}
-			gr.Gutter.Segments = append(gr.Gutter.Segments, &extended)
-		}
-	}
-
-	// Pad with spaces if indent is not fully consumed
-	if indent > 0 && len(gr.Gutter.Segments) > 0 {
+	if len(gr.Segments) == 0 && len(gr.Gutter.Segments) > 0 {
 		style := gr.Gutter.Segments[len(gr.Gutter.Segments)-1].Style
-		for range indent {
+		for range indent - len(gr.Gutter.Segments) {
 			gr.Gutter.Segments = append(gr.Gutter.Segments, &screen.Segment{
 				Text:  " ",
 				Style: style,
@@ -87,13 +68,13 @@ func (gr *GraphRowLine) chop(indent int) {
 }
 
 // labelledFlags derives the line type from its `--color=debug` labels. Lines
-// without labels only draw the graph; a `~` among them marks the end of the
-// visible history.
+// with only graph lanes draw nothing else; a `~` among them marks the end of
+// the visible history.
 func (gr *GraphRowLine) labelledFlags() RowLineFlags {
 	var flags RowLineFlags
 	labelled := false
 	for _, segment := range append(append([]*screen.Segment{}, gr.Gutter.Segments...), gr.Segments...) {
-		if len(segment.Labels) == 0 {
+		if isGraph(segment) && !segment.HasLabel("node") {
 			continue
 		}
 		labelled = true
@@ -118,23 +99,22 @@ func (gr *GraphRowLine) labelledFlags() RowLineFlags {
 // ParseRevisionNode detects a revision line in `--color=debug` output by its
 // graph node label and returns the index of the first content segment.
 func (gr *GraphRowLine) ParseRevisionNode() (int, *jj.Commit) {
-	for i, segment := range gr.Segments {
+	end := gutterEnd(gr.Segments)
+	if end == len(gr.Segments) {
+		return -1, nil
+	}
+	for _, segment := range gr.Segments[:end] {
 		if !segment.HasLabel("node") {
 			continue
 		}
 		if segment.HasLabel("elided") {
 			return -1, nil
 		}
-		for j := i + 1; j < len(gr.Segments); j++ {
-			if len(gr.Segments[j].Labels) > 0 {
-				return j, &jj.Commit{
-					IsWorkingCopy: segment.HasLabel("working_copy"),
-					HasWorkspace:  segment.HasLabel("working_copy"),
-					IsImmutable:   segment.HasLabel("immutable"),
-				}
-			}
+		return end, &jj.Commit{
+			IsWorkingCopy: segment.HasLabel("working_copy"),
+			HasWorkspace:  segment.HasLabel("working_copy"),
+			IsImmutable:   segment.HasLabel("immutable"),
 		}
-		return -1, nil
 	}
 	return -1, nil
 }
