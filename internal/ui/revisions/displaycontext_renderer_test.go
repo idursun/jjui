@@ -358,3 +358,20 @@ func TestDisplayContextRenderer_RenameWorkspaceCursorFollowsTheNamesBeforeIt(t *
 	dl.Render(buf)
 	assert.Contains(t, ansi.Strip(strings.Split(buf.Render(), "\n")[3]), "|a@ dev@ b@")
 }
+
+func TestDisplayContextRenderer_InlineTextBeforeCommitIdIsDrawnOnce(t *testing.T) {
+	log := "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::m>><<log commit mutable change_id shortest rest::mypmnqu>><<log commit mutable:: >>" +
+		"<<log commit mutable commit_id shortest prefix::2>><<log commit mutable commit_id shortest rest::8c8ae4a>><<log commit mutable::>>\n"
+	rows := parser.ParseRows(strings.NewReader(log))
+	require.Len(t, rows, 1)
+
+	op := bookmark.NewSetBookmarkOperation(test.NewTestContext(test.NewTestCommandRunner(t)), rows[0].Commit.GetChangeId(), "NAME", nil)
+	r := NewDisplayContextRenderer()
+	dl := render.NewDisplayContext()
+	// Starts below the top row, so text drawn anywhere else would show there.
+	r.Render(dl, rows, 0, layout.NewBox(layout.Rect(0, 1, 80, 2)), op, nil, false, "", true)
+	screen := uv.NewScreenBuffer(80, 3)
+	dl.Render(screen)
+
+	assert.Equal(t, 1, strings.Count(screen.Render(), "NAME"))
+}

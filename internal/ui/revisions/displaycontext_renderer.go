@@ -596,7 +596,8 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	// Render segments
 	hasBeforeCommitID := false
 	if isRevisionLine {
-		probe := render.NewDisplayContext().Text(0, 0, 0)
+		// Never drawn: Done is not called, so it can share the frame's context.
+		probe := ir.dl.Text(0, 0, 0)
 		ir.op.RenderInline(probe, ir.row.Commit, operations.AnchorBeforeCommitId)
 		width, _ := probe.Measure()
 		hasBeforeCommitID = width > 0
