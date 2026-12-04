@@ -17,8 +17,8 @@ type TextBuilder struct {
 }
 
 type textSegment struct {
-	text    string
-	style   lipgloss.Style
+	// lines holds the text split at newlines, each line already styled.
+	lines   []string
 	onClick tea.Msg
 	cursor  *tea.Cursor
 }
@@ -42,26 +42,29 @@ func (dl *DisplayContext) Text(x, y, z int) *TextBuilder {
 }
 
 func (tb *TextBuilder) Write(text string) *TextBuilder {
-	tb.segments = append(tb.segments, textSegment{text: text})
-	return tb
+	return tb.add(text, lipgloss.Style{}, nil)
 }
 
 func (tb *TextBuilder) NewLine() *TextBuilder {
-	tb.segments = append(tb.segments, textSegment{text: "\n"})
-	return tb
+	return tb.add("\n", lipgloss.Style{}, nil)
 }
 
 func (tb *TextBuilder) Styled(text string, style lipgloss.Style) *TextBuilder {
-	tb.segments = append(tb.segments, textSegment{text: text, style: style})
-	return tb
+	return tb.add(text, style, nil)
 }
 
 func (tb *TextBuilder) Clickable(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
-	tb.segments = append(tb.segments, textSegment{
-		text:    text,
-		style:   style,
-		onClick: onClick,
-	})
+	return tb.add(text, style, onClick)
+}
+
+func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if line != "" {
+			lines[i] = style.Render(line)
+		}
+	}
+	tb.segments = append(tb.segments, textSegment{lines: lines, onClick: onClick})
 	return tb
 }
 
@@ -106,8 +109,7 @@ func (tb *TextBuilder) layout() ([]layoutSegment, int, int) {
 			cursors = append(cursors, layoutSegment{x: col, y: row, cursor: seg.cursor})
 			continue
 		}
-		parts := strings.Split(seg.text, "\n")
-		for i, part := range parts {
+		for i, rendered := range seg.lines {
 			if i > 0 {
 				if col > maxWidth {
 					maxWidth = col
@@ -116,11 +118,10 @@ func (tb *TextBuilder) layout() ([]layoutSegment, int, int) {
 				col = 0
 			}
 
-			if part == "" {
+			if rendered == "" {
 				continue
 			}
 
-			rendered := seg.style.Render(part)
 			width := StringWidth(rendered)
 			if width == 0 {
 				continue

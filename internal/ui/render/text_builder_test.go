@@ -236,3 +236,36 @@ func TestTextBuilder_CursorLandsWhereTheNextTextWouldGo(t *testing.T) {
 		t.Fatalf("a cursor alone measured %dx%d, want 0x0", w, h)
 	}
 }
+
+func TestTextBuilder_StyleWidthCountsTowardsLayout(t *testing.T) {
+	dl := NewDisplayContext()
+	padded := lipgloss.NewStyle().PaddingLeft(1)
+
+	tb := dl.Text(0, 0, 0).
+		Styled("ab\ncd", padded).
+		Write("x")
+
+	width, height := tb.Measure()
+	if width != 4 || height != 2 {
+		t.Fatalf("expected width=4 height=2, got width=%d height=%d", width, height)
+	}
+
+	tb.Done()
+	want := []struct {
+		content string
+		x, y    int
+	}{
+		{padded.Render("ab"), 0, 0},
+		{padded.Render("cd"), 0, 1},
+		{"x", 3, 1},
+	}
+	if len(dl.draws) != len(want) {
+		t.Fatalf("expected %d draws, got %d", len(want), len(dl.draws))
+	}
+	for i, w := range want {
+		got := dl.draws[i].Draw
+		if got.Content != w.content || got.Rect.Min.X != w.x || got.Rect.Min.Y != w.y {
+			t.Errorf("draw %d: expected %q at %d,%d, got %q at %d,%d", i, w.content, w.x, w.y, got.Content, got.Rect.Min.X, got.Rect.Min.Y)
+		}
+	}
+}
