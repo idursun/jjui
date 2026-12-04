@@ -269,3 +269,24 @@ func TestTextBuilder_StyleWidthCountsTowardsLayout(t *testing.T) {
 		}
 	}
 }
+
+func TestTextBuilder_MeasureWhileBuilding(t *testing.T) {
+	tb := NewDisplayContext().Text(0, 0, 0)
+	if w, h := tb.Measure(); w != 0 || h != 0 {
+		t.Fatalf("empty builder: expected 0x0, got %dx%d", w, h)
+	}
+
+	tb.Styled("ab", lipgloss.NewStyle().PaddingLeft(1))
+	before, _ := tb.Measure()
+	tb.Write("cd").NewLine().Write("e")
+	after, height := tb.Measure()
+
+	if before != 3 || after != 5 || height != 2 {
+		t.Fatalf("expected widths 3 then 5 and height 2, got %d then %d and height %d", before, after, height)
+	}
+
+	tb.NewLine()
+	if _, h := tb.Measure(); h != 3 {
+		t.Fatalf("expected a trailing newline to add a row, got height %d", h)
+	}
+}

@@ -9,21 +9,22 @@ import (
 )
 
 type TextBuilder struct {
-	dl       *DisplayContext
-	segments []textSegment
-	x        int
-	y        int
-	z        int
+	dl      *DisplayContext
+	lines   []placedLine
+	cursors []placedLine
+	x       int
+	y       int
+	z       int
+
+	// Where the next text goes, and the extent of what has been written.
+	col        int
+	row        int
+	width      int
+	hasContent bool
 }
 
-type textSegment struct {
-	// lines holds the text split at newlines, each line already styled.
-	lines   []string
-	onClick tea.Msg
-	cursor  *tea.Cursor
-}
-
-type layoutSegment struct {
+// placedLine is styled text, or a cursor, at its position in the builder.
+type placedLine struct {
 	x        int
 	y        int
 	width    int
@@ -58,13 +59,24 @@ func (tb *TextBuilder) Clickable(text string, style lipgloss.Style, onClick tea.
 }
 
 func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
-	lines := strings.Split(text, "\n")
-	for i, line := range lines {
-		if line != "" {
-			lines[i] = style.Render(line)
+	for i, line := range strings.Split(text, "\n") {
+		if i > 0 {
+			tb.row++
+			tb.col = 0
 		}
+		if line == "" {
+			continue
+		}
+		rendered := style.Render(line)
+		width := StringWidth(rendered)
+		if width == 0 {
+			continue
+		}
+		tb.lines = append(tb.lines, placedLine{x: tb.col, y: tb.row, width: width, rendered: rendered, onClick: onClick})
+		tb.col += width
+		tb.width = max(tb.width, tb.col)
+		tb.hasContent = true
 	}
-	tb.segments = append(tb.segments, textSegment{lines: lines, onClick: onClick})
 	return tb
 }
 
@@ -72,79 +84,27 @@ func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *
 // text would be written.
 func (tb *TextBuilder) Cursor(cursor *tea.Cursor) *TextBuilder {
 	if cursor != nil {
-		tb.segments = append(tb.segments, textSegment{cursor: cursor})
+		tb.cursors = append(tb.cursors, placedLine{x: tb.col, y: tb.row, cursor: cursor})
 	}
 	return tb
 }
 
 func (tb *TextBuilder) Measure() (int, int) {
-	_, width, height := tb.layout()
-	return width, height
+	if !tb.hasContent {
+		return 0, 0
+	}
+	return tb.width, tb.row + 1
 }
 
 func (tb *TextBuilder) Done() {
-	segs, _, _ := tb.layout()
-	for _, seg := range segs {
-		if seg.cursor != nil {
-			tb.dl.SetCursorAt(seg.cursor, tb.x+seg.x, tb.y+seg.y)
-			continue
-		}
-		segRect := layout.Rect(tb.x+seg.x, tb.y+seg.y, seg.width, 1)
-		tb.dl.AddDraw(segRect, seg.rendered, tb.z)
-		if seg.onClick != nil {
-			tb.dl.AddInteraction(segRect, seg.onClick, InteractionClick, tb.z)
+	for _, line := range tb.lines {
+		rect := layout.Rect(tb.x+line.x, tb.y+line.y, line.width, 1)
+		tb.dl.AddDraw(rect, line.rendered, tb.z)
+		if line.onClick != nil {
+			tb.dl.AddInteraction(rect, line.onClick, InteractionClick, tb.z)
 		}
 	}
-}
-
-func (tb *TextBuilder) layout() ([]layoutSegment, int, int) {
-	var segments, cursors []layoutSegment
-	maxWidth := 0
-	row := 0
-	col := 0
-	hasContent := false
-
-	for _, seg := range tb.segments {
-		if seg.cursor != nil {
-			cursors = append(cursors, layoutSegment{x: col, y: row, cursor: seg.cursor})
-			continue
-		}
-		for i, rendered := range seg.lines {
-			if i > 0 {
-				if col > maxWidth {
-					maxWidth = col
-				}
-				row++
-				col = 0
-			}
-
-			if rendered == "" {
-				continue
-			}
-
-			width := StringWidth(rendered)
-			if width == 0 {
-				continue
-			}
-
-			segments = append(segments, layoutSegment{
-				x:        col,
-				y:        row,
-				width:    width,
-				rendered: rendered,
-				onClick:  seg.onClick,
-			})
-			col += width
-			hasContent = true
-			if col > maxWidth {
-				maxWidth = col
-			}
-		}
+	for _, c := range tb.cursors {
+		tb.dl.SetCursorAt(c.cursor, tb.x+c.x, tb.y+c.y)
 	}
-
-	if !hasContent {
-		return cursors, 0, 0
-	}
-
-	return append(segments, cursors...), maxWidth, row + 1
 }
