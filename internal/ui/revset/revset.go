@@ -61,6 +61,7 @@ type Model struct {
 	userInput          string // tracks what the user actually typed (separate from preview)
 	bookmarks          *bookmarksView
 	workspaces         *workspacesView
+	restore            string // set when another revset ended the bookmarks or workspaces view; esc returns to it
 }
 
 func (m *Model) IsEditing() bool {
@@ -196,8 +197,12 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 	case common.UpdateRevSetMsg:
-		if string(msg) != workspacesRevset {
+		if m.workspaces != nil && string(msg) != workspacesRevset {
+			m.restore = m.workspaces.restore
 			m.workspaces = nil
+		}
+		if string(msg) == m.restore {
+			m.restore = ""
 		}
 		if m.editing {
 			m.editing = false
@@ -296,7 +301,10 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return m.autoComplete.Init(), true
 	case intents.Cancel:
 		if !m.editing {
-			return nil, false
+			if m.restore == "" {
+				return nil, false
+			}
+			return common.UpdateRevSet(m.restore), true
 		}
 		m.editing = false
 		m.autoComplete.Blur()

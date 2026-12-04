@@ -272,6 +272,7 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 			restore = m.workspaces.restore
 		}
 		m.workspaces = nil
+		m.restore = ""
 		m.bookmarks = &bookmarksView{remotes: m.loadRemotes(), filter: newBookmarksInput(""), restore: restore, issued: map[string]bool{}}
 		cmd := m.applyBookmarks()
 		m.bookmarks.focused = intent.FocusRemotes
@@ -378,6 +379,7 @@ func (m *Model) updateBookmarks(msg tea.Msg) (tea.Cmd, bool) {
 	switch msg := msg.(type) {
 	case common.UpdateRevSetMsg:
 		if !v.issued[string(msg)] {
+			m.restore = v.restore
 			m.bookmarks = nil
 			return nil, false
 		}

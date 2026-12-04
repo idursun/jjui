@@ -151,6 +151,40 @@ func TestBookmarks_OtherRevsetEndsView(t *testing.T) {
 	assert.False(t, model.InBookmarksView())
 }
 
+func TestBookmarks_CancelAfterOtherRevsetRestoresRevset(t *testing.T) {
+	model, revsets := openBookmarks(t)
+	simulate(model, revsets, common.UpdateRevSet("trunk()"))
+	require.False(t, model.InBookmarksView())
+
+	simulate(model, revsets, intents.Invoke(intents.Cancel{}))
+	assert.Equal(t, "::@", (*revsets)[len(*revsets)-1])
+
+	_, handled := model.HandleIntent(intents.Cancel{})
+	assert.False(t, handled, "the revset is restored only once")
+}
+
+func TestBookmarks_CancelAfterReturningToRevsetDoesNothing(t *testing.T) {
+	model, revsets := openBookmarks(t)
+	model.Update(common.UpdateRevSetMsg("trunk()"))
+	model.Update(common.UpdateRevSetMsg("::@"))
+
+	_, handled := model.HandleIntent(intents.Cancel{})
+	assert.False(t, handled)
+	assert.Equal(t, []string{"bookmarks() | remote_bookmarks()"}, *revsets)
+}
+
+func TestWorkspaces_CancelAfterOtherRevsetRestoresRevset(t *testing.T) {
+	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
+	ctx.CurrentRevset = "::@"
+	model := New(ctx)
+	revsets := &[]string{}
+	simulate(model, revsets, intents.Invoke(intents.RevsetWorkspaces{}))
+	simulate(model, revsets, intents.Invoke(intents.Reset{}))
+
+	simulate(model, revsets, intents.Invoke(intents.Cancel{}))
+	assert.Equal(t, "::@", (*revsets)[len(*revsets)-1])
+}
+
 func TestBookmarks_ViewShowsRemotesAndFilter(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))

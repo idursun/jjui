@@ -112,6 +112,24 @@ func Test_BookmarksView_EscClosesExpandedHelpFirst(t *testing.T) {
 	h.Quit()
 }
 
+// A revset set from the bookmarks view closes it; esc then returns to the
+// revset from before the view opened.
+func Test_BookmarksView_EscAfterOtherRevsetRestoresRevset(t *testing.T) {
+	t.Parallel()
+	h := startBookmarksView(t)
+
+	h.Key("L")
+	h.WaitText("revset:")
+	h.Text("root()")
+	h.Key("Enter")
+	h.WaitNoText("filter:")
+	h.WaitNoText("bookmarks view target")
+
+	h.Key("Escape")
+	h.WaitText("bookmarks view target")
+	h.Quit()
+}
+
 // The focused object's actions lead the status bar; the bookmarks view's keys
 // follow and still work.
 func Test_BookmarksView_StatusLeadsWithFocusedObject(t *testing.T) {

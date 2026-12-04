@@ -40,6 +40,7 @@ func (m *Model) handleWorkspacesIntent(intent intents.Intent) (tea.Cmd, bool) {
 			restore = m.bookmarks.restore
 		}
 		m.bookmarks = nil
+		m.restore = ""
 		m.workspaces = &workspacesView{restore: restore}
 		return common.UpdateRevSet(workspacesRevset), true
 	case intents.RevsetWorkspacesExit:
