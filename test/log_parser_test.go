@@ -2,9 +2,11 @@ package test
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -151,6 +153,32 @@ func TestParser_ExtendLanesOpeningBelowTheRevision(t *testing.T) {
 		gutter.WriteString(s.Text)
 	}
 	assert.Equal(t, "│ │  ", gutter.String())
+}
+
+func TestParser_ExtendWidthIsTheWidthOfExtend(t *testing.T) {
+	fixtures, err := filepath.Glob("testdata/*.log")
+	require.NoError(t, err)
+	require.NotEmpty(t, fixtures)
+	var rows []parser.Row
+	for _, fixture := range fixtures {
+		rows = append(rows, parseFixture(t, filepath.Base(fixture))...)
+	}
+	// The fixtures' lines all have gutters of the same length; these don't.
+	var lb LogBuilder
+	lb.Revision("", "○", "narrowing", "1")
+	lb.Description("│  ", "first")
+	lb.Description("│ ", "last")
+	lb.Revision("", "○", "widening", "2")
+	lb.Description("│ │  ", "wider")
+	rows = append(rows, parser.ParseRows(strings.NewReader(lb.String()))...)
+
+	for _, row := range rows {
+		width := 0
+		for _, segment := range row.Extend().Segments {
+			width += ansi.StringWidth(segment.Text)
+		}
+		assert.Equal(t, width, row.ExtendWidth(), row.Commit.ChangeId)
+	}
 }
 
 func TestParser_WorkingCopy(t *testing.T) {

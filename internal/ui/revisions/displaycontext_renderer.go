@@ -481,7 +481,11 @@ func (r *DisplayContextRenderer) beforeHeight(operation operations.Operation, it
 	if operation == nil || item.Commit == nil {
 		return 0
 	}
-	return operation.BlockHeight(item.Commit, operations.SlotBefore, width-gutterWidth(beforeGutter(item)))
+	gutter := 0
+	if item.Previous != nil {
+		gutter = item.Previous.ExtendWidth()
+	}
+	return operation.BlockHeight(item.Commit, operations.SlotBefore, width-gutter)
 }
 
 // renderBlock draws the gutter and background of a slot's lines from y and lets

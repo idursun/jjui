@@ -121,6 +121,16 @@ func (row *Row) Extend() GraphGutter {
 	return ret
 }
 
+// ExtendWidth is the width of the gutter Extend returns, without building it.
+func (row *Row) ExtendWidth() int {
+	for i := len(row.Lines) - 1; i >= 0; i-- {
+		if row.Lines[i].Flags&Highlightable == Highlightable {
+			return len(row.Lines[i].Gutter.Segments)
+		}
+	}
+	return 0
+}
+
 func (row *Row) AddLine(line *GraphRowLine) {
 	if row.Commit == nil {
 		return
