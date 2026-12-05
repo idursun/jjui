@@ -9,6 +9,7 @@ import (
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
@@ -25,9 +26,9 @@ type DisplayContextRenderer struct {
 	objectStyle   lipgloss.Style
 	checkedStyle  lipgloss.Style
 	// The cell styles of textStyle, selectedStyle and matchedStyle.
-	textCell       render.CellStyle
-	selectedCell   render.CellStyle
-	matchedCell    render.CellStyle
+	textCell       style.Style
+	selectedCell   style.Style
+	matchedCell    style.Style
 	selectionFocus bool
 	// focusedObject is drawn as the terminal cursor on the selected row.
 	focusedObject *textObject
@@ -59,12 +60,11 @@ func (ir *itemRenderer) getSegmentStyleForLine(segment screen.Segment, lineIsHig
 }
 
 // getSegmentCellForLine is getSegmentStyleForLine as a cell style.
-func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHighlightable bool) render.CellStyle {
-	cell := render.ParsedCellStyle(segment.Cell)
+func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHighlightable bool) style.Style {
 	if ir.isHighlighted && lineIsHighlightable {
-		return cell.Inherit(ir.renderer.selectedCell)
+		return segment.Cell.Inherit(ir.renderer.selectedCell)
 	}
-	return cell.Inherit(ir.renderer.textCell)
+	return segment.Cell.Inherit(ir.renderer.textCell)
 }
 
 // renderSegmentForLine renders a segment considering whether the line is highlightable.
@@ -72,30 +72,18 @@ func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHig
 func (ir *itemRenderer) renderSegmentForLine(tb *render.TextBuilder, segment *screen.Segment, lineIsHighlightable bool, offset int, matches [][2]int) {
 	baseCell := ir.getSegmentCellForLine(segment, lineIsHighlightable)
 	if len(matches) == 0 {
-		writeCells(tb, segment.Text, baseCell, func() lipgloss.Style { return ir.getSegmentStyleForLine(*segment, lineIsHighlightable) })
+		tb.StyledCells(segment.Text, baseCell)
 		return
 	}
 
 	matchCell := baseCell.Inherit(ir.renderer.matchedCell)
 	common.SplitByRanges(segment.Text, offset, matches, func(piece string, matched bool) {
 		if matched {
-			writeCells(tb, piece, matchCell, func() lipgloss.Style {
-				return ir.getSegmentStyleForLine(*segment, lineIsHighlightable).Inherit(ir.renderer.matchedStyle)
-			})
+			tb.StyledCells(piece, matchCell)
 		} else {
-			writeCells(tb, piece, baseCell, func() lipgloss.Style { return ir.getSegmentStyleForLine(*segment, lineIsHighlightable) })
+			tb.StyledCells(piece, baseCell)
 		}
 	})
-}
-
-// writeCells writes text in a cell style, or in the lipgloss style where
-// lipgloss would draw it differently.
-func writeCells(tb *render.TextBuilder, text string, cell render.CellStyle, style func() lipgloss.Style) {
-	if cell.NeedsLipgloss() {
-		tb.Styled(text, style())
-		return
-	}
-	tb.StyledCells(text, cell.Style)
 }
 
 // NewDisplayContextRenderer creates a new DisplayContext-based renderer
@@ -608,8 +596,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		cell := render.ParsedCellStyle(segment.Cell).Inherit(ir.renderer.textCell)
-		writeCells(tb, segment.Text, cell, func() lipgloss.Style { return segment.Style.Inherit(ir.renderer.textStyle) })
+		tb.StyledCells(segment.Text, segment.Cell.Inherit(ir.renderer.textCell))
 		currentX += render.StringWidth(segment.Text)
 	}
 

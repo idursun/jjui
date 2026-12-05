@@ -1,0 +1,94 @@
+package style
+
+import (
+	"fmt"
+	"testing"
+
+	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/stretchr/testify/assert"
+)
+
+// Parsed jj output only ever sets attributes on.
+var parsed = []lipgloss.Style{
+	lipgloss.NewStyle(),
+	lipgloss.NewStyle().Bold(true).Foreground(ansi.IndexedColor(5)),
+	lipgloss.NewStyle().Faint(true).Italic(true).Background(ansi.BasicColor(3)),
+	lipgloss.NewStyle().Reverse(true).Blink(true).Foreground(lipgloss.Color("#102030")),
+	lipgloss.NewStyle().Underline(true).Strikethrough(true),
+}
+
+var themes = []lipgloss.Style{
+	lipgloss.NewStyle(),
+	lipgloss.NewStyle().Bold(false).Italic(false).Underline(false).Reverse(false).Strikethrough(false),
+	lipgloss.NewStyle().Bold(true).Italic(true).Underline(true).Reverse(true).Strikethrough(true),
+	lipgloss.NewStyle().Foreground(lipgloss.Color("2")).Background(lipgloss.Color("#405060")),
+	lipgloss.NewStyle().Foreground(lipgloss.NoColor{}).Background(lipgloss.NoColor{}),
+	lipgloss.NewStyle().Background(lipgloss.Color("8")).Bold(true).Padding(0, 2).Margin(1),
+	lipgloss.NewStyle().Underline(false).Reverse(true).UnderlineColor(lipgloss.Color("1")),
+}
+
+func TestInherit_InheritsAsLipglossDoes(t *testing.T) {
+	for i, child := range parsed {
+		for j, theme := range themes {
+			for k, matched := range themes {
+				t.Run(fmt.Sprint(i, j, k), func(t *testing.T) {
+					base := FromUV(drawn(child)).Inherit(FromLipgloss(theme))
+					assert.Equal(t, drawn(child.Inherit(theme)), base.UV())
+					match := base.Inherit(FromLipgloss(matched))
+					assert.Equal(t, drawn(child.Inherit(theme).Inherit(matched)), match.UV())
+				})
+			}
+		}
+	}
+}
+
+func TestLipgloss_RoundTripsThroughFromLipgloss(t *testing.T) {
+	var styles []Style
+	for _, s := range append(parsed, themes...) {
+		styles = append(styles, FromLipgloss(s))
+	}
+	styles = append(styles,
+		Style{},
+		Style{}.Bold(true).Bold(false),
+		Style{}.Foreground(nil).Background(ansi.Red),
+		Style{}.Underline(true).UnderlineColor(ansi.IndexedColor(200)),
+	)
+	for i, s := range styles {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			assert.Equal(t, s, FromLipgloss(s.Lipgloss()))
+		})
+	}
+}
+
+func TestBuilders_DrawAsTheirLipglossCounterparts(t *testing.T) {
+	tests := []struct {
+		style    Style
+		lipgloss lipgloss.Style
+	}{
+		{Style{}.Bold(true), lipgloss.NewStyle().Bold(true)},
+		{Style{}.Faint(true), lipgloss.NewStyle().Faint(true)},
+		{Style{}.Italic(true), lipgloss.NewStyle().Italic(true)},
+		{Style{}.Blink(true), lipgloss.NewStyle().Blink(true)},
+		{Style{}.Reverse(true), lipgloss.NewStyle().Reverse(true)},
+		{Style{}.Strikethrough(true), lipgloss.NewStyle().Strikethrough(true)},
+		{Style{}.Underline(true), lipgloss.NewStyle().Underline(true)},
+		{Style{}.Bold(true).Italic(true).Bold(false), lipgloss.NewStyle().Italic(true)},
+		{Style{}.Foreground(ansi.Red), lipgloss.NewStyle().Foreground(ansi.Red)},
+		{Style{}.Background(ansi.IndexedColor(100)), lipgloss.NewStyle().Background(ansi.IndexedColor(100))},
+		{Style{}.Underline(true).UnderlineColor(lipgloss.Color("#ff8800")), lipgloss.NewStyle().Underline(true).UnderlineColor(lipgloss.Color("#ff8800"))},
+	}
+	for i, tt := range tests {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			assert.Equal(t, drawn(tt.lipgloss), tt.style.UV())
+			assert.Equal(t, FromLipgloss(tt.lipgloss).UV(), tt.style.UV())
+		})
+	}
+}
+
+func TestFromUV_SetsWhatIsNotZero(t *testing.T) {
+	parent := Style{}.Bold(true).Italic(true).Foreground(ansi.Red).Background(ansi.Blue)
+	child := FromUV(uv.Style{Attrs: uv.AttrBold, Fg: ansi.Green})
+	assert.Equal(t, uv.Style{Attrs: uv.AttrBold | uv.AttrItalic, Fg: ansi.Green, Bg: ansi.Blue}, child.Inherit(parent).UV())
+}

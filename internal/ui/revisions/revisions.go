@@ -17,6 +17,7 @@ import (
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -1532,9 +1533,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.displayContextRenderer.dimmedStyle = dimmedStyle
 	m.displayContextRenderer.selectedStyle = selectedStyle
 	m.displayContextRenderer.matchedStyle = matchedStyle
-	m.displayContextRenderer.textCell = render.CellStyleOf(textStyle)
-	m.displayContextRenderer.selectedCell = render.CellStyleOf(selectedStyle)
-	m.displayContextRenderer.matchedCell = render.CellStyleOf(matchedStyle)
+	m.displayContextRenderer.textCell = style.FromLipgloss(textStyle)
+	m.displayContextRenderer.selectedCell = style.FromLipgloss(selectedStyle)
+	m.displayContextRenderer.matchedCell = style.FromLipgloss(matchedStyle)
 	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true)
 	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false)
 

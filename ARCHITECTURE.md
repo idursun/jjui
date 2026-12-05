@@ -40,7 +40,7 @@ Core pieces:
 
 - [`internal/ui/render/display_context.go`](internal/ui/render/display_context.go) accumulates draw operations, effects, and mouse interactions for a frame
 - `ViewRect(...)` methods render directly into the shared display context
-- The root UI model creates a new `DisplayContext` every time it recomputes a frame
+- The root UI model resets and reuses one `DisplayContext` every time it recomputes a frame
 - After child models finish drawing, the display context renders into an ultraviolet screen buffer, which is then turned into the final terminal string
 
 This means rendering is compositional and layout-driven:
@@ -58,6 +58,8 @@ The `render/` package contains the primitives that make this work:
 - list rendering helpers
 - interaction registration for mouse handling
 - z-index ordering
+
+Text drawn with `TextBuilder.StyledCells` takes a [`style.Style`](internal/style/style.go): colours and attributes that remember which ones are set, so they inherit like `lipgloss.Style.Inherit`. It goes straight into cells instead of being rendered by lipgloss and parsed back. `style.FromLipgloss` and `Style.Lipgloss` convert at the edges where lipgloss styles are still used, such as the theme palette.
 
 ## Frame Scheduling and Caching
 

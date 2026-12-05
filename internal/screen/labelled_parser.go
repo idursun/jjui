@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/style"
 )
 
 // ParseLabelledFromReader parses output produced with `--color=debug`, where jj
@@ -83,7 +84,7 @@ func (p *labelledParser) parseLine(line string) {
 			// Empty spans are kept: their labels still say what the line is,
 			// e.g. a blank line inside a description.
 			if p.buffer.Len() == 0 {
-				p.out <- &Segment{Style: p.style, Cell: p.cell, Labels: p.labels}
+				p.out <- &Segment{Style: p.style, Cell: style.FromUV(p.cell), Labels: p.labels}
 			}
 			p.flush()
 			p.labels = nil
@@ -100,7 +101,7 @@ func (p *labelledParser) flush() {
 	if p.buffer.Len() == 0 {
 		return
 	}
-	p.out <- &Segment{Text: p.buffer.String(), Style: p.style, Cell: p.cell, Labels: p.labels}
+	p.out <- &Segment{Text: p.buffer.String(), Style: p.style, Cell: style.FromUV(p.cell), Labels: p.labels}
 	p.buffer.Reset()
 }
 

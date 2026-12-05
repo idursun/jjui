@@ -3,13 +3,12 @@ package render
 import (
 	"fmt"
 	"image/color"
-	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/stretchr/testify/assert"
 )
@@ -297,32 +296,28 @@ func TestTextBuilder_MeasureWhileBuilding(t *testing.T) {
 	}
 }
 
-func TestTextBuilder_StyledCellsDrawsWhatTheStyledStringDraws(t *testing.T) {
-	styles := []uv.Style{
+func TestTextBuilder_StyledCellsDrawsWhatLipglossDraws(t *testing.T) {
+	styles := []style.Style{
 		{},
-		{Fg: ansi.BasicColor(2)},
-		{Fg: ansi.IndexedColor(208), Bg: ansi.BasicColor(4), Attrs: uv.AttrBold},
-		{Fg: color.RGBA{R: 0x12, G: 0x34, B: 0x56, A: 0xff}, Underline: uv.UnderlineSingle},
-		{Attrs: uv.AttrFaint | uv.AttrItalic | uv.AttrReverse | uv.AttrStrikethrough},
+		style.Style{}.Foreground(ansi.BasicColor(2)),
+		style.Style{}.Foreground(ansi.IndexedColor(208)).Background(ansi.BasicColor(4)).Bold(true),
+		style.Style{}.Foreground(color.RGBA{R: 0x12, G: 0x34, B: 0x56, A: 0xff}).Underline(true).Bold(true),
+		style.Style{}.Faint(true).Italic(true).Reverse(true).Strikethrough(true),
+		style.Style{}.Bold(false).Foreground(nil).Reverse(true),
 	}
 	texts := []string{"plain text", "wide 日本語 text", "emoji 👨‍👩‍👧‍👦 family", "café", "tab\there", "two\nlines  "}
 	t.Cleanup(func() { SetWidthMethod(ansi.WcWidth) })
 	for _, method := range []ansi.Method{ansi.WcWidth, ansi.GraphemeWidth} {
 		SetWidthMethod(method)
-		for _, style := range styles {
+		for _, s := range styles {
 			for _, text := range texts {
 				viaCells, viaString := NewDisplayContext(), NewDisplayContext()
-				cells := viaCells.Text(2, 1, 0).Write("> ").StyledCells(text, style).Write(" <")
-				// Styled styles each line, so the ANSI version does too.
-				var styled []string
-				for line := range strings.SplitSeq(text, "\n") {
-					styled = append(styled, style.Styled(line))
-				}
-				str := viaString.Text(2, 1, 0).Write("> ").Write(strings.Join(styled, "\n")).Write(" <")
+				cells := viaCells.Text(2, 1, 0).Write("> ").StyledCells(text, s).Write(" <")
+				str := viaString.Text(2, 1, 0).Write("> ").Styled(text, s.Lipgloss()).Write(" <")
 				assert.Equal(t, fmt.Sprint(str.Measure()), fmt.Sprint(cells.Measure()), "%q", text)
 				cells.Done()
 				str.Done()
-				assert.Equal(t, viaString.RenderToString(40, 4), viaCells.RenderToString(40, 4), "method %v, style %v, %q", method, style, text)
+				assert.Equal(t, viaString.RenderToString(40, 4), viaCells.RenderToString(40, 4), "method %v, style %v, %q", method, s, text)
 			}
 		}
 	}
@@ -330,12 +325,12 @@ func TestTextBuilder_StyledCellsDrawsWhatTheStyledStringDraws(t *testing.T) {
 
 func TestTextBuilder_WritingAfterDoneLeavesTheNextBuilderAlone(t *testing.T) {
 	dl := NewDisplayContext()
-	style := uv.Style{Fg: ansi.Red}
+	red := style.Style{}.Foreground(ansi.Red)
 
-	first := dl.Text(0, 0, 0).StyledCells("a", style).StyledCells("b", style).StyledCells("c", style)
+	first := dl.Text(0, 0, 0).StyledCells("a", red).StyledCells("b", red).StyledCells("c", red)
 	first.Done()
-	second := dl.Text(0, 1, 0).StyledCells("w", style).StyledCells("x", style).StyledCells("y", style).StyledCells("z", style)
-	first.StyledCells("late", style)
+	second := dl.Text(0, 1, 0).StyledCells("w", red).StyledCells("x", red).StyledCells("y", red).StyledCells("z", red)
+	first.StyledCells("late", red)
 	second.Done()
 
 	var contents []string

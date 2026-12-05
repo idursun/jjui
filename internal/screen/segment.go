@@ -5,14 +5,14 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/style"
 )
 
 type Segment struct {
 	Text  string
 	Style lipgloss.Style
-	// Cell is Style as the cells it draws, for drawing without lipgloss.
-	Cell uv.Style
+	// Cell is Style as a style.Style, for drawing without lipgloss.
+	Cell style.Style
 	Lane uint64
 	// Labels holds the jj template labels attached to the text when the
 	// output was produced with `--color=debug`.

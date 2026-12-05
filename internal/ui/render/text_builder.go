@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
@@ -69,10 +70,14 @@ func (tb *TextBuilder) Styled(text string, style lipgloss.Style) *TextBuilder {
 	return tb.add(text, style, nil)
 }
 
-// StyledCells writes text with a cell style, drawn straight into cells
-// rather than rendered by lipgloss and parsed back. Tabs become four spaces,
-// as lipgloss renders them.
-func (tb *TextBuilder) StyledCells(text string, style uv.Style) *TextBuilder {
+// StyledCells writes text as Styled(text, s.Lipgloss()) would, but drawn
+// straight into cells rather than rendered by lipgloss and parsed back. Tabs
+// become four spaces, as lipgloss renders them.
+func (tb *TextBuilder) StyledCells(text string, s style.Style) *TextBuilder {
+	if s.NeedsLipgloss() {
+		return tb.add(text, s.Lipgloss(), nil)
+	}
+	cell := s.UV()
 	for i, line := range strings.Split(text, "\n") {
 		if i > 0 {
 			tb.row++
@@ -83,7 +88,7 @@ func (tb *TextBuilder) StyledCells(text string, style uv.Style) *TextBuilder {
 		if width == 0 {
 			continue
 		}
-		tb.runs = append(tb.runs, placedRun{x: tb.col, y: tb.row, width: width, text: line, style: style})
+		tb.runs = append(tb.runs, placedRun{x: tb.col, y: tb.row, width: width, text: line, style: cell})
 		tb.col += width
 		tb.width = max(tb.width, tb.col)
 		tb.hasContent = true
