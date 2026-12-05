@@ -10,7 +10,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -569,11 +568,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	tb := dl.Text(pathBox.R.Min.X, pathBox.R.Min.Y, 0).Styled("file: ", titleStyle)
 	if m.editing {
 		x, _ := tb.Measure()
-		inputRect := layout.Rect(pathBox.R.Min.X+x, pathBox.R.Min.Y, max(pathBox.R.Dx()-x, 0), 1)
-		m.input.SetWidth(inputRect.Dx())
-		tb.Done()
-		dl.AddDraw(inputRect, m.input.View(), 0)
-		dl.SetCursorInRect(m.input.Cursor(), inputRect, 0, 0)
+		m.input.SetWidth(max(pathBox.R.Dx()-x, 0))
+		tb.Clip(pathBox.R).Cursor(m.input.Cursor()).Write(m.input.View()).Done()
 		m.renderMatches(dl, body)
 		return
 	}
@@ -582,11 +578,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		tb.Done()
 		tb = dl.Text(pathBox.R.Min.X, pathBox.R.Min.Y, 0).Styled("search: ", titleStyle)
 		x, _ := tb.Measure()
-		inputRect := layout.Rect(pathBox.R.Min.X+x, pathBox.R.Min.Y, max(pathBox.R.Dx()-x, 0), 1)
-		m.searchInput.SetWidth(inputRect.Dx())
-		tb.Done()
-		dl.AddDraw(inputRect, m.searchInput.View(), 0)
-		dl.SetCursorInRect(m.searchInput.Cursor(), inputRect, 0, 0)
+		m.searchInput.SetWidth(max(pathBox.R.Dx()-x, 0))
+		tb.Clip(pathBox.R).Cursor(m.searchInput.Cursor()).Write(m.searchInput.View()).Done()
 	} else {
 		tb.Styled(m.path.Path(), textStyle).Styled("  at "+f.label, dimmedStyle)
 		if len(m.stack) > 1 {
@@ -631,7 +624,8 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 				style, matchStyle = selectedStyle, matchedStyle.Inherit(selectedStyle)
 			}
 			entry := fuzzy_search.HighlightMatched(m.paths[match.Index], match, style.Lipgloss(), matchStyle.Lipgloss())
-			dl.AddDraw(r, lipgloss.PlaceHorizontal(r.Dx(), 0, entry, lipgloss.WithWhitespaceStyle(style.Lipgloss())), 0)
+			dl.AddFill(r, ' ', style, 0)
+			dl.Text(r.Min.X, r.Min.Y, 0).Clip(r).Write(entry).Done()
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return rowClickedMsg{index: index} },
 	)
@@ -665,13 +659,12 @@ func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame)
 		height,
 		func(dl *render.DisplayContext, index int, r layout.Rectangle) {
 			l := f.lines[index]
-			gutter := lipgloss.PlaceHorizontal(prefixWidth, 0, ansi.Truncate(l.gutter, prefixWidth, ""))
 			content, ok := f.highlighted[index]
 			if !ok {
 				content = m.highlighter.Highlight(m.path.Path(), expandTabs(l.content))
 				f.highlighted[index] = content
 			}
-			dl.AddDraw(layout.Rect(r.Min.X, r.Min.Y, r.Dx(), 1), gutter, 0)
+			dl.Text(r.Min.X, r.Min.Y, 0).Clip(layout.Rect(r.Min.X, r.Min.Y, prefixWidth, 1)).Write(l.gutter).Done()
 			for i, segment := range m.segments(content) {
 				if i >= r.Dy() {
 					break

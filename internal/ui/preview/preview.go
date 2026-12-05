@@ -7,7 +7,6 @@ import (
 
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -194,8 +193,11 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	body := box.R
 	if m.commandLine != "" && box.R.Dy() > 1 {
 		dimmed := theme.DefaultPalette.Get("preview", "", "dimmed", false)
-		line := ansi.Truncate(m.commandLine, box.R.Dx(), "")
-		dl.AddDraw(layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), 1), dimmed.Lipgloss().Render(line), common.ZPreview, render.PreserveBackground())
+		dl.Text(box.R.Min.X, box.R.Min.Y, common.ZPreview).
+			Clip(layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), 1)).
+			PreserveBackground().
+			Styled(m.commandLine, dimmed).
+			Done()
 		body = layout.Rect(box.R.Min.X, box.R.Min.Y+1, box.R.Dx(), box.R.Dy()-1)
 	}
 	m.view.SetWidth(body.Dx())

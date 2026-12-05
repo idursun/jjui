@@ -1,6 +1,7 @@
 package split
 
 import (
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -52,4 +53,14 @@ func TestSplitRendererFullSizeGivesSecondaryTheWholeBox(t *testing.T) {
 			assert.Equal(t, 19, secondary.box.R.Dx())
 		}
 	}
+}
+
+func TestSplitRendererDrawsTheSeparatorAcrossTheSplit(t *testing.T) {
+	dl := render.NewDisplayContext()
+	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 20, 4)), &fakeContent{}, &fakeContent{}, false)
+	assert.Equal(t, strings.Repeat("         │          \n", 3)+"         │          ", dl.RenderToString(20, 4))
+
+	dl = render.NewDisplayContext()
+	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 6, 5)), &fakeContent{}, &fakeContent{}, true)
+	assert.Equal(t, "      \n      \n──────\n      \n      ", dl.RenderToString(6, 5))
 }

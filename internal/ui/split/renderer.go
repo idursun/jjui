@@ -1,9 +1,8 @@
 package split
 
 import (
-	"strings"
-
 	tea "charm.land/bubbletea/v2"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
@@ -73,10 +72,8 @@ func (s *SplitRenderer) renderBoth(
 			primary.ViewRect(dl, boxes[0])
 			secondary.ViewRect(dl, secondaryBox)
 			dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
-			drawRect, content := separatorContent(sepRect, s.vertical)
-			if drawRect.Dx() > 0 && drawRect.Dy() > 0 && content != "" {
-				dl.AddDraw(drawRect, content, common.ZPreview)
-			}
+			drawRect, line := separatorLine(sepRect, s.vertical)
+			dl.AddFill(drawRect, line, style.Style{}, common.ZPreview)
 			return
 		}
 		primary.ViewRect(dl, boxes[0])
@@ -107,10 +104,8 @@ func (s *SplitRenderer) renderBoth(
 		primary.ViewRect(dl, boxes[0])
 		secondary.ViewRect(dl, secondaryBox)
 		dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
-		drawRect, content := separatorContent(sepRect, s.vertical)
-		if drawRect.Dx() > 0 && drawRect.Dy() > 0 && content != "" {
-			dl.AddDraw(drawRect, content, common.ZPreview)
-		}
+		drawRect, line := separatorLine(sepRect, s.vertical)
+		dl.AddFill(drawRect, line, style.Style{}, common.ZPreview)
 		return
 	}
 	primary.ViewRect(dl, boxes[0])
@@ -135,19 +130,12 @@ func (s *SplitRenderer) dragStartMsg(msg tea.MouseMsg) tea.Msg {
 	return SplitDragMsg{Renderer: s, X: mouse.X, Y: mouse.Y}
 }
 
-func separatorContent(sepRect layout.Rectangle, vertical bool) (layout.Rectangle, string) {
-	if sepRect.Dx() <= 0 || sepRect.Dy() <= 0 {
-		return layout.Rectangle{}, ""
-	}
+// separatorLine is a line across the middle of sepRect, along the split.
+func separatorLine(sepRect layout.Rectangle, vertical bool) (layout.Rectangle, rune) {
 	if vertical {
 		centerY := sepRect.Min.Y + sepRect.Dy()/2
-		drawRect := layout.Rect(sepRect.Min.X, centerY, sepRect.Dx(), 1)
-		return drawRect, strings.Repeat("─", drawRect.Dx())
+		return layout.Rect(sepRect.Min.X, centerY, sepRect.Dx(), 1), '─'
 	}
 	centerX := sepRect.Min.X + sepRect.Dx()/2
-	drawRect := layout.Rect(centerX, sepRect.Min.Y, 1, sepRect.Dy())
-	if drawRect.Dy() == 1 {
-		return drawRect, "│"
-	}
-	return drawRect, strings.Repeat("│\n", drawRect.Dy()-1) + "│"
+	return layout.Rect(centerX, sepRect.Min.Y, 1, sepRect.Dy()), '│'
 }
