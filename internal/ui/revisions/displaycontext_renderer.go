@@ -402,7 +402,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 		}
 		if isSelected && r.focusedObject != nil && r.focusedObject.line == i {
 			objectX := lineRect.Min.X + screenColumn(columns, r.focusedObject.x)
-			dl.SetPassiveCursorAt(textObjectCursor(), objectX, lineRect.Min.Y)
+			dl.SetPassiveCursorAt(textObjectCursor(), objectX, lineRect.Min.Y, 0)
 			if r.focusedObject.Kind != textObjectNode {
 				objectRect := layout.Rect(objectX, lineRect.Min.Y, r.focusedObject.width, 1)
 				dl.AddAttributes(objectRect, r.objectStyle, 2)

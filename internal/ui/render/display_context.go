@@ -17,7 +17,7 @@ type DisplayContext struct {
 	draws        []drawOp
 	effects      []effectOp
 	interactions []interactionOp
-	cursor       *tea.Cursor
+	cursor       frameCursor
 	orderCounter int
 	ops          []renderOp
 	cell         uv.Cell
@@ -174,37 +174,50 @@ func (dl *DisplayContext) AddInteractionFn(rect layout.Rectangle, fn func(tea.Mo
 	})
 }
 
-// SetCursorAt sets the frame cursor after offsetting it to an absolute position.
-func (dl *DisplayContext) SetCursorAt(cursor *tea.Cursor, x, y int) {
+// frameCursor is the cursor chosen so far in a frame and what it was drawn with.
+type frameCursor struct {
+	tea.Cursor
+	z       int
+	passive bool
+	set     bool
+}
+
+// SetCursorAt offers a cursor, offset to an absolute position, drawn at z.
+// The topmost one wins, and the last one on a tie.
+func (dl *DisplayContext) SetCursorAt(cursor *tea.Cursor, x, y, z int) {
+	dl.setCursor(cursor, x, y, z, false)
+}
+
+// SetPassiveCursorAt offers a cursor that shows only when no SetCursorAt
+// cursor is offered, so a navigation cursor never takes over an input's
+// cursor. Among passive ones the topmost wins, and the first one on a tie.
+func (dl *DisplayContext) SetPassiveCursorAt(cursor *tea.Cursor, x, y, z int) {
+	dl.setCursor(cursor, x, y, z, true)
+}
+
+func (dl *DisplayContext) setCursor(cursor *tea.Cursor, x, y, z int, passive bool) {
 	if cursor == nil {
 		return
 	}
-	cursorCopy := *cursor
-	cursorCopy.Position.X += x
-	cursorCopy.Position.Y += y
-	dl.cursor = &cursorCopy
-}
-
-// SetPassiveCursorAt sets the frame cursor only when nothing else has set it
-// in this frame, so a navigation cursor never takes over an input's cursor.
-func (dl *DisplayContext) SetPassiveCursorAt(cursor *tea.Cursor, x, y int) {
-	if dl.cursor != nil {
-		return
+	if cur := dl.cursor; cur.set {
+		if passive && (!cur.passive || z <= cur.z) {
+			return
+		}
+		if !passive && !cur.passive && z < cur.z {
+			return
+		}
 	}
-	dl.SetCursorAt(cursor, x, y)
-}
-
-// SetCursorInRect sets the frame cursor relative to a rectangle origin plus any local offsets.
-func (dl *DisplayContext) SetCursorInRect(cursor *tea.Cursor, rect layout.Rectangle, dx, dy int) {
-	dl.SetCursorAt(cursor, rect.Min.X+dx, rect.Min.Y+dy)
+	dl.cursor = frameCursor{Cursor: *cursor, z: z, passive: passive, set: true}
+	dl.cursor.Position.X += x
+	dl.cursor.Position.Y += y
 }
 
 // Cursor returns the real terminal cursor for the current frame.
 func (dl *DisplayContext) Cursor() *tea.Cursor {
-	if dl.cursor == nil {
+	if !dl.cursor.set {
 		return nil
 	}
-	cursorCopy := *dl.cursor
+	cursorCopy := dl.cursor.Cursor
 	return &cursorCopy
 }
 
@@ -321,8 +334,8 @@ func (dl *DisplayContext) AddChild(child *DisplayContext, rect layout.Rectangle,
 		op.order = dl.nextOrder()
 		dl.interactions = append(dl.interactions, op)
 	}
-	if c := child.cursor; c != nil && image.Pt(c.Position.X+shift.X, c.Position.Y+shift.Y).In(rect) {
-		dl.SetPassiveCursorAt(c, shift.X, shift.Y)
+	if c := child.Cursor(); c != nil && image.Pt(c.Position.X+shift.X, c.Position.Y+shift.Y).In(rect) {
+		dl.SetPassiveCursorAt(c, shift.X, shift.Y, z)
 	}
 	buf := NewScreenBuffer(from.X+width, from.Y+height)
 	child.Render(buf)

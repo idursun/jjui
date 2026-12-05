@@ -218,7 +218,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 			cursor := tea.NewCursor(0, 0)
 			cursor.Shape = tea.CursorBlock
 			cursor.Blink = true
-			dl.SetPassiveCursorAt(cursor, rect.Min.X, rect.Min.Y)
+			dl.SetPassiveCursorAt(cursor, rect.Min.X, rect.Min.Y, 0)
 		}
 
 		tb := dl.Text(rect.Min.X, rect.Min.Y, 0)

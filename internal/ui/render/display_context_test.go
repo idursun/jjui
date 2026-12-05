@@ -270,13 +270,47 @@ func TestEmptyDisplayContext(t *testing.T) {
 
 func TestDisplayContext_PassiveCursorDoesNotReplaceCursor(t *testing.T) {
 	dl := NewDisplayContext()
-	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 1, 1)
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 1, 1, 0)
 	assert.Equal(t, 1, dl.Cursor().Position.X)
 
 	dl = NewDisplayContext()
-	dl.SetCursorAt(tea.NewCursor(0, 0), 5, 2)
-	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 1, 1)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 5, 2, 0)
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 1, 1, 0)
 	assert.Equal(t, 5, dl.Cursor().Position.X)
+}
+
+func TestDisplayContext_TopmostCursorWinsWhateverTheDrawOrder(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.SetCursorAt(tea.NewCursor(0, 0), 7, 0, 10)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 3, 0, 0)
+	assert.Equal(t, 7, dl.Cursor().Position.X, "a lower cursor drawn later")
+
+	dl = NewDisplayContext()
+	dl.SetCursorAt(tea.NewCursor(0, 0), 3, 0, 0)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 7, 0, 0)
+	assert.Equal(t, 7, dl.Cursor().Position.X, "the last one on a tie")
+
+	dl = NewDisplayContext()
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 3, 0, 0)
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 7, 0, 10)
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 9, 0, 10)
+	assert.Equal(t, 7, dl.Cursor().Position.X, "the topmost passive, the first one on a tie")
+
+	dl = NewDisplayContext()
+	dl.SetPassiveCursorAt(tea.NewCursor(0, 0), 7, 0, 10)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 3, 0, 0)
+	assert.Equal(t, 3, dl.Cursor().Position.X, "an active cursor under a passive one")
+}
+
+func TestTextBuilder_OverlayCursorDrawnBeforeTheContentUnderItWins(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.Text(2, 1, 100).Write("> ").Cursor(&tea.Cursor{}).Done()
+	dl.Text(0, 0, 0).Cursor(&tea.Cursor{}).Write("log").Done()
+
+	if assert.NotNil(t, dl.Cursor()) {
+		assert.Equal(t, 4, dl.Cursor().Position.X)
+		assert.Equal(t, 1, dl.Cursor().Position.Y)
+	}
 }
 
 func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
@@ -284,7 +318,7 @@ func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
 	dl.AddDraw(layout.Rect(0, 0, 5, 1), "Old", 1)
 	dl.AddFill(layout.Rect(0, 1, 5, 1), '#', style.Style{}, 0)
 	dl.AddInteraction(layout.Rect(0, 0, 5, 2), "clicked", InteractionClick, 0)
-	dl.SetCursorAt(tea.NewCursor(0, 0), 1, 1)
+	dl.SetCursorAt(tea.NewCursor(0, 0), 1, 1, 0)
 	assert.Contains(t, dl.RenderToString(5, 2), "Old")
 
 	dl.Reset()

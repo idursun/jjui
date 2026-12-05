@@ -254,6 +254,6 @@ func (tb *TextBuilder) Done() {
 		tb.runs = nil
 	}
 	for _, c := range tb.cursors {
-		tb.dl.SetCursorAt(c.cursor, tb.x+c.x, tb.y+c.y)
+		tb.dl.SetCursorAt(c.cursor, tb.x+c.x, tb.y+c.y, tb.z)
 	}
 }
