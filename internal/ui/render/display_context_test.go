@@ -1,9 +1,11 @@
 package render
 
 import (
-	"github.com/idursun/jjui/internal/style"
+	"image"
 	"strings"
 	"testing"
+
+	"github.com/idursun/jjui/internal/style"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -313,4 +315,48 @@ func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
 	_, handled := dl.ProcessMouseEvent(tea.MouseClickMsg{X: 1, Y: 0})
 	assert.False(t, handled)
 	assert.Nil(t, dl.Cursor())
+}
+
+func TestAddBuffer_DrawsCellsFromAnOffsetAndClearsTheRest(t *testing.T) {
+	src := NewScreenBuffer(3, 3)
+	child := NewDisplayContext()
+	child.Text(0, 0, 0).Write("abc").NewLine().Write("def").NewLine().Write("g").Done()
+	child.Render(src)
+
+	dl := NewDisplayContext()
+	dl.AddFill(layout.Rect(0, 0, 5, 4), '.', style.Style{}, -1)
+	dl.AddBuffer(layout.Rect(1, 0, 3, 3), src, image.Pt(1, 1), 0)
+
+	assert.Equal(t, ".ef .\n.   .\n.   .\n.....", dl.RenderToString(5, 4))
+}
+
+func TestAddBuffer_PreserveBackgroundKeepsTheBackgroundUnderBlankCells(t *testing.T) {
+	src := NewScreenBuffer(2, 1)
+	child := NewDisplayContext()
+	child.Text(0, 0, 0).Write("a").Done()
+	child.Render(src)
+
+	dl := NewDisplayContext()
+	bg := style.Style{}.Background(lipgloss.Color("4"))
+	dl.AddFill(layout.Rect(0, 0, 3, 1), ' ', bg, -1)
+	dl.AddBuffer(layout.Rect(0, 0, 2, 1), src, image.Point{}, 0, PreserveBackground())
+
+	buf := NewScreenBuffer(3, 1)
+	dl.Render(buf)
+	for x := range 3 {
+		assert.NotNil(t, buf.CellAt(x, 0).Style.Bg, "column %d", x)
+	}
+	assert.Equal(t, "a  ", ansi.Strip(buf.Render()))
+}
+
+func TestAddScrolled_BlanksWideCellsCutByTheEdges(t *testing.T) {
+	child := NewDisplayContext()
+	child.Text(0, 0, 0).Write("a界b界").Done()
+
+	dl := NewDisplayContext()
+	dl.AddFill(layout.Rect(0, 0, 6, 1), '.', style.Style{}, -1)
+	dl.AddScrolled(child, layout.Rect(1, 0, 3, 1), 2, 0)
+
+	// Columns stay where they are: the halves of 界 at both edges are blank.
+	assert.Equal(t, ". b ..", dl.RenderToString(6, 1))
 }

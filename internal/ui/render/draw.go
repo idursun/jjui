@@ -20,6 +20,9 @@ type Draw struct {
 	// into cells with Style instead of being parsed.
 	Plain bool
 	Style uv.Style
+	// Buffer, when set, is drawn instead of Content: its cells from From on.
+	Buffer uv.Screen
+	From   image.Point
 }
 
 type DrawOptions struct {
@@ -75,5 +78,43 @@ func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Styl
 			buf.SetCell(x, area.Min.Y, cell)
 		}
 		x += width
+	}
+}
+
+// drawBuffer copies the cells of src from from on into area of dst, as
+// drawing src rendered to a string into area would place them.
+func drawBuffer(dst, src uv.Screen, area layout.Rectangle, from image.Point, preserveBackground bool) {
+	srcBounds := src.Bounds()
+	for y := area.Min.Y; y < area.Max.Y; y++ {
+		sy := from.Y + y - area.Min.Y
+		for x := area.Min.X; x < area.Max.X; x++ {
+			sx := from.X + x - area.Min.X
+			var cell *uv.Cell
+			if image.Pt(sx, sy).In(srcBounds) {
+				cell = src.CellAt(sx, sy)
+			}
+			// The rest of a wide cell is skipped, unless the cell starts left of area.
+			if cell != nil && cell.Width == 0 && x > area.Min.X {
+				continue
+			}
+			// A wide cell cut by an edge of area is left out.
+			if cell != nil && (cell.Width == 0 || x+cell.Width > area.Max.X) {
+				cell = nil
+			}
+			if preserveBackground {
+				if cell == nil {
+					continue
+				}
+				if cell.Style.Bg == nil {
+					if under := dst.CellAt(x, y); under != nil {
+						merged := *cell
+						merged.Style.Bg = under.Style.Bg
+						dst.SetCell(x, y, &merged)
+						continue
+					}
+				}
+			}
+			dst.SetCell(x, y, cell)
+		}
 	}
 }

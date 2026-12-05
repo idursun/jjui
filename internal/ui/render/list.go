@@ -1,7 +1,7 @@
 package render
 
 import (
-	"strings"
+	"image"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -285,14 +285,7 @@ func renderVisibleSpan(
 		dl.interactions = append(dl.interactions, op)
 	}
 
-	clipped := ""
-	if content := child.RenderToString(span.Rect.Dx(), itemHeight); content != "" && span.LineCount > 0 && span.LineOffset >= 0 {
-		if lines := strings.Split(content, "\n"); span.LineOffset < len(lines) {
-			clipped = strings.Join(lines[span.LineOffset:min(span.LineOffset+span.LineCount, len(lines))], "\n")
-		}
-	}
-	if clipped == "" {
-		return
-	}
-	dl.AddDraw(span.Rect, clipped, z)
+	buf := NewScreenBuffer(span.Rect.Dx(), itemHeight)
+	child.Render(buf)
+	dl.AddBuffer(span.Rect, buf, image.Pt(0, span.LineOffset), z)
 }

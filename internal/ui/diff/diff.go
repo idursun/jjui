@@ -1,6 +1,7 @@
 package diff
 
 import (
+	"image"
 	"slices"
 	"strconv"
 	"strings"
@@ -66,7 +67,7 @@ func (v *defaultView) ViewRect(dl *render.DisplayContext, box layout.Box, scroll
 		ss.Draw(buf, uv.Rect(-v.scrollX, i, lineW, 1))
 	}
 	dl.AddFill(box.R, ' ', surfaceStyle, 0)
-	dl.AddDraw(box.R, buf.Render(), 0, render.PreserveBackground())
+	dl.AddBuffer(box.R, buf, image.Point{}, 0, render.PreserveBackground())
 }
 
 type wrappedView struct {
@@ -146,7 +147,7 @@ func (v *wrappedView) ViewRect(dl *render.DisplayContext, box layout.Box, scroll
 		skip = 0
 	}
 	dl.AddFill(box.R, ' ', surfaceStyle, 0)
-	dl.AddDraw(box.R, buf.Render(), 0, render.PreserveBackground())
+	dl.AddBuffer(box.R, buf, image.Point{}, 0, render.PreserveBackground())
 }
 
 var _ common.ImmediateModel = (*Model)(nil)

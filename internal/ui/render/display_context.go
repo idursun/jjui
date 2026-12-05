@@ -1,12 +1,11 @@
 package render
 
 import (
+	"image"
 	"sort"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
@@ -82,6 +81,20 @@ func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, 
 func (dl *DisplayContext) AddCells(rect layout.Rectangle, text string, style uv.Style, z int) {
 	dl.draws = append(dl.draws, drawOp{
 		Draw:  Draw{Rect: rect, Content: text, Z: z, Plain: true, Style: style},
+		order: dl.nextOrder(),
+	})
+}
+
+// AddBuffer draws the cells of buf, from its point from on, into rect.
+func (dl *DisplayContext) AddBuffer(rect layout.Rectangle, buf uv.Screen, from image.Point, z int, opts ...DrawOption) {
+	var options DrawOptions
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&options)
+		}
+	}
+	dl.draws = append(dl.draws, drawOp{
+		Draw:  Draw{Rect: rect, Z: z, Options: options, Buffer: buf, From: from},
 		order: dl.nextOrder(),
 	})
 }
@@ -217,6 +230,8 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 		}
 		draw := &dl.draws[op.index].Draw
 		switch {
+		case draw.Buffer != nil:
+			drawBuffer(buf, draw.Buffer, draw.Rect, draw.From, draw.Options.PreserveBackground)
 		case draw.Plain:
 			drawCells(buf, draw.Rect, draw.Content, &draw.Style, &dl.cell)
 		case !draw.Options.PreserveBackground:
@@ -340,9 +355,7 @@ func (dl *DisplayContext) AddScrolled(child *DisplayContext, rect layout.Rectang
 	if child.cursor != nil {
 		dl.SetPassiveCursorAt(child.cursor, shift.X, shift.Y)
 	}
-	lines := strings.Split(child.RenderToString(xOffset+width, height), "\n")
-	for i, line := range lines {
-		lines[i] = ansi.Cut(line, xOffset, xOffset+width)
-	}
-	dl.AddDraw(rect, strings.Join(lines, "\n"), z)
+	buf := NewScreenBuffer(xOffset+width, height)
+	child.Render(buf)
+	dl.AddBuffer(rect, buf, image.Pt(xOffset, 0), z)
 }
