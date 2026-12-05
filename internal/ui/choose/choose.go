@@ -343,8 +343,10 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			if m.ordered && index < 9 {
 				label = fmt.Sprintf("%d. %s", index+1, label)
 			}
-			line := style.Lipgloss().Padding(0, 1).Width(rect.Dx()).Render(label)
-			dl.AddDraw(rect, line, common.ZMenuContent)
+			dl.Text(rect.Min.X, rect.Min.Y, common.ZMenuContent).
+				Clip(rect).
+				Pad(1, style).Sized(label, style, rect.Dx()-2, render.AlignLeft).Pad(1, style).
+				Done()
 			dl.AddPaint(rect, style, common.ZMenuContent)
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return itemClickMsg{Index: index} },

@@ -238,7 +238,8 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, slot op
 	}
 	dl.Text(rect.Min.X, rect.Min.Y, 0).
 		Styled("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false)).
-		Write(theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss().PaddingLeft(1).Render("restore from ")).
+		Pad(1, theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
+		Styled("restore from ", theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
 		Styled(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false)).
 		Styled(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
 		Styled(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false)).

@@ -69,9 +69,8 @@ func (tb *TextBuilder) NewLine() *TextBuilder {
 	return tb.add("\n", lipgloss.Style{}, nil)
 }
 
-// Styled writes text in s, drawn straight into cells rather than rendered
-// by lipgloss and parsed back, as StyledLipgloss(text, s.Lipgloss()) would
-// draw it. Tabs become four spaces, as lipgloss renders them.
+// Styled writes text in s straight into cells. Tabs become four spaces, as
+// lipgloss renders them.
 func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
 	return tb.cells(text, s, nil)
 }
@@ -129,6 +128,43 @@ func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *
 		tb.hasContent = true
 	}
 	return tb
+}
+
+// Align places text within a width.
+type Align int
+
+const (
+	AlignLeft Align = iota
+	AlignCenter
+	AlignRight
+)
+
+// Pad writes columns blank columns in the background of s, reversed when s
+// is, as lipgloss draws padding.
+func (tb *TextBuilder) Pad(columns int, s style.Style) *TextBuilder {
+	if columns <= 0 {
+		return tb
+	}
+	blank := style.Style{}.Background(s.GetBackground())
+	if s.GetReverse() {
+		blank = blank.Foreground(s.GetForeground()).Reverse(true)
+	}
+	return tb.cells(strings.Repeat(" ", columns), blank, nil)
+}
+
+// Sized writes a line of text in s within width columns, placed by align and
+// padded as Pad does. Text wider than width is cut to it.
+func (tb *TextBuilder) Sized(text string, s style.Style, width int, align Align) *TextBuilder {
+	text = ansi.Truncate(strings.ReplaceAll(text, "\t", "    "), max(width, 0), "")
+	gap := max(width-StringWidth(text), 0)
+	left := 0
+	switch align {
+	case AlignCenter:
+		left = gap / 2
+	case AlignRight:
+		left = gap
+	}
+	return tb.Pad(left, s).Styled(text, s).Pad(gap-left, s)
 }
 
 // Clip keeps the text inside rect: what falls outside it isn't drawn.

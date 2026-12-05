@@ -368,3 +368,39 @@ func TestTextBuilder_ClipCutsTextThatStartsBeforeIt(t *testing.T) {
 		Done()
 	assert.Equal(t, " bc ", ansi.Strip(dl.RenderToString(4, 1)))
 }
+
+func TestTextBuilder_SizedDrawsWhatLipglossDrawsForAWidth(t *testing.T) {
+	base := style.Style{}.Foreground(lipgloss.Color("1")).Background(lipgloss.Color("4")).Bold(true)
+	styles := []style.Style{base, base.Underline(true), base.Reverse(true), base.Strikethrough(true), {}}
+	aligns := map[Align]lipgloss.Position{AlignLeft: lipgloss.Left, AlignCenter: lipgloss.Center, AlignRight: lipgloss.Right}
+	for _, s := range styles {
+		for align, position := range aligns {
+			for _, text := range []string{"ab", "日本", "", "exact"} {
+				for _, width := range []int{5, 8} {
+					want, got := NewDisplayContext(), NewDisplayContext()
+					want.Text(1, 0, 0).Write(s.Lipgloss().Width(width).Align(position).Render(text)).Done()
+					got.Text(1, 0, 0).Sized(text, s, width, align).Done()
+					assert.Equal(t, want.RenderToString(10, 1), got.RenderToString(10, 1), "%v %v %q %d", s, align, text, width)
+				}
+			}
+		}
+	}
+}
+
+func TestTextBuilder_PadDrawsWhatLipglossDrawsForPadding(t *testing.T) {
+	for _, s := range []style.Style{
+		style.Style{}.Foreground(lipgloss.Color("1")).Background(lipgloss.Color("4")).Italic(true),
+		style.Style{}.Foreground(lipgloss.Color("1")).Background(lipgloss.Color("4")).Reverse(true),
+	} {
+		want, got := NewDisplayContext(), NewDisplayContext()
+		want.Text(0, 0, 0).Write(s.Lipgloss().PaddingLeft(2).PaddingRight(1).Render("ab")).Done()
+		got.Text(0, 0, 0).Pad(2, s).Styled("ab", s).Pad(1, s).Done()
+		assert.Equal(t, want.RenderToString(6, 1), got.RenderToString(6, 1))
+	}
+}
+
+func TestTextBuilder_SizedCutsTextWiderThanTheWidth(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.Text(0, 0, 0).Sized("abcdef", style.Style{}, 4, AlignRight).Write("|").Done()
+	assert.Equal(t, "abcd|", dl.RenderToString(5, 1))
+}

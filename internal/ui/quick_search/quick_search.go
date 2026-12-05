@@ -103,7 +103,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
 	text := theme.DefaultPalette.Get("status", "", "text", false)
 	textStyle := text.Lipgloss()
-	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
+	titleStyle := theme.DefaultPalette.Get("status", "", "title", false)
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = textStyle
 	inputStyles.Focused.Suggestion = dimmedStyle.Lipgloss()
@@ -116,6 +116,11 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	labelWidth := len(label) + 2
 	m.input.SetWidth(max(0, inputBox.R.Dx()-labelWidth-1-render.StringWidth(m.input.Prompt)))
 	dl.AddFill(inputBox.R, ' ', text, common.ZFuzzyOverlay-1)
-	dl.AddDraw(inputBox.R, titleStyle.Width(labelWidth).Render(label)+textStyle.Render(" ")+m.input.View(), common.ZFuzzyOverlay)
+	dl.Text(inputBox.R.Min.X, inputBox.R.Min.Y, common.ZFuzzyOverlay).
+		Clip(inputBox.R).
+		Pad(1, titleStyle).Styled(label, titleStyle).Pad(1, titleStyle).
+		Styled(" ", text).
+		Write(m.input.View()).
+		Done()
 	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, labelWidth+1, 0)
 }

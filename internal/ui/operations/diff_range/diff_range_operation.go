@@ -164,7 +164,8 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ 
 			Styled(" excluding this revision", dimmedStyle)
 	case toLine:
 		changeIdStyle := theme.DefaultPalette.Get("diff_range", "", "change_id", false)
-		tb.Write(theme.DefaultPalette.Get("diff_range", "", "target_marker", false).Lipgloss().PaddingRight(1).Render("<< to >>")).
+		targetMarker := theme.DefaultPalette.Get("diff_range", "", "target_marker", false)
+		tb.Styled("<< to >>", targetMarker).Pad(1, targetMarker).
 			Styled(" jj diff --from ", dimmedStyle).
 			Styled(o.from.GetChangeId(), changeIdStyle).
 			Styled(" --to ", dimmedStyle).

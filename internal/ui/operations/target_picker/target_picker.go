@@ -227,7 +227,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			if isSelected {
 				getStyle = theme.DefaultPalette.GetBlended
 			}
-			pillStyle := getStyle("picker", "", "dimmed", isSelected).Lipgloss()
+			pillStyle := getStyle("picker", "", "dimmed", isSelected)
 			lineStyle := bookmarkPillStyle
 			matchStyle := getStyle("picker", "", "matched", isSelected).Lipgloss()
 			if isSelected {
@@ -236,9 +236,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			} else {
 				matchStyle = matchStyle.Inherit(lineStyle.Lipgloss())
 			}
-			pillText := m.renderPill(item.Kind, pillStyle)
-			pillRect := layout.Rect(rect.Min.X, y, pillWidth, 1)
-			dl.AddDraw(pillRect, pillText, common.ZMenuContent)
+			dl.Text(rect.Min.X, y, common.ZMenuContent).Sized(pillLabel(item.Kind), pillStyle, pillWidth, render.AlignRight).Done()
 
 			nameContent := fuzzy_search.HighlightMatched(item.Name, match, lineStyle.Lipgloss(), matchStyle)
 			nameX := rect.Min.X + pillWidth + 1
@@ -254,28 +252,28 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.ensureCursorVisible = false
 }
 
-func (m *Model) renderPill(kind source.Kind, style lipgloss.Style) string {
+func pillLabel(kind source.Kind) string {
 	switch kind {
 	case source.KindBookmark:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("bookmark")
+		return "bookmark"
 	case source.KindTag:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("tag")
+		return "tag"
 	case source.KindFunction:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("function")
+		return "function"
 	case source.KindAlias:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("alias")
+		return "alias"
 	case source.KindHistory:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("history")
+		return "history"
 	case source.KindFile:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("file")
+		return "file"
 	case source.KindRemote:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("remote")
+		return "remote"
 	case source.KindComment:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("comment")
+		return "comment"
 	case source.KindRevision:
-		return style.Width(pillWidth).Align(lipgloss.Right).Render("revision")
+		return "revision"
 	default:
-		return strings.Repeat(" ", pillWidth)
+		return ""
 	}
 }
 
