@@ -61,6 +61,7 @@ export default defineConfig({
 						{ label: 'Undo and Redo', slug: 'undo-redo' },
 						{ label: 'Remotes', slug: 'git' },
 						{ label: 'Bookmarks', slug: 'bookmarks' },
+						{ label: 'File View', slug: 'file-view' },
 					],
 				},
 				{
@@ -70,7 +71,6 @@ export default defineConfig({
 						{ label: 'Diff Viewer', slug: 'diff-viewer' },
 						{ label: 'Flash Messages', slug: 'flash-messages' },
 						{ label: 'Command History', slug: 'command-history' },
-						{ label: 'Fuzzy File Finder', slug: 'fuzzy-file-finder' },
 						{ label: 'Command Execution', slug: 'command-execution' },
 					],
 				},

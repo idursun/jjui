@@ -1,0 +1,30 @@
+---
+title: File View
+description: A file annotated line by line, and its history
+---
+
+Press `ctrl+t` to open the File View. It shows a file at the selected revision, with each line annotated by the revision and author that last changed it. The annotation comes from `jj file annotate`, so it uses your `templates.file_annotate` template.
+
+If a file is selected in [Details](/jjui/details), that file opens. Otherwise you are asked for a path first.
+
+## Choosing a file
+
+Type parts of the path to filter the files of the revision, and press `enter` to open the selected one. `up` / `down` or `ctrl+p` / `ctrl+n` move between the candidates.
+
+`space` refines the search: it searches again, but only in the current matches. Matches closer to the beginning of the path rank higher, so it helps to type the file name first, then `space`, then part of the directory.
+
+Press `ctrl+t` in the File View to choose another file.
+
+## Moving through history
+
+- `J` / `K`: move to the next or previous change, a block of lines changed by the same revision
+- `{`: show the file as it was before the change on the current line
+- `}`: go back to the newer version
+- `enter`: select the revision of the current line in the log
+- `*`: narrow the revset to the revisions that touched the file
+
+## Reading the file
+
+- `j` / `k`, `pgup` / `pgdown`, `ctrl+u` / `ctrl+d`, `g` / `G`: move around
+- `h` / `l`: scroll horizontally, `w` toggles line wrapping
+- `/`: search, then `'` / `"` for the next or previous match
