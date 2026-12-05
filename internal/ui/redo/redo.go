@@ -57,14 +57,8 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.confirmation.Styles.Border = theme.DefaultPalette.GetBorder("redo", "", "border", false, lipgloss.NormalBorder()).Padding(1)
-	v := m.confirmation.View()
-	w, h := lipgloss.Size(v)
-	pw, ph := box.R.Dx(), box.R.Dy()
-	sx := box.R.Min.X + max((pw-w)/2, 0)
-	sy := box.R.Min.Y + max((ph-h)/2, 0)
-	frame := layout.Rect(sx, sy, w, h)
 	dl.AddBackdrop(box.R, common.ZDialogs-1)
-	m.confirmation.ViewRect(dl, layout.Box{R: frame})
+	m.confirmation.ViewRect(dl, box.Center(m.confirmation.Size()))
 }
 
 func NewModel(context *context.MainContext) *Model {

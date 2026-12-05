@@ -2,14 +2,14 @@ package details
 
 import (
 	"fmt"
-	"github.com/idursun/jjui/internal/style"
 	"strconv"
 	"strings"
+
+	"github.com/idursun/jjui/internal/style"
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/screen"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -394,7 +394,7 @@ func (s *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) 
 	}
 	confirmationHeight := 0
 	if s.confirmation != nil {
-		confirmationHeight = lipgloss.Height(s.confirmation.View())
+		_, confirmationHeight = s.confirmation.Size()
 	}
 	return contentHeight + confirmationHeight
 }
@@ -402,7 +402,7 @@ func (s *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) 
 func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectangle) int {
 	confirmationHeight := 0
 	if s.confirmation != nil {
-		confirmationHeight = lipgloss.Height(s.confirmation.View())
+		_, confirmationHeight = s.confirmation.Size()
 	}
 
 	availableContentHeight := max(rect.Dy()-confirmationHeight, 0)

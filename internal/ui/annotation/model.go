@@ -11,7 +11,6 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/atotto/clipboard"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
@@ -486,8 +485,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	result := m.renderer.Render(dl, box, m.viewState(), dark)
 	m.scrollY = result.scrollY
 	if m.confirmation != nil {
-		width, height := lipgloss.Size(m.confirmation.View())
-		m.confirmation.ViewRect(dl, box.Center(width, height))
+		m.confirmation.ViewRect(dl, box.Center(m.confirmation.Size()))
 	}
 }
 

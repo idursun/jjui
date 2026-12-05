@@ -7,7 +7,6 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/bindings"
@@ -482,7 +481,7 @@ func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 	tb.Done()
 
 	if v.confirm != nil {
-		w, h := lipgloss.Size(v.confirm.View())
+		w, h := v.confirm.Size()
 		v.confirm.ViewRect(dl, layout.NewBox(layout.Rect(box.R.Min.X, box.R.Max.Y, w, h)))
 	}
 }

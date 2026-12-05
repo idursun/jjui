@@ -3,7 +3,6 @@ package workspace
 import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -93,7 +92,8 @@ func (r *RemoveWorkspaceOperation) BlockHeight(commit *jj.Commit, slot operation
 	if slot != operations.SlotAfter || commit.GetChangeId() != r.revision {
 		return 0
 	}
-	return lipgloss.Height(r.confirmation.View())
+	_, height := r.confirmation.Size()
+	return height
 }
 
 func (r *RemoveWorkspaceOperation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {

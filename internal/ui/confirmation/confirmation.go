@@ -163,25 +163,17 @@ func (m *Model) runOptionForKey(bindingKey string, alt bool) tea.Cmd {
 	return Close
 }
 
-func (m *Model) View() string {
-	w := strings.Builder{}
-	for i, message := range m.messages {
-		w.WriteString(m.Styles.Text.PaddingLeft(1).Render(message))
-		if i < len(m.messages)-1 {
-			w.WriteString(m.Styles.Text.Render("\n"))
-		}
-	}
-	for i, option := range m.options {
-		if i == m.selected {
-			w.WriteString(m.Styles.Selected.Render(option.label))
-		} else {
-			w.WriteString(m.Styles.Dimmed.Render(option.label))
-		}
-	}
-	content := w.String()
-	width, height := lipgloss.Size(content)
-	content = lipgloss.Place(width, height, lipgloss.Center, lipgloss.Center, content, lipgloss.WithWhitespaceStyle(lipgloss.NewStyle().Background(m.Styles.Text.GetBackground())))
-	return m.Styles.Border.Render(content)
+// Size is the width and height ViewRect draws in.
+func (m *Model) Size() (int, int) {
+	w, h := m.contentSize(render.NewDisplayContext())
+	return w + m.Styles.Border.GetHorizontalFrameSize(), h + m.Styles.Border.GetVerticalFrameSize()
+}
+
+func (m *Model) contentSize(dl *render.DisplayContext) (int, int) {
+	measure := dl.Text(0, 0, 0)
+	m.buildContent(measure)
+	w, h := measure.Measure()
+	return max(w, 1), max(h, 1)
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
@@ -191,16 +183,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	z := m.zIndex
 
-	measure := dl.Text(0, 0, 0)
-	m.buildContent(measure)
-	contentWidth, contentHeight := measure.Measure()
-	if contentWidth <= 0 {
-		contentWidth = 1
-	}
-	if contentHeight <= 0 {
-		contentHeight = 1
-	}
-
+	contentWidth, contentHeight := m.contentSize(dl)
 	base := lipgloss.NewStyle().Width(contentWidth).Height(contentHeight).Render("")
 	bordered := m.Styles.Border.Render(base)
 	bw, bh := lipgloss.Size(bordered)

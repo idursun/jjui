@@ -6,7 +6,6 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -255,7 +254,8 @@ func (o *Operation) confirmationHeight() int {
 	if o.confirmation == nil {
 		return 0
 	}
-	return lipgloss.Height(o.confirmation.View())
+	_, height := o.confirmation.Size()
+	return height
 }
 
 func NewOperation(context *context.MainContext, revision *jj.Commit) *Operation {

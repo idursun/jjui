@@ -9,6 +9,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -182,4 +183,28 @@ func TestWithSelected_SetsInitialSelection(t *testing.T) {
 
 	clamped := New([]string{"Sure?"}, WithOption("Yes", yes, key.NewBinding(key.WithKeys("y"))), WithSelected(5))
 	assert.Equal(t, "yes", clamped.Update(ApplySelectionMsg{})())
+}
+
+func TestSizeIsTheAreaViewRectDraws(t *testing.T) {
+	for _, border := range []lipgloss.Style{
+		lipgloss.NewStyle().Border(lipgloss.RoundedBorder()),
+		lipgloss.NewStyle().Border(lipgloss.NormalBorder()).Padding(1),
+	} {
+		model := New([]string{"Remove workspace?", "It has\nchanges"},
+			WithOption("Yes", nil, key.NewBinding(key.WithKeys("y"))),
+			WithOption("No", nil, key.NewBinding(key.WithKeys("n"))))
+		model.Styles.Border = border
+		dl := render.NewDisplayContext()
+		model.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 60, 20)))
+		lines := strings.Split(dl.RenderToString(60, 20), "\n")
+		height, width := 0, 0
+		for i, line := range lines {
+			if trimmed := strings.TrimRight(ansi.Strip(line), " "); trimmed != "" {
+				height = i + 1
+				width = max(width, ansi.StringWidth(trimmed))
+			}
+		}
+		w, h := model.Size()
+		assert.Equal(t, [2]int{width, height}, [2]int{w, h})
+	}
 }
