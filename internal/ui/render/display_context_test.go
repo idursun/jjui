@@ -15,27 +15,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func trimLinePadding(s string) string {
-	lines := strings.Split(s, "\n")
-	for i := range lines {
-		lines[i] = strings.TrimRight(lines[i], " ")
-	}
-	return strings.Join(lines, "\n")
-}
-
-func TestReplayTerminalOutput(t *testing.T) {
-	output := "git: bad configuration option        \rgit: \n" +
-		"git: terminating        \rgit: \n" +
-		"remote: failed        \rremote: \n"
-
-	assert.Equal(t,
-		"git: bad configuration option\n"+
-			"git: terminating\n"+
-			"remote: failed\n",
-		trimLinePadding(ansi.Strip(ReplayTerminalOutput(output))),
-	)
-}
-
 func TestDisplayContext_AddDraw(t *testing.T) {
 	dl := NewDisplayContext()
 	rect := layout.Rect(0, 0, 10, 1)

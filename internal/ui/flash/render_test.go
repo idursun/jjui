@@ -60,3 +60,24 @@ func TestCardRenderer_RendersGitSidebandOutputLikeTerminal(t *testing.T) {
 	assert.NotRegexp(t, `(?m)^│ git: +│$`, plain)
 	assert.NotRegexp(t, `(?m)^│ remote: +│$`, plain)
 }
+
+func trimLinePadding(s string) string {
+	lines := strings.Split(s, "\n")
+	for i := range lines {
+		lines[i] = strings.TrimRight(lines[i], " ")
+	}
+	return strings.Join(lines, "\n")
+}
+
+func TestReplayTerminalOutput(t *testing.T) {
+	output := "git: bad configuration option        \rgit: \n" +
+		"git: terminating        \rgit: \n" +
+		"remote: failed        \rremote: \n"
+
+	assert.Equal(t,
+		"git: bad configuration option\n"+
+			"git: terminating\n"+
+			"remote: failed\n",
+		trimLinePadding(ansi.Strip(replayTerminalOutput(output))),
+	)
+}

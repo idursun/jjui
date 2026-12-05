@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
 )
@@ -53,7 +55,7 @@ func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidt
 			bodyText = commandErr.Error()
 		}
 		if bodyText != "" {
-			bodyText = render.ReplayTerminalOutput(bodyText)
+			bodyText = replayTerminalOutput(bodyText)
 			bodyStyle := lipgloss.NewStyle()
 			if highlight {
 				bodyStyle = statusStyle.Lipgloss()
@@ -89,7 +91,7 @@ func (r CardRenderer) renderCardOnSurface(command, text string, commandErr error
 			bodyText = commandErr.Error()
 		}
 		if bodyText != "" {
-			bodyText = render.ReplayTerminalOutput(bodyText)
+			bodyText = replayTerminalOutput(bodyText)
 			parts = append(parts, withoutBackground(statusStyle.Lipgloss()).Render(bodyText))
 		}
 	}
@@ -131,7 +133,7 @@ func (r CardRenderer) renderCommandLine(command string, commandErr error, runnin
 	} else if commandErr != nil {
 		mark = errorStyle.Lipgloss().Width(commandMarkWidth).Render("✗ ")
 	}
-	return mark + render.ColorizeCommand(command, textStyle.Lipgloss(), matchedStyle.Lipgloss())
+	return mark + colorizeCommand(command, textStyle.Lipgloss(), matchedStyle.Lipgloss())
 }
 
 func (r CardRenderer) renderCommandLineOnSurface(command string, commandErr error, running bool, indicator string) string {
@@ -149,9 +151,44 @@ func (r CardRenderer) renderCommandLineOnSurface(command string, commandErr erro
 	} else if commandErr != nil {
 		mark = errorStyle.Width(commandMarkWidth).Render("✗ ")
 	}
-	return mark + render.ColorizeCommand(command, textStyle, matchedStyle)
+	return mark + colorizeCommand(command, textStyle, matchedStyle)
 }
 
 func withoutBackground(style lipgloss.Style) lipgloss.Style {
 	return style.UnsetBackground()
+}
+
+// replayTerminalOutput replays captured command output through an offscreen
+// terminal buffer. Applied to the rendering of flash message and command
+// history
+func replayTerminalOutput(content string) string {
+	width := 1
+	for field := range strings.FieldsFuncSeq(content, func(r rune) bool {
+		return r == '\r' || r == '\n'
+	}) {
+		// finds the max width of the content
+		width = max(width, render.StringWidth(field))
+	}
+
+	height := strings.Count(content, "\n") + 1
+	// builds an offscreen terminal and draws the content
+	buf := render.NewScreenBuffer(width, height)
+	uv.NewStyledString(content).Draw(buf, layout.Rect(0, 0, width, height))
+	return buf.Render()
+}
+
+func colorizeCommand(cmd string, textStyle, matchedStyle lipgloss.Style) string {
+	tokens := strings.Split(strings.ReplaceAll(cmd, "\n", "⏎"), " ")
+	var b strings.Builder
+	for i, token := range tokens {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		if strings.HasPrefix(token, "-") {
+			b.WriteString(matchedStyle.Render(token))
+		} else {
+			b.WriteString(textStyle.Render(token))
+		}
+	}
+	return b.String()
 }
