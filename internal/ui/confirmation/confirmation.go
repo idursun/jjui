@@ -7,7 +7,6 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
@@ -42,9 +41,9 @@ type Styles struct {
 	Border   style.Style
 	Frame    render.Border
 	Padding  int
-	Selected lipgloss.Style
-	Dimmed   lipgloss.Style
-	Text     lipgloss.Style
+	Selected style.Style
+	Dimmed   style.Style
+	Text     style.Style
 }
 
 type Model struct {
@@ -227,9 +226,9 @@ func New(messages []string, opts ...Option) *Model {
 	m.Styles = Styles{
 		Border:   theme.DefaultPalette.GetBorderStyle(scope, component, "border", false),
 		Frame:    render.RoundedBorder,
-		Text:     theme.DefaultPalette.Get(scope, component, "text", false).Lipgloss().PaddingRight(1),
-		Selected: theme.DefaultPalette.GetBlended(scope, component, "", true).Lipgloss().PaddingLeft(2).PaddingRight(2),
-		Dimmed:   theme.DefaultPalette.Get(scope, component, "dimmed", false).Lipgloss().PaddingLeft(2).PaddingRight(2),
+		Text:     theme.DefaultPalette.Get(scope, component, "text", false),
+		Selected: theme.DefaultPalette.GetBlended(scope, component, "", true),
+		Dimmed:   theme.DefaultPalette.Get(scope, component, "dimmed", false),
 	}
 
 	return &m
@@ -240,14 +239,14 @@ func Close() tea.Msg {
 }
 
 func (m *Model) buildContent(tb *render.TextBuilder) {
-	text := m.Styles.Text.PaddingLeft(1)
+	text := m.Styles.Text
 	for i, message := range m.messages {
 		for j, line := range strings.Split(message, "\n") {
 			if j > 0 {
 				tb.NewLine()
 			}
 			if line != "" {
-				tb.Write(text.Render(line))
+				tb.Pad(1, text).Styled(line, text).Pad(1, text)
 			}
 		}
 		if i < len(m.messages)-1 {
@@ -260,6 +259,6 @@ func (m *Model) buildContent(tb *render.TextBuilder) {
 		if idx == m.selected {
 			style = m.Styles.Selected
 		}
-		tb.WriteClickable(style.Render(option.label), SelectOptionMsg{Index: idx})
+		tb.OnClick(SelectOptionMsg{Index: idx}).Pad(2, style).Styled(option.label, style).Pad(2, style).OnClick(nil)
 	}
 }
