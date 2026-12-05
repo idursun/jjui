@@ -71,6 +71,9 @@ type Model struct {
 	// mode2031Supported is set when the terminal confirms it supports
 	// mode 2031 push. Once true, the OSC 11 polling loop stops.
 	mode2031Supported bool
+	// The OSC 11 poll stops while the window is blurred and restarts on focus.
+	blurred               bool
+	colorSchemePollPaused bool
 }
 
 var _ common.ApplicationStateProvider = (*Model)(nil)
@@ -205,10 +208,11 @@ func (m *Model) Update(msg tea.Msg) (cmd tea.Cmd) {
 		}
 		return nil
 	case tea.FocusMsg:
+		pollCmd := m.resumeColorSchemePoll()
 		if m.state == common.Ready {
-			return common.RefreshAndKeepSelections
+			return tea.Batch(common.RefreshAndKeepSelections, pollCmd)
 		}
-		return nil
+		return pollCmd
 	case tea.MouseReleaseMsg, tea.MouseMotionMsg:
 		// Only the split separator drag follows the mouse; clicks and wheel
 		// events go through the frame's interactions below.

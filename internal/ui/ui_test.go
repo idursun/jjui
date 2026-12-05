@@ -2220,6 +2220,53 @@ func Test_PollTick_ContinuesWhenMode2031NotRecognized(t *testing.T) {
 	assert.NotNil(t, cmd, "polling should continue when mode 2031 is not recognized")
 }
 
+// pollCmds reports whether cmd asks for the background colour and whether
+// it schedules another poll tick.
+func pollCmds(cmd tea.Cmd) (request, tick bool) {
+	wantRequestPC := reflect.ValueOf(tea.RequestBackgroundColor).Pointer()
+	drainCmds(cmd, func(c tea.Cmd, msg tea.Msg) bool {
+		if reflect.ValueOf(c).Pointer() == wantRequestPC {
+			request = true
+			return true
+		}
+		if _, ok := msg.(colorSchemePollTickMsg); ok {
+			tick = true
+		}
+		return true
+	})
+	return request, tick
+}
+
+func Test_PollTick_StopsWhileBlurredAndRestartsOnFocus(t *testing.T) {
+	withShortColorSchemePoll(t)
+	model := NewUI(test.NewTestContext(test.NewTestCommandRunner(t)))
+
+	model.Update(tea.BlurMsg{})
+	assert.Nil(t, model.Update(colorSchemePollTickMsg{}), "a blurred window should not poll")
+
+	request, tick := pollCmds(model.Update(tea.FocusMsg{}))
+	assert.True(t, request, "focus should ask for the background colour at once")
+	assert.True(t, tick, "focus should restart the poll")
+}
+
+func Test_FocusMsg_DoesNotStartASecondPoll(t *testing.T) {
+	withShortColorSchemePoll(t)
+	model := NewUI(test.NewTestContext(test.NewTestCommandRunner(t)))
+
+	request, tick := pollCmds(model.Update(tea.FocusMsg{}))
+	assert.False(t, request)
+	assert.False(t, tick, "the poll is still running")
+
+	model.Update(tea.BlurMsg{})
+	request, tick = pollCmds(model.Update(tea.FocusMsg{}))
+	assert.False(t, request)
+	assert.False(t, tick, "focus came back before the poll stopped")
+
+	request, tick = pollCmds(model.Update(colorSchemePollTickMsg{}))
+	assert.True(t, request)
+	assert.True(t, tick)
+}
+
 func Test_ResumeMsg_ReEnablesMode2031AndQueriesBackground(t *testing.T) {
 	withShortColorSchemePoll(t)
 

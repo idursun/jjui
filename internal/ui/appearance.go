@@ -61,8 +61,15 @@ func (m *Model) handleAppearanceMsg(msg tea.Msg) (tea.Cmd, bool) {
 			return nil, true
 		}
 		return m.applyTerminalBackground(msg.String(), msg.IsDark()), true
+	case tea.BlurMsg:
+		m.blurred = true
+		return nil, true
 	case colorSchemePollTickMsg:
 		if m.mode2031Supported {
+			return nil, true
+		}
+		if m.blurred {
+			m.colorSchemePollPaused = true
 			return nil, true
 		}
 		return tea.Batch(tea.RequestBackgroundColor, scheduleColorSchemePoll()), true
@@ -82,6 +89,17 @@ func initTerminalAppearance(backgroundBlend float64) tea.Cmd {
 		// Start OSC 11 polling as a baseline for light/dark mode detection
 		scheduleColorSchemePoll(),
 	)
+}
+
+// resumeColorSchemePoll asks for the background colour on focus and restarts
+// the poll if it stopped while the window was blurred.
+func (m *Model) resumeColorSchemePoll() tea.Cmd {
+	m.blurred = false
+	if !m.colorSchemePollPaused {
+		return nil
+	}
+	m.colorSchemePollPaused = false
+	return tea.Batch(tea.RequestBackgroundColor, scheduleColorSchemePoll())
 }
 
 // scheduleColorSchemePoll returns a Cmd that fires a colorSchemePollTickMsg
