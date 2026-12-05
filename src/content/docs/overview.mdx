@@ -3,33 +3,44 @@ title: Overview
 description: jjui — a terminal UI for the Jujutsu version control system
 ---
 
-**jjui** is a terminal user interface for [Jujutsu (jj)](https://github.com/martinvonz/jj), a Git-compatible version control system. It wraps the most common `jj` workflows in an interactive, keyboard-driven interface so you can explore and manipulate your repository without memorizing command syntax.
+**jjui** is a terminal user interface for [Jujutsu (jj)](https://github.com/jj-vcs/jj). It is a convenience layer on top of the `jj` command line: the built-in features of `jjui` get their data from `jj` commands and make their changes by running `jj` commands. When an action runs, `jjui` shows the `jj` command it used and its output in a [flash message](/jjui/flash-messages).
 
-## What you can do
+## The log
 
-**Browse and manage revisions** — the main view shows your revision graph. Move between commits, inspect diffs in the preview panel, and perform operations directly from the list.
+The main view is the [Revisions](/jjui/revisions) view. It shows the output of `jj log`, drawn with your own `jj` templates and colours, for the [revset](/jjui/revset) you choose.
 
-**Rebase, squash, revert, and more** — interactive modes for common multi-step operations let you visually pick source and target before committing to a change. Operations include rebase, squash, absorb, split, duplicate, revert, set parents, and abandon.
+`jjui` treats the parts of each revision, such as the change id, author, description, bookmarks and tags, as objects you can select, similar to text objects in vim. See [Text Objects](/jjui/revisions/text-objects).
 
-**Manage bookmarks and git remotes** — bookmarks and remotes are managed in place from the log. Press `b` for the bookmarks view to create, move, delete, track, and push bookmarks, and `g` to move to the remotes line to fetch, push, rename, or remove remotes.
+## Moving around
 
-**Act on any text in the log** — the cursor moves onto change IDs, bookmarks, authors, and other text on each revision, and actions apply to the object under the cursor. See [Text objects](/jjui/revisions/text-objects).
+`jjui` is keyboard centric. `j` / `k` move between revisions, and `h` / `l` move between the objects of the selected revision. `i` followed by a letter jumps to an object kind, for example `ib` to a bookmark. [Ace Jump](/jjui/ace-jump) (`f`) and quick search (`/`) help to get further quickly. You can also click on revisions and objects.
 
-**Navigate history** — the oplog view lets you browse every operation in the repository's history and restore or revert to any point. The evolog view shows the evolution history of individual revisions.
+## Acting on the selection
 
-**Run commands inline** — press `:` to execute a `jj` command or `$` to run a shell command without leaving the UI. Commands are context-aware and can reference the selected revision, file, or operation.
+The available keys depend on what is selected, and the status bar lists them. `?` expands the list and `f1` opens the help.
 
-**Search and jump** — fuzzy file finder, quick search across the revision list, and ace jump for instant cursor movement.
+`space` checks the selected item, so that the next action applies to all checked items. For example, you can check a few bookmarks and push them together.
+
+`u` [undoes](/jjui/undo-redo) the last operation.
+
+## Operations
+
+Operations that need a source and a destination, such as [rebase](/jjui/revisions/rebase), [squash](/jjui/revisions/squash) and [duplicate](/jjui/revisions/duplicate), run inside the log. You start the operation on the selected revision, move to the destination and apply it.
+
+## Other views
+
+- [Details](/jjui/details): the changed files of a revision
+- [Bookmarks](/jjui/bookmarks) and [Remotes](/jjui/git): the log narrowed to bookmarks, and the remotes to fetch from and push to
+- [File View](/jjui/file-view): a file annotated line by line, and its history
+- [Annotation View](/jjui/revisions/annotation): review the changes of a revision and comment on them
+- [Oplog](/jjui/oplog): the operation log
+- [Preview](/jjui/preview): shows the selected item next to the log
 
 ## Customization
 
-jjui is designed to be extended. Everything from key bindings to full scripted workflows can be configured:
+Key bindings, actions and colours can be changed:
 
-- **`config.toml`** — configure behavior, colors, preview settings, and log batching without writing code.
-- **Key bindings** — rebind any built-in action or add new ones using `[[bindings]]` blocks. Supports single keys, multi-key sequences, and scoped overrides.
-- **Custom actions** — define actions in Lua directly in `config.toml` or in `config.lua`. Actions have access to the full Lua API: run `jj` commands, read context, update the revset, show flash messages, open pickers, and more.
-- **`config.lua`** — programmatic setup via a `setup(config)` function. Register actions and bindings in code, branch on repository path, load plugins, and adjust colors at startup.
-- **Themes** — choose a built-in theme or override individual color keys for fine-grained control. Colors can also be set dynamically from Lua based on the repository or terminal background.
-- **Plugins** — Lua modules in `~/.config/jjui/plugins/` can be loaded with `require` and reused across configurations.
-
-See [Lua Scripting](/jjui/customization/lua-scripting) for the full API reference, or [Lua Cookbook](/jjui/lua-cookbook) for ready-to-use examples.
+- [`config.toml`](/jjui/customization/config-toml): settings and key bindings
+- [Actions and Bindings](/jjui/customization/actions-and-bindings): bind any built-in action, or define your own
+- [Lua Scripting](/jjui/customization/lua-scripting): write actions in Lua; [Lua Cookbook](/jjui/lua-cookbook) has examples
+- [Themes](/jjui/customization/themes): choose a theme or change individual colours
