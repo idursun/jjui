@@ -12,11 +12,11 @@ import (
 	"sync/atomic"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -1538,13 +1538,12 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dl.AddInteraction(box.R, PaneClickedMsg{}, render.InteractionClick, -1)
 
 	if len(m.rows) == 0 {
-		content := ""
+		content := "(no matching revisions)"
 		if m.isLoading {
-			content = lipgloss.Place(box.R.Dx(), box.R.Dy(), lipgloss.Center, lipgloss.Center, "loading")
-		} else {
-			content = lipgloss.Place(box.R.Dx(), box.R.Dy(), lipgloss.Center, lipgloss.Center, "(no matching revisions)")
+			content = "loading"
 		}
-		dl.AddDraw(box.R, content, 0)
+		r := box.Center(render.StringWidth(content), 1).R
+		dl.Text(r.Min.X, r.Min.Y, 0).Clip(r).Styled(content, style.Style{}).Done()
 		return
 	}
 

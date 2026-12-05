@@ -2,10 +2,11 @@ package file_view
 
 import (
 	"fmt"
-	"github.com/idursun/jjui/internal/style"
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/idursun/jjui/internal/style"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -599,7 +600,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	switch {
 	case f.loading:
-		dl.AddDraw(body.R, lipgloss.Place(body.R.Dx(), body.R.Dy(), lipgloss.Center, lipgloss.Center, "loading"), 0)
+		r := body.Center(render.StringWidth("loading"), 1).R
+		dl.Text(r.Min.X, r.Min.Y, 0).Clip(r).Styled("loading", style.Style{}).Done()
 	case f.err != nil:
 		dl.AddDraw(body.R, f.err.Error(), 0)
 	default:

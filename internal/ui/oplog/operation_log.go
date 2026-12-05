@@ -5,10 +5,10 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/context"
@@ -244,8 +244,8 @@ func (m *Model) revert(intent intents.OpLogRevert) tea.Cmd {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if m.rows == nil {
-		content := lipgloss.Place(box.R.Dx(), box.R.Dy(), lipgloss.Center, lipgloss.Center, "loading")
-		dl.AddDraw(box.R, content, 0)
+		r := box.Center(render.StringWidth("loading"), 1).R
+		dl.Text(r.Min.X, r.Min.Y, 0).Clip(r).Styled("loading", style.Style{}).Done()
 		return
 	}
 
