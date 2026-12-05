@@ -1532,6 +1532,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.displayContextRenderer.dimmedStyle = dimmedStyle
 	m.displayContextRenderer.selectedStyle = selectedStyle
 	m.displayContextRenderer.matchedStyle = matchedStyle
+	m.displayContextRenderer.textCell = render.CellStyleOf(textStyle)
+	m.displayContextRenderer.selectedCell = render.CellStyleOf(selectedStyle)
+	m.displayContextRenderer.matchedCell = render.CellStyleOf(matchedStyle)
 	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true)
 	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false)
 

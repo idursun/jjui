@@ -50,6 +50,7 @@ func (gr *GraphRowLine) splitGutter(indent int) {
 			gr.Gutter.Segments = append(gr.Gutter.Segments, &screen.Segment{
 				Text:   string(r),
 				Style:  s.Style,
+				Cell:   s.Cell,
 				Labels: s.Labels,
 			})
 		}
@@ -57,11 +58,12 @@ func (gr *GraphRowLine) splitGutter(indent int) {
 	gr.Segments = gr.Segments[end:]
 
 	if len(gr.Segments) == 0 && len(gr.Gutter.Segments) > 0 {
-		style := gr.Gutter.Segments[len(gr.Gutter.Segments)-1].Style
+		last := gr.Gutter.Segments[len(gr.Gutter.Segments)-1]
 		for range indent - len(gr.Gutter.Segments) {
 			gr.Gutter.Segments = append(gr.Gutter.Segments, &screen.Segment{
 				Text:  " ",
-				Style: style,
+				Style: last.Style,
+				Cell:  last.Cell,
 			})
 		}
 	}

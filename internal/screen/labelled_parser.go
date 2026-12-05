@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 )
 
 // ParseLabelledFromReader parses output produced with `--color=debug`, where jj
@@ -37,6 +38,7 @@ func ParseLabelledFromReader(r io.Reader) <-chan *Segment {
 
 type labelledParser struct {
 	style    lipgloss.Style
+	cell     uv.Style
 	labels   []string
 	inSpan   bool
 	buffer   strings.Builder
@@ -57,8 +59,10 @@ func (p *labelledParser) parseLine(line string) {
 			p.flush()
 			if params := rest[2:end]; params == "0" {
 				p.style = lipgloss.NewStyle()
+				p.cell = uv.Style{}
 			} else {
 				p.style = applyParamsToStyle(p.style, params)
+				p.cell = applyParamsToCell(p.cell, params)
 			}
 			i += end + 1
 		case !p.inSpan && strings.HasPrefix(rest, "<<"):
@@ -79,7 +83,7 @@ func (p *labelledParser) parseLine(line string) {
 			// Empty spans are kept: their labels still say what the line is,
 			// e.g. a blank line inside a description.
 			if p.buffer.Len() == 0 {
-				p.out <- &Segment{Style: p.style, Labels: p.labels}
+				p.out <- &Segment{Style: p.style, Cell: p.cell, Labels: p.labels}
 			}
 			p.flush()
 			p.labels = nil
@@ -96,7 +100,7 @@ func (p *labelledParser) flush() {
 	if p.buffer.Len() == 0 {
 		return
 	}
-	p.out <- &Segment{Text: p.buffer.String(), Style: p.style, Labels: p.labels}
+	p.out <- &Segment{Text: p.buffer.String(), Style: p.style, Cell: p.cell, Labels: p.labels}
 	p.buffer.Reset()
 }
 

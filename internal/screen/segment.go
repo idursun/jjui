@@ -5,12 +5,15 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 )
 
 type Segment struct {
 	Text  string
 	Style lipgloss.Style
-	Lane  uint64
+	// Cell is Style as the cells it draws, for drawing without lipgloss.
+	Cell uv.Style
+	Lane uint64
 	// Labels holds the jj template labels attached to the text when the
 	// output was produced with `--color=debug`.
 	Labels []string
@@ -48,6 +51,7 @@ func BreakNewLinesIter(rawSegments <-chan *Segment) <-chan []*Segment {
 					currentLine = append(currentLine, &Segment{
 						Text:   text,
 						Style:  rawSegment.Style,
+						Cell:   rawSegment.Cell,
 						Labels: rawSegment.Labels,
 					})
 				}

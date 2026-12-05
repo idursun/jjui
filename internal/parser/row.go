@@ -112,6 +112,7 @@ func (row *Row) Extend() GraphGutter {
 	for i, b := range extendMask {
 		ret.Segments[i] = &screen.Segment{
 			Style: lastGutter.Segments[i].Style,
+			Cell:  lastGutter.Segments[i].Cell,
 			Text:  " ",
 		}
 		if b {

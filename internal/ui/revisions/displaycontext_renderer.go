@@ -17,13 +17,17 @@ import (
 
 // DisplayContextRenderer renders the revisions list using the DisplayContext approach
 type DisplayContextRenderer struct {
-	listRenderer   *render.ListRenderer
-	textStyle      lipgloss.Style
-	dimmedStyle    lipgloss.Style
-	selectedStyle  lipgloss.Style
-	matchedStyle   lipgloss.Style
-	objectStyle    lipgloss.Style
-	checkedStyle   lipgloss.Style
+	listRenderer  *render.ListRenderer
+	textStyle     lipgloss.Style
+	dimmedStyle   lipgloss.Style
+	selectedStyle lipgloss.Style
+	matchedStyle  lipgloss.Style
+	objectStyle   lipgloss.Style
+	checkedStyle  lipgloss.Style
+	// The cell styles of textStyle, selectedStyle and matchedStyle.
+	textCell       render.CellStyle
+	selectedCell   render.CellStyle
+	matchedCell    render.CellStyle
 	selectionFocus bool
 	// focusedObject is drawn as the terminal cursor on the selected row.
 	focusedObject *textObject
@@ -54,23 +58,44 @@ func (ir *itemRenderer) getSegmentStyleForLine(segment screen.Segment, lineIsHig
 	return style
 }
 
+// getSegmentCellForLine is getSegmentStyleForLine as a cell style.
+func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHighlightable bool) render.CellStyle {
+	cell := render.ParsedCellStyle(segment.Cell)
+	if ir.isHighlighted && lineIsHighlightable {
+		return cell.Inherit(ir.renderer.selectedCell)
+	}
+	return cell.Inherit(ir.renderer.textCell)
+}
+
 // renderSegmentForLine renders a segment considering whether the line is highlightable.
 // offset is the segment's byte position within the line that matches refer to.
 func (ir *itemRenderer) renderSegmentForLine(tb *render.TextBuilder, segment *screen.Segment, lineIsHighlightable bool, offset int, matches [][2]int) {
-	baseStyle := ir.getSegmentStyleForLine(*segment, lineIsHighlightable)
+	baseCell := ir.getSegmentCellForLine(segment, lineIsHighlightable)
 	if len(matches) == 0 {
-		tb.Styled(segment.Text, baseStyle)
+		writeCells(tb, segment.Text, baseCell, func() lipgloss.Style { return ir.getSegmentStyleForLine(*segment, lineIsHighlightable) })
 		return
 	}
 
-	matchStyle := baseStyle.Inherit(ir.renderer.matchedStyle)
+	matchCell := baseCell.Inherit(ir.renderer.matchedCell)
 	common.SplitByRanges(segment.Text, offset, matches, func(piece string, matched bool) {
 		if matched {
-			tb.Styled(piece, matchStyle)
+			writeCells(tb, piece, matchCell, func() lipgloss.Style {
+				return ir.getSegmentStyleForLine(*segment, lineIsHighlightable).Inherit(ir.renderer.matchedStyle)
+			})
 		} else {
-			tb.Styled(piece, baseStyle)
+			writeCells(tb, piece, baseCell, func() lipgloss.Style { return ir.getSegmentStyleForLine(*segment, lineIsHighlightable) })
 		}
 	})
+}
+
+// writeCells writes text in a cell style, or in the lipgloss style where
+// lipgloss would draw it differently.
+func writeCells(tb *render.TextBuilder, text string, cell render.CellStyle, style func() lipgloss.Style) {
+	if cell.NeedsLipgloss() {
+		tb.Styled(text, style())
+		return
+	}
+	tb.StyledCells(text, cell.Style)
 }
 
 // NewDisplayContextRenderer creates a new DisplayContext-based renderer
@@ -583,8 +608,9 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		style := segment.Style.Inherit(ir.renderer.textStyle)
-		writeStyled(segment.Text, style)
+		cell := render.ParsedCellStyle(segment.Cell).Inherit(ir.renderer.textCell)
+		writeCells(tb, segment.Text, cell, func() lipgloss.Style { return segment.Style.Inherit(ir.renderer.textStyle) })
+		currentX += render.StringWidth(segment.Text)
 	}
 
 	// writeWith lets an operation write into the line and keeps currentX in step.
@@ -636,8 +662,8 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
 
-		style := ir.getSegmentStyleForLine(*segment, lineIsHighlightable)
 		if ir.segmentRenderer != nil {
+			style := ir.getSegmentStyleForLine(*segment, lineIsHighlightable)
 			rendered := false
 			writeWith(func() { rendered = ir.segmentRenderer.RenderSegment(tb, style, segment, ir.row) })
 			if rendered {
