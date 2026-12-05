@@ -1,10 +1,11 @@
-package render
+package annotation
 
 import (
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/ui/layout"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
 )
 
@@ -55,49 +56,34 @@ func (a *HighlightContrast) adjust(pair contrastPair) contrastPair {
 	return result
 }
 
-type highlightContrastEffect struct {
-	rect     layout.Rectangle
-	adjuster *HighlightContrast
-	z        int
+// transform keeps the visible colour order and the rest of the cell.
+func (a *HighlightContrast) transform(cell *uv.Cell) *uv.Cell {
+	if cell == nil || cell.Width == 0 {
+		return nil
+	}
+	pair := contrastPair{cell.Style.Fg, cell.Style.Bg}
+	reverse := cell.Style.Attrs&uv.AttrReverse != 0
+	if reverse {
+		pair.foreground, pair.background = pair.background, pair.foreground
+	}
+	switch pair.background.(type) {
+	case nil, lipgloss.NoColor:
+		return nil
+	}
+	adjusted := a.adjust(pair)
+	if adjusted == pair {
+		return nil
+	}
+	updated := cell.Clone()
+	if reverse {
+		adjusted.foreground, adjusted.background = adjusted.background, adjusted.foreground
+	}
+	updated.Style.Fg, updated.Style.Bg = adjusted.foreground, adjusted.background
+	return updated
 }
 
-func (e highlightContrastEffect) GetZ() int { return e.z }
-
-// Apply runs after word, line and selection backgrounds have been composed.
-// Work on screen cells so ANSI resets and token boundaries cannot undo it.
-func (e highlightContrastEffect) Apply(buf uv.Screen) {
-	applyContrast(buf, e.rect, e.adjuster.adjust)
-}
-
-// applyContrast handles visible colour order and cell preservation.
-func applyContrast(buf uv.Screen, rect layout.Rectangle, adjust func(contrastPair) contrastPair) {
-	iterateCells(buf, rect, func(cell *uv.Cell) *uv.Cell {
-		if cell == nil || cell.Width == 0 {
-			return nil
-		}
-		pair := contrastPair{cell.Style.Fg, cell.Style.Bg}
-		reverse := cell.Style.Attrs&uv.AttrReverse != 0
-		if reverse {
-			pair.foreground, pair.background = pair.background, pair.foreground
-		}
-		switch pair.background.(type) {
-		case nil, lipgloss.NoColor:
-			return nil
-		}
-		adjusted := adjust(pair)
-		if adjusted == pair {
-			return nil
-		}
-		updated := cell.Clone()
-		if reverse {
-			adjusted.foreground, adjusted.background = adjusted.background, adjusted.foreground
-		}
-		updated.Style.Fg, updated.Style.Bg = adjusted.foreground, adjusted.background
-		return updated
-	})
-}
-
-// Add applies highlight contrast after its background layers.
-func (a *HighlightContrast) Add(dl *DisplayContext, rect layout.Rectangle, z int) {
-	dl.AddEffect(highlightContrastEffect{rect: rect, adjuster: a, z: z})
+// Add applies highlight contrast after its background layers. It works on
+// screen cells so ANSI resets and token boundaries cannot undo it.
+func (a *HighlightContrast) Add(dl *render.DisplayContext, rect layout.Rectangle, z int) {
+	dl.AddTransform(rect, a.transform, z)
 }

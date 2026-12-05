@@ -142,6 +142,13 @@ func (dl *DisplayContext) AddAttributes(rect layout.Rectangle, s style.Style, z 
 	dl.AddEffect(AttributesEffect{Rect: rect, Style: s, Z: z})
 }
 
+// AddTransform replaces each cell in rect, once everything below z is drawn,
+// with what transform returns for it; nil leaves the cell as it is. The
+// placeholders behind wide cells are skipped.
+func (dl *DisplayContext) AddTransform(rect layout.Rectangle, transform func(*uv.Cell) *uv.Cell, z int) {
+	dl.AddEffect(transformEffect{Rect: rect, Transform: transform, Z: z})
+}
+
 // AddInteraction adds an InteractionOp to the display context.
 func (dl *DisplayContext) AddInteraction(rect layout.Rectangle, msg tea.Msg, typ InteractionType, z int) {
 	dl.interactions = append(dl.interactions, interactionOp{

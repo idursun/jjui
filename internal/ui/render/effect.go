@@ -137,6 +137,16 @@ func toAnsiColor(c color.Color) ansi.Color {
 	}
 }
 
+// transformEffect replaces each cell in Rect with what Transform returns for it.
+type transformEffect struct {
+	Rect      layout.Rectangle
+	Transform func(*uv.Cell) *uv.Cell
+	Z         int
+}
+
+func (e transformEffect) Apply(buf uv.Screen) { iterateCells(buf, e.Rect, e.Transform) }
+func (e transformEffect) GetZ() int           { return e.Z }
+
 // iterateCells iterates over all cells in a rectangle, applies a transformation,
 // and writes the modified cells back to the buffer.
 func iterateCells(buf uv.Screen, rect layout.Rectangle, transform func(*uv.Cell) *uv.Cell) {

@@ -368,3 +368,16 @@ func TestAddChild_DropsACursorOutsideTheRect(t *testing.T) {
 
 	assert.Nil(t, dl.Cursor())
 }
+
+func TestAddTransform_ReplacesCellsAfterWhatIsBelowIt(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.AddTransform(layout.Rect(1, 0, 10, 1), func(cell *uv.Cell) *uv.Cell {
+		if cell.Content == "b" {
+			return &uv.Cell{Content: "B", Width: 1}
+		}
+		return nil
+	}, 1)
+	dl.Text(0, 0, 0).Write("abcb界").Done()
+
+	assert.Equal(t, "aBcB界", dl.RenderToString(6, 1))
+}

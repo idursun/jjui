@@ -146,7 +146,7 @@ func (r *annotationRenderer) Render(
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
 
 	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true)
-	contrast := render.NewHighlightContrast(surface.GetBackground(), state.terminalBackground, state.terminalPalette, dark)
+	contrast := NewHighlightContrast(surface.GetBackground(), state.terminalBackground, state.terminalPalette, dark)
 	selectedStart, selectedEnd := state.selectedRange()
 	cursorY := -1
 	cursorX := contentColumn
