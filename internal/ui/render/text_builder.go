@@ -21,6 +21,7 @@ type TextBuilder struct {
 	z       int
 	clip    *layout.Rectangle
 	options drawOptions
+	onClick tea.Msg
 
 	// Where the next text goes, and the extent of what has been written.
 	col        int
@@ -71,7 +72,8 @@ func (tb *TextBuilder) NewLine() *TextBuilder {
 }
 
 // Styled writes text in s straight into cells. Tabs become four spaces, as
-// lipgloss renders them.
+// lipgloss renders them. Text with escape sequences of its own is drawn as
+// lipgloss renders it in s.
 func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
 	return tb.cells(text, s, nil)
 }
@@ -86,8 +88,18 @@ func (tb *TextBuilder) WriteClickable(text string, onClick tea.Msg) *TextBuilder
 	return tb.add(text, lipgloss.Style{}, onClick)
 }
 
+// OnClick makes what is written next send msg when it is clicked, until
+// OnClick(nil).
+func (tb *TextBuilder) OnClick(msg tea.Msg) *TextBuilder {
+	tb.onClick = msg
+	return tb
+}
+
 func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextBuilder {
-	if s.NeedsLipgloss() {
+	if onClick == nil {
+		onClick = tb.onClick
+	}
+	if s.NeedsLipgloss() || strings.Contains(text, "\x1b") {
 		return tb.add(text, s.Lipgloss(), onClick)
 	}
 	cell := s.UV()
@@ -110,6 +122,9 @@ func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextB
 }
 
 func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
+	if onClick == nil {
+		onClick = tb.onClick
+	}
 	for i, line := range strings.Split(text, "\n") {
 		if i > 0 {
 			tb.row++

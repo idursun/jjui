@@ -424,3 +424,12 @@ func TestTextBuilder_PreserveBackgroundKeepsTheBackgroundUnderText(t *testing.T)
 	assert.Equal(t, want.RenderToString(6, 1), draw(true).RenderToString(6, 1))
 	assert.NotEqual(t, want.RenderToString(6, 1), draw(false).RenderToString(6, 1))
 }
+
+func TestTextBuilder_OnClickCoversEverythingWrittenUntilCleared(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.Text(0, 0, 0).Write("a").OnClick("hit").Pad(1, style.Style{}).Styled("b", style.Style{}).Write("c").OnClick(nil).Write("d").Done()
+	for x, want := range []any{nil, "hit", "hit", "hit", nil} {
+		msg, _ := dl.ProcessMouseEvent(tea.MouseClickMsg{X: x, Y: 0, Button: tea.MouseLeft})
+		assert.Equal(t, want, msg, "x=%d", x)
+	}
+}
