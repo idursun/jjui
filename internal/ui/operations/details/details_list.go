@@ -1,12 +1,12 @@
 package details
 
 import (
-	"github.com/idursun/jjui/internal/style"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/idursun/jjui/internal/style"
+
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
@@ -252,30 +252,30 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 }
 
 // renderItemContent renders a single item to a string
-func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, index int, match *fileMatch, style lipgloss.Style, selected bool) {
+func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, index int, match *fileMatch, s style.Style, selected bool) {
 	title := item.Title()
-	tb.StyledLipgloss(" ", style)
-	titleStyle := style
+	tb.Styled(" ", s)
+	titleStyle := s
 	if d.isChecked(item.fileName) {
-		titleStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Lipgloss().Inherit(style)
+		titleStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Inherit(s)
 	}
 	if match == nil || match.start == match.end {
-		tb.StyledLipgloss(title, titleStyle)
+		tb.Styled(title, titleStyle)
 	} else {
 		offset := len(title) - len(item.name)
 		start := offset + match.start
 		end := offset + match.end
 		matchStyle := detailsPaletteStyle("matched", selected)
-		tb.StyledLipgloss(title[:start], titleStyle)
-		tb.StyledLipgloss(title[start:end], matchStyle)
-		tb.StyledLipgloss(title[end:], titleStyle)
+		tb.Styled(title[:start], titleStyle)
+		tb.Styled(title[start:end], matchStyle)
+		tb.Styled(title[end:], titleStyle)
 	}
-	tb.StyledLipgloss(" ", style)
+	tb.Styled(" ", s)
 
 	// Add conflict marker
 	if item.conflict {
 		conflictMarkerStyle := detailsPaletteStyle("conflict", selected)
-		tb.StyledLipgloss("conflict ", conflictMarkerStyle)
+		tb.Styled("conflict ", conflictMarkerStyle)
 	}
 
 	// Add hint
@@ -288,11 +288,11 @@ func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, inde
 	}
 	if hint != "" {
 		hintStyle := detailsPaletteStyle("dimmed", selected)
-		tb.StyledLipgloss(hint, hintStyle)
+		tb.Styled(hint, hintStyle)
 	}
 }
 
-func (d *DetailsList) getStatusStyle(s status, selected bool) lipgloss.Style {
+func (d *DetailsList) getStatusStyle(s status, selected bool) style.Style {
 	role := "text"
 	switch s {
 	case Added:
@@ -309,11 +309,11 @@ func (d *DetailsList) getStatusStyle(s status, selected bool) lipgloss.Style {
 	return detailsPaletteStyle(role, selected)
 }
 
-func detailsPaletteStyle(role string, selected bool) lipgloss.Style {
+func detailsPaletteStyle(role string, selected bool) style.Style {
 	if selected {
-		return theme.DefaultPalette.GetBlended("revisions", "details", role, true).Lipgloss()
+		return theme.DefaultPalette.GetBlended("revisions", "details", role, true)
 	}
-	return theme.DefaultPalette.Get("revisions", "details", role, false).Lipgloss()
+	return theme.DefaultPalette.Get("revisions", "details", role, false)
 }
 
 // Scroll handles mouse wheel scrolling
