@@ -173,13 +173,13 @@ func (m *Model) selectClickedRevision(index int) {
 
 func (m *Model) Scroll(delta int) tea.Cmd {
 	m.ensureCursorView = false
-	currentStart := m.displayContextRenderer.GetScrollOffset()
+	currentStart := m.displayContextRenderer.ScrollOffset()
 	desiredStart := currentStart + delta
 	m.displayContextRenderer.SetScrollOffset(desiredStart)
 
 	// Request more rows if scrolling down and near the end
 	if m.hasMore && delta > 0 {
-		lastRowIndex := m.displayContextRenderer.GetLastRowIndex()
+		lastRowIndex := m.displayContextRenderer.LastRowIndex()
 		if lastRowIndex >= len(m.rows)-1 {
 			return m.requestMoreRows(m.tag.Load())
 		}
@@ -807,7 +807,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 
 		if m.hasMore {
 			// keep requesting rows until we reach the initial load count or the current cursor position
-			lastRowIndex := m.displayContextRenderer.GetLastRowIndex()
+			lastRowIndex := m.displayContextRenderer.LastRowIndex()
 			if len(m.offScreenRows) < m.cursor+1 || len(m.offScreenRows) < lastRowIndex+1 {
 				return m.requestMoreRows(msg.tag)
 			}
@@ -947,7 +947,7 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	if _, ok := intent.(intents.StartAceJump); ok {
 		op := ace_jump.NewOperation(m.SetCursor, func(index int) parser.Row {
 			return m.rows[index]
-		}, m.displayContextRenderer.GetFirstRowIndex(), m.displayContextRenderer.GetLastRowIndex())
+		}, m.displayContextRenderer.FirstRowIndex(), m.displayContextRenderer.LastRowIndex())
 		return m.pushLayer(op), true
 	}
 
@@ -1387,8 +1387,8 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	// Calculate step (convert page scroll to item count)
 	step := delta
 	if intent.IsPage {
-		firstRowIndex := m.displayContextRenderer.GetFirstRowIndex()
-		lastRowIndex := m.displayContextRenderer.GetLastRowIndex()
+		firstRowIndex := m.displayContextRenderer.FirstRowIndex()
+		lastRowIndex := m.displayContextRenderer.LastRowIndex()
 		span := max(lastRowIndex-firstRowIndex-1, 1)
 		if step < 0 {
 			step = -span

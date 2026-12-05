@@ -659,8 +659,8 @@ func (r *DisplayContextRenderer) drawGutter(dl *render.DisplayContext, gutter pa
 	tb.Done()
 }
 
-// GetScrollOffset returns the current scroll offset
-func (r *DisplayContextRenderer) GetScrollOffset() int {
+// ScrollOffset returns the current scroll offset
+func (r *DisplayContextRenderer) ScrollOffset() int {
 	return r.listRenderer.ScrollOffset()
 }
 
@@ -669,12 +669,12 @@ func (r *DisplayContextRenderer) SetScrollOffset(offset int) {
 	r.listRenderer.SetScrollOffset(offset)
 }
 
-// GetFirstRowIndex returns the first visible row index.
-func (r *DisplayContextRenderer) GetFirstRowIndex() int {
+// FirstRowIndex returns the first visible row index.
+func (r *DisplayContextRenderer) FirstRowIndex() int {
 	return r.listRenderer.FirstRowIndex()
 }
 
-// GetLastRowIndex returns the last visible row index (inclusive).
-func (r *DisplayContextRenderer) GetLastRowIndex() int {
+// LastRowIndex returns the last visible row index (inclusive).
+func (r *DisplayContextRenderer) LastRowIndex() int {
 	return r.listRenderer.LastRowIndex()
 }
