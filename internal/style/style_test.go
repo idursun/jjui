@@ -92,3 +92,28 @@ func TestFromUV_SetsWhatIsNotZero(t *testing.T) {
 	child := FromUV(uv.Style{Attrs: uv.AttrBold, Fg: ansi.Green})
 	assert.Equal(t, uv.Style{Attrs: uv.AttrBold | uv.AttrItalic, Fg: ansi.Green, Bg: ansi.Blue}, child.Inherit(parent).UV())
 }
+
+func TestColours_NoColorIsNoColour(t *testing.T) {
+	s := Style{}.Foreground(lipgloss.NoColor{}).Background(lipgloss.NoColor{}).UnderlineColor(lipgloss.NoColor{})
+	assert.Equal(t, uv.Style{}, s.UV())
+	assert.Equal(t, lipgloss.NoColor{}, s.GetForeground())
+	assert.Equal(t, lipgloss.NoColor{}, s.GetBackground())
+	// Set, so it still stops a parent's colour.
+	assert.Nil(t, s.Inherit(Style{}.Foreground(ansi.Red)).UV().Fg)
+}
+
+func TestGetters_ReadAsLipglossDoes(t *testing.T) {
+	for i, l := range append(parsed, themes...) {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			s := FromLipgloss(l)
+			assert.Equal(t, l.GetBold(), s.GetBold())
+			assert.Equal(t, l.GetFaint(), s.GetFaint())
+			assert.Equal(t, l.GetItalic(), s.GetItalic())
+			assert.Equal(t, l.GetReverse(), s.GetReverse())
+			assert.Equal(t, l.GetStrikethrough(), s.GetStrikethrough())
+			assert.Equal(t, l.GetUnderline(), s.GetUnderline())
+			assert.Equal(t, fmt.Sprint(l.GetForeground()), fmt.Sprint(s.GetForeground()))
+			assert.Equal(t, fmt.Sprint(l.GetBackground()), fmt.Sprint(s.GetBackground()))
+		})
+	}
+}

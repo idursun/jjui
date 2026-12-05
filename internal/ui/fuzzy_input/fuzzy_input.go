@@ -170,11 +170,11 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	background := theme.DefaultPalette.Get("status", "", "text", false)
-	titleStyle := theme.DefaultPalette.Get("status", "", "title", false)
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
-	dimmedMatchStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("", "", "", true)
+	background := theme.DefaultPalette.Get("status", "", "text", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
+	dimmedMatchStyle := theme.DefaultPalette.Get("status", "", "shortcut", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("", "", "", true).Lipgloss()
 
 	height := listHeight + 1
 	rect := layout.Rect(box.R.Min.X, box.R.Max.Y-height, box.R.Dx(), height)

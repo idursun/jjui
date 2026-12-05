@@ -188,12 +188,12 @@ func (m *Model) SetContent(content string) {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	surfaceStyle := theme.DefaultPalette.Get("preview", "", "", false)
+	surfaceStyle := theme.DefaultPalette.Get("preview", "", "", false).Lipgloss()
 	dl.AddFill(box.R, ' ', surfaceStyle, render.ZPreview)
 
 	body := box.R
 	if m.commandLine != "" && box.R.Dy() > 1 {
-		dimmed := theme.DefaultPalette.Get("preview", "", "dimmed", false)
+		dimmed := theme.DefaultPalette.Get("preview", "", "dimmed", false).Lipgloss()
 		line := ansi.Truncate(m.commandLine, box.R.Dx(), "")
 		dl.AddDraw(layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), 1), dimmed.Render(line), render.ZPreview, render.PreserveBackground())
 		body = layout.Rect(box.R.Min.X, box.R.Min.Y+1, box.R.Dx(), box.R.Dy()-1)

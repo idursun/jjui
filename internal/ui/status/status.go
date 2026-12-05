@@ -40,10 +40,10 @@ func (m *Model) Update(tea.Msg) tea.Cmd {
 
 // ViewRect renders the mode and keybinding help row.
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
-	textStyle := theme.DefaultPalette.Get("status", "", "text", false)
-	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).PaddingLeft(1).PaddingRight(1)
+	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("status", "", "text", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
 
 	width := box.R.Dx()
 	dl.AddFill(box.R, ' ', textStyle, 0)

@@ -226,11 +226,11 @@ func (m *Model) applyFilter() {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	borderStyle := theme.DefaultPalette.GetBorder("help", "", "border", false, lipgloss.NormalBorder()).Padding(0)
-	titleStyle := theme.DefaultPalette.Get("help", "", "title", false)
+	titleStyle := theme.DefaultPalette.Get("help", "", "title", false).Lipgloss()
 	headingStyle := titleStyle
-	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false)
-	dimmedStyle := theme.DefaultPalette.Get("help", "", "dimmed", false)
-	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Inherit(dimmedStyle)
+	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("help", "", "dimmed", false).Lipgloss()
+	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Lipgloss().Inherit(dimmedStyle)
 
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = shortcutStyle

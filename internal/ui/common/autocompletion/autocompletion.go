@@ -41,10 +41,10 @@ type Option func(m *AutoCompletionInput)
 func WithStyleScope(scope string) Option {
 	return func(m *AutoCompletionInput) {
 		styles := AutoCompleteStyles{
-			Selected: theme.DefaultPalette.GetBlended(scope, "", "", true),
-			Matched:  theme.DefaultPalette.Get(scope, "", "matched", false),
-			Text:     theme.DefaultPalette.Get(scope, "", "text", false),
-			Dimmed:   theme.DefaultPalette.Get(scope, "", "dimmed", false),
+			Selected: theme.DefaultPalette.GetBlended(scope, "", "", true).Lipgloss(),
+			Matched:  theme.DefaultPalette.Get(scope, "", "matched", false).Lipgloss(),
+			Text:     theme.DefaultPalette.Get(scope, "", "text", false).Lipgloss(),
+			Dimmed:   theme.DefaultPalette.Get(scope, "", "dimmed", false).Lipgloss(),
 		}
 		m.Styles = &styles
 	}

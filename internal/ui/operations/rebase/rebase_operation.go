@@ -194,7 +194,7 @@ func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if r.SkipEmptied && marker != "" {
 		marker += " (skip emptied)"
 	}
-	tb.Styled(marker, theme.DefaultPalette.Get("rebase", "", "source_marker", false))
+	tb.Styled(marker, theme.DefaultPalette.Get("rebase", "", "source_marker", false).Lipgloss())
 }
 
 // targetSlot is where the line describing the rebase goes.
@@ -227,9 +227,9 @@ func (r *Operation) targetVerb() string {
 }
 
 func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	changeIdStyle := theme.DefaultPalette.Get("rebase", "", "change_id", false)
-	dimmedStyle := theme.DefaultPalette.Get("rebase", "", "dimmed", false)
-	targetMarkerStyle := theme.DefaultPalette.Get("rebase", "", "target_marker", false)
+	changeIdStyle := theme.DefaultPalette.Get("rebase", "", "change_id", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("rebase", "", "dimmed", false).Lipgloss()
+	targetMarkerStyle := theme.DefaultPalette.Get("rebase", "", "target_marker", false).Lipgloss()
 
 	var source string
 	isMany := len(r.From.Revisions) > 0

@@ -181,12 +181,12 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true)
-	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true)
+	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true).Lipgloss()
+	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true).Lipgloss()
 	borderStyle := theme.DefaultPalette.GetBorder("picker", "", "border", false, lipgloss.NormalBorder())
-	textStyle := theme.DefaultPalette.Get("picker", "", "text", false)
-	dimmedStyle := theme.DefaultPalette.Get("picker", "", "dimmed", false)
+	textStyle := theme.DefaultPalette.Get("picker", "", "text", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("picker", "", "dimmed", false).Lipgloss()
 
 	maxW := min(maxWidth, box.R.Dx())
 	maxH := min(maxHeight, box.R.Dy())
@@ -231,9 +231,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			if isSelected {
 				getStyle = theme.DefaultPalette.GetBlended
 			}
-			pillStyle := getStyle("picker", "", "dimmed", isSelected)
+			pillStyle := getStyle("picker", "", "dimmed", isSelected).Lipgloss()
 			lineStyle := bookmarkPillStyle
-			matchStyle := getStyle("picker", "", "matched", isSelected)
+			matchStyle := getStyle("picker", "", "matched", isSelected).Lipgloss()
 			if isSelected {
 				lineStyle = selectedTextStyle
 				dl.AddFill(rect, ' ', selectedStyle, render.ZMenuContent-1)

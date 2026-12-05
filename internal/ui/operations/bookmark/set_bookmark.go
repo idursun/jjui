@@ -262,8 +262,8 @@ func NewSetBookmarkOperation(context *context.MainContext, changeId string, init
 		// -1 means no active completion cycle.
 		suggestionIndex: -1,
 	}
-	op.styles.text = theme.DefaultPalette.Get("revisions", "", "text", false).Inline(true)
-	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false).Inline(true)
+	op.styles.text = theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss().Inline(true)
+	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
 	return op
 }
 

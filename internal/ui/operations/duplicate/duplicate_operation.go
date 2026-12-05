@@ -103,7 +103,7 @@ func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if at != operations.AnchorBeforeChangeId {
 		return
 	}
-	sourceMarker := theme.DefaultPalette.Get("duplicate", "", "source_marker", false)
+	sourceMarker := theme.DefaultPalette.Get("duplicate", "", "source_marker", false).Lipgloss()
 	changeId := commit.GetChangeId()
 	switch {
 	case r.From.Contains(commit):
@@ -145,9 +145,9 @@ func (r *Operation) targetVerb() string {
 }
 
 func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	changeIdStyle := theme.DefaultPalette.Get("duplicate", "", "change_id", false)
-	dimmedStyle := theme.DefaultPalette.Get("duplicate", "", "dimmed", false)
-	targetMarkerStyle := theme.DefaultPalette.Get("duplicate", "", "target_marker", false)
+	changeIdStyle := theme.DefaultPalette.Get("duplicate", "", "change_id", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("duplicate", "", "dimmed", false).Lipgloss()
+	targetMarkerStyle := theme.DefaultPalette.Get("duplicate", "", "target_marker", false).Lipgloss()
 
 	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
 	if r.Target == intents.ModeTargetInsert {

@@ -112,7 +112,7 @@ func (m *CommandHistoryModel) ViewRect(dl *render.DisplayContext, box layout.Box
 	for _, item := range m.renderedItems(maxWidth, area.Dy()) {
 		y -= item.h
 		rect := layout.Rect(area.Max.X-item.w, y, item.w, item.h)
-		surfaceStyle := theme.DefaultPalette.Get("flash", "", "text", false)
+		surfaceStyle := theme.DefaultPalette.Get("flash", "", "text", false).Lipgloss()
 		if item.index == m.selectedIndex {
 			surfaceStyle = flashBackgroundStyle(m.items[item.index].Err)
 		}

@@ -388,9 +388,9 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
-	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false)
-	textStyle := theme.DefaultPalette.Get("revset", "", "text", false)
-	completionDimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false)
+	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("revset", "", "text", false).Lipgloss()
+	completionDimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false).Lipgloss()
 
 	tb := dl.Text(box.R.Min.X, box.R.Min.Y, render.ZFuzzyInput)
 	tb.Styled("revset: ", titleStyle)
@@ -418,7 +418,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	if len(location) > 0 {
 		width := render.StringWidth(string(location))
-		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false)
+		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false).Lipgloss()
 		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Render(string(location)), render.ZFuzzyInput)
 	}
 
@@ -456,8 +456,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	overlayWidth := box.R.Dx()
 	outerBox := layout.NewBox(layout.Rect(box.R.Min.X, box.R.Max.Y, overlayWidth, overlayHeight))
 	// Fill the background to prevent underlying content from showing through
-	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false), render.ZRevsetOverlay-1)
-	completionSelected := theme.DefaultPalette.GetBlended("revset", "completion", "", true)
+	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false).Lipgloss(), render.ZRevsetOverlay-1)
+	completionSelected := theme.DefaultPalette.GetBlended("revset", "completion", "", true).Lipgloss()
 	m.listRenderer.Render(
 		dl,
 		outerBox,
@@ -477,9 +477,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 			item := items[index]
 
-			ts := getStyle("revset", "completion", "text", isSelected)
-			ms := getStyle("revset", "completion", "matched", isSelected)
-			ds := getStyle("revset", "completion", "dimmed", isSelected)
+			ts := getStyle("revset", "completion", "text", isSelected).Lipgloss()
+			ms := getStyle("revset", "completion", "matched", isSelected).Lipgloss()
+			ds := getStyle("revset", "completion", "dimmed", isSelected).Lipgloss()
 
 			if isSelected {
 				dl.AddFill(rect, ' ', completionSelected, render.ZRevsetOverlay-1)

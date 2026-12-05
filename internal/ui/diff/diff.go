@@ -52,7 +52,7 @@ func (v *defaultView) scrollHorizontal(delta int, viewportWidth int) {
 func (v *defaultView) ViewRect(dl *render.DisplayContext, box layout.Box, scrollY int) {
 	width := box.R.Dx()
 	height := box.R.Dy()
-	surfaceStyle := theme.DefaultPalette.Get("diff", "", "", false)
+	surfaceStyle := theme.DefaultPalette.Get("diff", "", "", false).Lipgloss()
 	buf := render.NewScreenBuffer(width, height)
 	firstLine := max(0, scrollY)
 	lineW := max(width, v.maxLineWidth)
@@ -118,7 +118,7 @@ func (v *wrappedView) scrollHorizontal(_ int, _ int) {}
 func (v *wrappedView) ViewRect(dl *render.DisplayContext, box layout.Box, scrollY int) {
 	width := box.R.Dx()
 	height := box.R.Dy()
-	surfaceStyle := theme.DefaultPalette.Get("diff", "", "", false)
+	surfaceStyle := theme.DefaultPalette.Get("diff", "", "", false).Lipgloss()
 	v.ensureIndex(width)
 	buf := render.NewScreenBuffer(width, height)
 	firstLine, skip := 0, 0

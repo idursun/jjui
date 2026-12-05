@@ -357,7 +357,7 @@ func (s *Operation) selectedFile(file jj.FileName) context.SelectedFile {
 }
 
 func (s *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
+	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
 	background := lipgloss.NewStyle().Background(textStyle.GetBackground())
 	dl.AddFill(rect, ' ', background, 0)
 	s.renderIntoRect(dl, rect)
@@ -409,8 +409,8 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 	filterHeight := 0
 	if s.filterState != filterOff && availableContentHeight > 0 {
 		filterRect := layout.Rect(rect.Min.X, contentY, rect.Dx(), 1)
-		textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
-		dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false)
+		textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
+		dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false).Lipgloss()
 		styles := s.filterInput.Styles()
 		styles.Focused.Prompt = dimmedStyle
 		styles.Focused.Text = textStyle
@@ -432,7 +432,7 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 
 	if listHeight > 0 {
 		if visibleLen == 0 {
-			dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false)
+			dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false).Lipgloss()
 			message := "No matching files"
 			if s.Len() == 0 {
 				message = "No changes"

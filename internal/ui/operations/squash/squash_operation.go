@@ -109,8 +109,8 @@ func (s *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if at != operations.AnchorBeforeChangeId {
 		return
 	}
-	sourceMarkerStyle := theme.DefaultPalette.Get("squash", "", "source_marker", false)
-	targetMarkerStyle := theme.DefaultPalette.Get("squash", "", "target_marker", false)
+	sourceMarkerStyle := theme.DefaultPalette.Get("squash", "", "source_marker", false).Lipgloss()
+	targetMarkerStyle := theme.DefaultPalette.Get("squash", "", "target_marker", false).Lipgloss()
 
 	isSelected := s.current != nil && s.current.GetChangeId() == commit.GetChangeId()
 	if isSelected {

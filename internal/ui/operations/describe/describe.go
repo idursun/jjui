@@ -186,7 +186,7 @@ func (o *Operation) openCancelConfirmation() tea.Cmd {
 			confirmation.Close,
 			key.NewBinding(key.WithKeys("n", "esc"), key.WithHelp("n/esc", "keep editing"))),
 	)
-	background := theme.DefaultPalette.GetBlended("revisions", "", "", true).GetBackground()
+	background := theme.DefaultPalette.GetBlended("revisions", "", "", true).Lipgloss().GetBackground()
 	o.confirmation.Styles.Border = o.confirmation.Styles.Border.
 		Background(background).
 		BorderBackground(background)
@@ -220,7 +220,7 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ opera
 	o.input = resizeInput(o.input, box.R.Dx(), max(box.R.Dy()-confirmationHeight, 0))
 	input := o.input
 
-	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true)
+	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true).Lipgloss()
 	ds := input.Styles()
 	ds.Focused.Base = selectedStyle.Underline(false).Strikethrough(false).Reverse(false).Blink(false)
 	ds.Focused.CursorLine = ds.Focused.Base

@@ -5,13 +5,14 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/style"
 )
 
 var DefaultPalette = NewPalette()
 
 type Palette struct {
 	styles     map[string]paletteStyle
-	cache      map[paletteCacheKey]lipgloss.Style
+	cache      map[paletteCacheKey]style.Style
 	terminal   terminalAppearance
 	blendRatio float64
 }
@@ -30,7 +31,7 @@ type paletteCacheKey struct {
 }
 
 type paletteStyle struct {
-	style         lipgloss.Style
+	style         style.Style
 	backgroundRaw string
 	backgroundSet bool
 }
@@ -38,13 +39,12 @@ type paletteStyle struct {
 func NewPalette() *Palette {
 	return &Palette{
 		styles: make(map[string]paletteStyle),
-		cache:  make(map[paletteCacheKey]lipgloss.Style),
+		cache:  make(map[paletteCacheKey]style.Style),
 	}
 }
 
 func (p *Palette) addColor(key string, color config.Color) {
-	style := createStyleFrom(color)
-	entry := paletteStyle{style: style}
+	entry := paletteStyle{style: createStyleFrom(color)}
 	if color.Bg != "" {
 		entry.backgroundRaw = color.Bg
 		entry.backgroundSet = true
@@ -77,23 +77,23 @@ func (p *Palette) Update(styleMap map[string]config.Color) {
 	}
 }
 
-func (p *Palette) Get(scope, component, role string, isSelected bool) lipgloss.Style {
+func (p *Palette) Get(scope, component, role string, isSelected bool) style.Style {
 	return p.get(scope, component, role, isSelected)
 }
 
-func (p *Palette) get(scope, component, role string, isSelected bool) lipgloss.Style {
+func (p *Palette) get(scope, component, role string, isSelected bool) style.Style {
 	cacheKey := paletteCacheKey{
 		scope:      scope,
 		component:  component,
 		role:       role,
 		isSelected: isSelected,
 	}
-	if style, ok := p.cache[cacheKey]; ok {
-		return style
+	if cached, ok := p.cache[cacheKey]; ok {
+		return cached
 	}
 
 	keys := paletteKeys(scope, component, role, isSelected)
-	finalStyle := lipgloss.NewStyle()
+	var finalStyle style.Style
 	for _, key := range keys {
 		entry, ok := p.styles[key]
 		if !ok {
@@ -185,39 +185,39 @@ func paletteCandidates(scope, component, role string) []string {
 }
 
 func (p *Palette) GetBorder(scope, component, role string, isSelected bool, border lipgloss.Border) lipgloss.Style {
-	style := p.Get(scope, component, role, isSelected)
+	s := p.Get(scope, component, role, isSelected)
 	return lipgloss.NewStyle().
 		Border(border).
-		Foreground(style.GetForeground()).
-		Background(style.GetBackground()).
-		BorderForeground(style.GetForeground()).
-		BorderBackground(style.GetBackground())
+		Foreground(s.GetForeground()).
+		Background(s.GetBackground()).
+		BorderForeground(s.GetForeground()).
+		BorderBackground(s.GetBackground())
 }
 
-func createStyleFrom(color config.Color) lipgloss.Style {
-	style := lipgloss.NewStyle()
+func createStyleFrom(color config.Color) style.Style {
+	var s style.Style
 	if color.Fg != "" {
-		style = style.Foreground(parseColor(color.Fg))
+		s = s.Foreground(parseColor(color.Fg))
 	}
 	if color.Bg != "" {
-		style = style.Background(parseColor(color.Bg))
+		s = s.Background(parseColor(color.Bg))
 	}
 
 	if color.Bold != nil {
-		style = style.Bold(*color.Bold)
+		s = s.Bold(*color.Bold)
 	}
 	if color.Italic != nil {
-		style = style.Italic(*color.Italic)
+		s = s.Italic(*color.Italic)
 	}
 	if color.Underline != nil {
-		style = style.Underline(*color.Underline)
+		s = s.Underline(*color.Underline)
 	}
 	if color.Strikethrough != nil {
-		style = style.Strikethrough(*color.Strikethrough)
+		s = s.Strikethrough(*color.Strikethrough)
 	}
 	if color.Reverse != nil {
-		style = style.Reverse(*color.Reverse)
+		s = s.Reverse(*color.Reverse)
 	}
 
-	return style
+	return s
 }

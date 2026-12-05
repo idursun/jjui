@@ -253,9 +253,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return len(m.rows[index].Lines)
 	}
 
-	textStyle := theme.DefaultPalette.Get("oplog", "", "text", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("oplog", "", "", true)
-	matchedStyle := theme.DefaultPalette.Get("oplog", "", "matched", false)
+	textStyle := theme.DefaultPalette.Get("oplog", "", "text", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("oplog", "", "", true).Lipgloss()
+	matchedStyle := theme.DefaultPalette.Get("oplog", "", "matched", false).Lipgloss()
 
 	renderItem := func(dl *render.DisplayContext, index int, itemRect layout.Rectangle) {
 		row := m.rows[index]

@@ -5,6 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -56,11 +57,11 @@ func TestPaletteBlendBackgroundCustom_UsesProvidedStyle(t *testing.T) {
 	palette.SetBackgroundBlend(0.25)
 	palette.SetTerminalBackground("#000000")
 
-	source := lipgloss.NewStyle().Background(lipgloss.Color("#00aa00"))
-	style := palette.BlendBackgroundCustom(source, "", "", 0.7)
+	source := style.Style{}.Background(lipgloss.Color("#00aa00"))
+	blended := palette.BlendBackgroundCustom(source, "", "", 0.7)
 
-	assert.Equal(t, lipgloss.Color("#005d00"), style.GetBackground())
-	assert.IsType(t, lipgloss.NoColor{}, style.GetForeground())
+	assert.Equal(t, lipgloss.Color("#005d00"), blended.GetBackground())
+	assert.IsType(t, lipgloss.NoColor{}, blended.GetForeground())
 	assert.Equal(t, lipgloss.Color("#00aa00"), source.GetBackground())
 }
 
@@ -70,10 +71,10 @@ func TestPaletteBlendBackgroundCustom_ResolvesTerminalPalette(t *testing.T) {
 	palette.SetTerminalBackground("#000000")
 	palette.SetTerminalPaletteColor(2, "#00aa00")
 
-	source := lipgloss.NewStyle().Background(lipgloss.Color("2"))
-	style := palette.BlendBackgroundCustom(source, "annotation", "", 0.7)
+	source := style.Style{}.Background(lipgloss.Color("2"))
+	blended := palette.BlendBackgroundCustom(source, "annotation", "", 0.7)
 
-	assert.Equal(t, lipgloss.Color("#005d00"), style.GetBackground())
+	assert.Equal(t, lipgloss.Color("#005d00"), blended.GetBackground())
 }
 
 func TestPaletteGetBlended_SelectedSuffixSyntaxMatchesLegacySyntax(t *testing.T) {

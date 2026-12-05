@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
@@ -124,10 +125,10 @@ func (r *annotationRenderer) Render(
 		r.displayCache.valid = false
 	}
 
-	surface := theme.DefaultPalette.Get("annotation", "", "", false)
-	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false)
-	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false)
-	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
+	surface := theme.DefaultPalette.Get("annotation", "", "", false).Lipgloss()
+	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
 	dl.AddFill(box.R, ' ', surface, 0)
 
 	headerHeight := min(1, box.R.Dy())
@@ -144,7 +145,7 @@ func (r *annotationRenderer) Render(
 	lines, editorStart := r.buildDisplayLines(state, bodyBox.R.Dx())
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
 
-	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true)
+	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true).Lipgloss()
 	contrast := render.NewHighlightContrast(surface.GetBackground(), state.terminalBackground, state.terminalPalette, dark)
 	selectedStart, selectedEnd := state.selectedRange()
 	cursorY := -1
@@ -290,7 +291,7 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 		return []displayLine{{Content: "Loading annotation view...", SourceIndex: -1}}, -1
 	}
 	if state.document.err != nil {
-		style := theme.DefaultPalette.Get("annotation", "", "error", false)
+		style := theme.DefaultPalette.Get("annotation", "", "error", false).Lipgloss()
 		return []displayLine{{Content: style.Render(state.document.err.Error()), SourceIndex: -1}}, -1
 	}
 	file := state.document.currentFile()
@@ -299,7 +300,7 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	}
 	if state.document.presentation == filePresentation {
 		if file.ContentErr != nil {
-			style := theme.DefaultPalette.Get("annotation", "", "error", false)
+			style := theme.DefaultPalette.Get("annotation", "", "error", false).Lipgloss()
 			return []displayLine{{Content: style.Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
 		}
 		if !file.ContentLoaded {
@@ -316,7 +317,7 @@ func (r *annotationRenderer) buildDiffLines(
 	width int,
 ) ([]displayLine, int) {
 	if file.Patch == nil || len(file.Patch.Lines) == 0 {
-		text := theme.DefaultPalette.Get("annotation", "", "dimmed", false).
+		text := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss().
 			Render("(unchanged file; press v to view the complete file)")
 		return []displayLine{{Content: text, SourceIndex: -1}}, -1
 	}
@@ -399,11 +400,11 @@ func (r *annotationRenderer) renderPatchLine(
 	line patchLine,
 	width int,
 ) []displayLine {
-	lineNumber := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
-	hunkStyle := theme.DefaultPalette.Get("annotation", "", "title", false)
-	metadataStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
-	addedStyle := theme.DefaultPalette.Get("", "", "added", false)
-	deletedStyle := theme.DefaultPalette.Get("", "", "deleted", false)
+	lineNumber := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
+	hunkStyle := theme.DefaultPalette.Get("annotation", "", "title", false).Lipgloss()
+	metadataStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
+	addedStyle := theme.DefaultPalette.Get("", "", "added", false).Lipgloss()
+	deletedStyle := theme.DefaultPalette.Get("", "", "deleted", false).Lipgloss()
 	addedWord := diffBackgroundStyle(
 		"added",
 		diffChangedWordBackgroundBlendRatio,
@@ -473,13 +474,13 @@ func (r *annotationRenderer) renderPatchLine(
 
 func diffBackgroundStyle(role string, blendRatio float64) lipgloss.Style {
 	foreground := theme.DefaultPalette.Get("", "", role, false).GetForeground()
-	background := lipgloss.NewStyle().Background(foreground)
+	background := style.Style{}.Background(foreground)
 	return theme.DefaultPalette.BlendBackgroundCustom(
 		background,
 		"annotation",
 		"",
 		blendRatio,
-	)
+	).Lipgloss()
 }
 
 func (r *annotationRenderer) contentSegments(
@@ -523,7 +524,7 @@ func (r *annotationRenderer) renderAnnotation(
 	annotation Annotation,
 	width int,
 ) []displayLine {
-	style := theme.DefaultPalette.Get("annotation", "", "text", false)
+	style := theme.DefaultPalette.Get("annotation", "", "text", false).Lipgloss()
 	commentLines := strings.Split(annotation.Comment, "\n")
 	result := make([]displayLine, 0, len(commentLines))
 	for index, line := range commentLines {

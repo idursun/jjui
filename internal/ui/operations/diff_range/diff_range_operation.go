@@ -156,15 +156,15 @@ func (o *Operation) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) 
 }
 
 func (o *Operation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	dimmedStyle := theme.DefaultPalette.Get("diff_range", "", "dimmed", false)
+	dimmedStyle := theme.DefaultPalette.Get("diff_range", "", "dimmed", false).Lipgloss()
 	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
 	switch o.lineFor(commit) {
 	case fromLine:
-		tb.Styled("<< from >>", theme.DefaultPalette.Get("diff_range", "", "source_marker", false)).
+		tb.Styled("<< from >>", theme.DefaultPalette.Get("diff_range", "", "source_marker", false).Lipgloss()).
 			Styled(" excluding this revision", dimmedStyle)
 	case toLine:
-		changeIdStyle := theme.DefaultPalette.Get("diff_range", "", "change_id", false)
-		tb.Styled("<< to >>", theme.DefaultPalette.Get("diff_range", "", "target_marker", false).PaddingRight(1)).
+		changeIdStyle := theme.DefaultPalette.Get("diff_range", "", "change_id", false).Lipgloss()
+		tb.Styled("<< to >>", theme.DefaultPalette.Get("diff_range", "", "target_marker", false).Lipgloss().PaddingRight(1)).
 			Styled(" jj diff --from ", dimmedStyle).
 			Styled(o.from.GetChangeId(), changeIdStyle).
 			Styled(" --to ", dimmedStyle).

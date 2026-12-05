@@ -238,11 +238,11 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, slot op
 		return
 	}
 	dl.Text(rect.Min.X, rect.Min.Y, 0).
-		Styled("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false)).
-		Styled("restore from ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).PaddingLeft(1)).
-		Styled(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false)).
-		Styled(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
-		Styled(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false)).
+		Styled("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false).Lipgloss()).
+		Styled("restore from ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss().PaddingLeft(1)).
+		Styled(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false).Lipgloss()).
+		Styled(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss()).
+		Styled(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false).Lipgloss()).
 		Done()
 }
 
@@ -280,12 +280,12 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	if len(o.rows) == 0 {
 		content := "loading"
 		lineRect := layout.Rect(rect.Min.X, rect.Min.Y, rect.Dx(), 1)
-		dl.AddFill(lineRect, ' ', theme.DefaultPalette.Get("evolog", "", "text", false), 0)
+		dl.AddFill(lineRect, ' ', theme.DefaultPalette.Get("evolog", "", "text", false).Lipgloss(), 0)
 		dl.AddDraw(lineRect, content, 0, render.PreserveBackground())
 		return
 	}
-	textStyle := theme.DefaultPalette.Get("evolog", "", "text", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("evolog", "", "", true)
+	textStyle := theme.DefaultPalette.Get("evolog", "", "text", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("evolog", "", "", true).Lipgloss()
 
 	totalHeight := 0
 	for _, row := range o.rows {

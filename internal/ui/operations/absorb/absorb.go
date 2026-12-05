@@ -138,8 +138,8 @@ func (o *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if at != operations.AnchorBeforeChangeId {
 		return
 	}
-	sourceMarkerStyle := theme.DefaultPalette.Get("absorb", "", "source_marker", false)
-	targetMarkerStyle := theme.DefaultPalette.Get("absorb", "", "target_marker", false)
+	sourceMarkerStyle := theme.DefaultPalette.Get("absorb", "", "source_marker", false).Lipgloss()
+	targetMarkerStyle := theme.DefaultPalette.Get("absorb", "", "target_marker", false).Lipgloss()
 
 	changeId := commit.GetChangeId()
 	if changeId == o.source.GetChangeId() {

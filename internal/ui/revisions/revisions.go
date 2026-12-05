@@ -1524,10 +1524,10 @@ func (m *Model) highlightChanges() {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false)
-	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true)
-	matchedStyle := theme.DefaultPalette.Get("revisions", "", "matched", false)
+	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true).Lipgloss()
+	matchedStyle := theme.DefaultPalette.Get("revisions", "", "matched", false).Lipgloss()
 
 	m.displayContextRenderer.textStyle = textStyle
 	m.displayContextRenderer.dimmedStyle = dimmedStyle
@@ -1536,8 +1536,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.displayContextRenderer.textCell = style.FromLipgloss(textStyle)
 	m.displayContextRenderer.selectedCell = style.FromLipgloss(selectedStyle)
 	m.displayContextRenderer.matchedCell = style.FromLipgloss(matchedStyle)
-	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true)
-	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false)
+	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true).Lipgloss()
+	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Lipgloss()
 
 	dl.AddInteraction(box.R, PaneClickedMsg{}, render.InteractionClick, -1)
 

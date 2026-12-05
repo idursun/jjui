@@ -78,26 +78,52 @@ func (s Style) Underline(v bool) Style {
 	return s
 }
 
-// Foreground sets the text colour; nil is the terminal's default.
+// Foreground sets the text colour; nil or lipgloss.NoColor is the
+// terminal's default.
 func (s Style) Foreground(c color.Color) Style {
-	s.cell.Fg = c
+	s.cell.Fg = orNil(c)
 	s.set |= fieldFg
 	return s
 }
 
-// Background sets the background colour; nil is the terminal's default.
+// Background sets the background colour; nil or lipgloss.NoColor is the
+// terminal's default.
 func (s Style) Background(c color.Color) Style {
-	s.cell.Bg = c
+	s.cell.Bg = orNil(c)
 	s.set |= fieldBg
 	return s
 }
 
-// UnderlineColor sets the underline colour; nil is the text colour.
+// UnderlineColor sets the underline colour; nil or lipgloss.NoColor is the
+// text colour.
 func (s Style) UnderlineColor(c color.Color) Style {
-	s.cell.UnderlineColor = c
+	s.cell.UnderlineColor = orNil(c)
 	s.set |= fieldUnderlineColor
 	return s
 }
+
+// orNil turns lipgloss.NoColor into nil, which is how cells say "no colour".
+func orNil(c color.Color) color.Color {
+	if _, ok := c.(lipgloss.NoColor); ok {
+		return nil
+	}
+	return c
+}
+
+// GetForeground is the text colour, or lipgloss.NoColor, as lipgloss
+// returns it.
+func (s Style) GetForeground() color.Color { return orNoColor(s.cell.Fg) }
+
+// GetBackground is the background colour, or lipgloss.NoColor, as lipgloss
+// returns it.
+func (s Style) GetBackground() color.Color { return orNoColor(s.cell.Bg) }
+
+func (s Style) GetBold() bool          { return s.cell.Attrs&uv.AttrBold != 0 }
+func (s Style) GetFaint() bool         { return s.cell.Attrs&uv.AttrFaint != 0 }
+func (s Style) GetItalic() bool        { return s.cell.Attrs&uv.AttrItalic != 0 }
+func (s Style) GetReverse() bool       { return s.cell.Attrs&uv.AttrReverse != 0 }
+func (s Style) GetStrikethrough() bool { return s.cell.Attrs&uv.AttrStrikethrough != 0 }
+func (s Style) GetUnderline() bool     { return s.cell.Underline != uv.UnderlineStyleNone }
 
 // Inherit fills in what s leaves unset from parent, as
 // lipgloss.Style.Inherit does.

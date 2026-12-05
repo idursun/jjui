@@ -100,9 +100,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	_, inputBox := area.CutBottom(1)
 
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
-	textStyle := theme.DefaultPalette.Get("status", "", "text", false)
-	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).PaddingLeft(1).PaddingRight(1)
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("status", "", "text", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = textStyle
 	inputStyles.Focused.Suggestion = dimmedStyle

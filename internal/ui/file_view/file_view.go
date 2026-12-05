@@ -559,9 +559,9 @@ func shortId(id string) string {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	titleStyle := theme.DefaultPalette.Get("file_view", "", "title", false)
-	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false)
-	dimmedStyle := theme.DefaultPalette.Get("file_view", "", "dimmed", false)
+	titleStyle := theme.DefaultPalette.Get("file_view", "", "title", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("file_view", "", "dimmed", false).Lipgloss()
 
 	pathBox, body := box.CutTop(1)
 	tb := dl.Text(pathBox.R.Min.X, pathBox.R.Min.Y, 0).Styled("file: ", titleStyle)
@@ -607,9 +607,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 }
 
 func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
-	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false)
-	matchedStyle := theme.DefaultPalette.Get("file_view", "", "matched", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true)
+	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false).Lipgloss()
+	matchedStyle := theme.DefaultPalette.Get("file_view", "", "matched", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true).Lipgloss()
 	if m.pathsErr != nil {
 		dl.AddDraw(box.R, m.pathsErr.Error(), 0)
 		return
@@ -637,8 +637,8 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 }
 
 func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame) {
-	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true)
-	matchedStyle := theme.DefaultPalette.Get("file_view", "search", "matched", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true).Lipgloss()
+	matchedStyle := theme.DefaultPalette.Get("file_view", "search", "matched", false).Lipgloss()
 
 	prefixWidth := min(f.gutterWidth, box.R.Dx()/2)
 	m.contentWidth = max(box.R.Dx()-prefixWidth, 1)

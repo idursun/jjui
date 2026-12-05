@@ -55,8 +55,8 @@ func NewWithOptions(options []string, title string, ordered bool) *Model {
 	ti := textinput.New()
 	ti.Prompt = "filter: "
 	is := ti.Styles()
-	is.Focused.Prompt = theme.DefaultPalette.Get("help", "", "shortcut", false)
-	is.Blurred.Prompt = theme.DefaultPalette.Get("help", "", "shortcut", false)
+	is.Focused.Prompt = theme.DefaultPalette.Get("help", "", "shortcut", false).Lipgloss()
+	is.Blurred.Prompt = theme.DefaultPalette.Get("help", "", "shortcut", false).Lipgloss()
 	ti.SetStyles(is)
 	ti.Placeholder = ""
 	ti.CharLimit = 100
@@ -231,11 +231,11 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 
 	borderStyle := theme.DefaultPalette.GetBorder("choose", "", "border", false, lipgloss.RoundedBorder())
-	surfaceStyle := theme.DefaultPalette.Get("choose", "", "", false)
-	textStyle := theme.DefaultPalette.Get("choose", "", "text", false)
-	titleStyle := theme.DefaultPalette.Get("choose", "", "title", false)
-	selectedStyle := theme.DefaultPalette.GetBlended("choose", "", "", true)
-	inputStyle := theme.DefaultPalette.Get("choose", "", "input", false)
+	surfaceStyle := theme.DefaultPalette.Get("choose", "", "", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("choose", "", "text", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("choose", "", "title", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("choose", "", "", true).Lipgloss()
+	inputStyle := theme.DefaultPalette.Get("choose", "", "input", false).Lipgloss()
 
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = inputStyle

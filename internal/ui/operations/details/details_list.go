@@ -197,7 +197,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 		return 1
 	}
 
-	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
+	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
 
 	// Render function - renders each visible item
 	renderItem := func(dl *render.DisplayContext, index int, rect layout.Rectangle) {
@@ -256,7 +256,7 @@ func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, inde
 	tb.Styled(" ", style)
 	titleStyle := style
 	if d.isChecked(item.fileName) {
-		titleStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Inherit(style)
+		titleStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Lipgloss().Inherit(style)
 	}
 	if match == nil || match.start == match.end {
 		tb.Styled(title, titleStyle)
@@ -310,9 +310,9 @@ func (d *DetailsList) getStatusStyle(s status, selected bool) lipgloss.Style {
 
 func detailsPaletteStyle(role string, selected bool) lipgloss.Style {
 	if selected {
-		return theme.DefaultPalette.GetBlended("revisions", "details", role, true)
+		return theme.DefaultPalette.GetBlended("revisions", "details", role, true).Lipgloss()
 	}
-	return theme.DefaultPalette.Get("revisions", "details", role, false)
+	return theme.DefaultPalette.Get("revisions", "details", role, false).Lipgloss()
 }
 
 // Scroll handles mouse wheel scrolling

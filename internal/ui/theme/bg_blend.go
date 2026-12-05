@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math"
 
-	"charm.land/lipgloss/v2"
+	"github.com/idursun/jjui/internal/style"
 )
 
 func (p *Palette) SetBackgroundBlend(ratio float64) { p.blendRatio = ratio }
@@ -29,7 +29,7 @@ func (p *Palette) SetDark(dark bool) { p.terminal.dark = dark }
 
 func (p *Palette) IsDark() bool { return p.terminal.dark }
 
-func (p *Palette) GetBlended(scope, component, role string, isSelected bool) lipgloss.Style {
+func (p *Palette) GetBlended(scope, component, role string, isSelected bool) style.Style {
 	return p.GetBlendedCustom(scope, component, role, isSelected, p.blendRatio)
 }
 
@@ -37,23 +37,23 @@ func (p *Palette) GetBlendedCustom(
 	scope, component, role string,
 	isSelected bool,
 	ratio float64,
-) lipgloss.Style {
-	style := p.get(scope, component, role, isSelected)
+) style.Style {
+	s := p.get(scope, component, role, isSelected)
 	background, backgroundSet := p.resolveBackground(paletteKeys(scope, component, role, isSelected))
-	return p.applyBackgroundBlend(style, background, backgroundSet, scope, component, ratio)
+	return p.applyBackgroundBlend(s, background, backgroundSet, scope, component, ratio)
 }
 
 func (p *Palette) BlendBackgroundCustom(
-	style lipgloss.Style,
+	s style.Style,
 	scope, component string,
 	ratio float64,
-) lipgloss.Style {
-	background, ok := ResolveTerminalColor(style.GetBackground(), p.terminal.palette)
+) style.Style {
+	background, ok := ResolveTerminalColor(s.GetBackground(), p.terminal.palette)
 	if !ok {
-		return style
+		return s
 	}
 	return p.applyBackgroundBlend(
-		style,
+		s,
 		background,
 		true,
 		scope,
@@ -63,15 +63,15 @@ func (p *Palette) BlendBackgroundCustom(
 }
 
 func (p *Palette) applyBackgroundBlend(
-	style lipgloss.Style,
+	s style.Style,
 	background string,
 	backgroundSet bool,
 	scope string,
 	component string,
 	ratio float64,
-) lipgloss.Style {
+) style.Style {
 	if ratio == 0 || !backgroundSet {
-		return style
+		return s
 	}
 
 	target := p.terminal.background
@@ -81,15 +81,15 @@ func (p *Palette) applyBackgroundBlend(
 		target = resolveBlendTarget(bg, p.terminal.background, p.terminal.palette)
 	}
 	if target == "" {
-		return style
+		return s
 	}
 	base := resolvePaletteColor(background, p.terminal.palette)
 	blended, ok, err := blendHexColor(base, target, ratio)
 	if err != nil || !ok {
-		return style
+		return s
 	}
 
-	return style.Background(parseColor(blended))
+	return s.Background(parseColor(blended))
 }
 
 func resolveBlendTarget(value, terminalBackground string, terminalPalette map[int]string) string {

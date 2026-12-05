@@ -113,7 +113,7 @@ func (a *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 		return
 	}
 
-	sourceMarkerStyle := theme.DefaultPalette.Get("abandon", "", "source_marker", false)
+	sourceMarkerStyle := theme.DefaultPalette.Get("abandon", "", "source_marker", false).Lipgloss()
 	if a.selections.has(commit.GetChangeId(), selectionTypeDescendants) {
 		tb.Styled("<< abandon descendants of >>", sourceMarkerStyle)
 	} else if a.selections.has(commit.GetChangeId(), selectionTypeRevision) {

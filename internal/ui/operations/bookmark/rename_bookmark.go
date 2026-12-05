@@ -142,7 +142,7 @@ func (r *RenameBookmarkOperation) Name() string {
 
 // styledContent renders the input with the style of the text it replaces.
 func (r *RenameBookmarkOperation) styledContent(style lipgloss.Style) string {
-	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Inline(true)
+	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
 	textStyle := style.Inline(true)
 	styles := r.name.Styles()
 	styles.Focused.Text = textStyle

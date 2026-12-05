@@ -73,7 +73,7 @@ func TestModel_ViewRect_SetsAbsoluteCursorPosition(t *testing.T) {
 	require.NotNil(t, cursor)
 
 	borderStyle := theme.DefaultPalette.GetBorder("input", "", "border", false, lipgloss.RoundedBorder())
-	titleStyle := theme.DefaultPalette.Get("input", "", "title", false)
+	titleStyle := theme.DefaultPalette.Get("input", "", "title", false).Lipgloss()
 	rows := []string{titleStyle.Render(model.title), model.input.View()}
 	content := lipgloss.JoinVertical(0, rows...)
 	content = borderStyle.Padding(0, 1).Render(content)

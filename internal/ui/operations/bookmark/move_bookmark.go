@@ -55,9 +55,9 @@ func NewMoveBookmarkOperation(context *context.MainContext, bookmarkNames []stri
 		bookmarkNames: bookmarkNames,
 		target:        target,
 	}
-	op.styles.targetMarker = theme.DefaultPalette.Get("revisions", "", "", true)
-	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false)
-	op.styles.changeId = theme.DefaultPalette.Get("revisions", "", "text", false)
+	op.styles.targetMarker = theme.DefaultPalette.Get("revisions", "", "", true).Lipgloss()
+	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss()
+	op.styles.changeId = theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss()
 	return op
 }
 

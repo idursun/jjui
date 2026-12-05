@@ -102,8 +102,8 @@ func (o *AddWorkspaceOperation) Name() string {
 }
 
 func (o *AddWorkspaceOperation) viewContent() string {
-	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Inline(true)
-	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Inline(true)
+	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
+	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss().Inline(true)
 	styles := o.input.Styles()
 	styles.Focused.Text = textStyle
 	styles.Focused.Prompt = textStyle

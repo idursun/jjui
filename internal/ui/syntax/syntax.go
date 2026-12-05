@@ -64,15 +64,15 @@ func Style(dark bool, scope string, terminalPalette map[int]string) *chroma.Styl
 		// Resolve explicit syntax selectors before broad palette defaults, so an
 		// absent class style can inherit type even when syntax has a base style.
 		for _, role := range fallbacks {
-			style = style.Inherit(theme.DefaultPalette.Get("", "", "syntax "+role, false))
+			style = style.Inherit(theme.DefaultPalette.Get("", "", "syntax "+role, false).Lipgloss())
 		}
 		role := fallbacks[len(fallbacks)-1]
-		style = style.Inherit(theme.DefaultPalette.Get("", "syntax", role, false))
+		style = style.Inherit(theme.DefaultPalette.Get("", "syntax", role, false).Lipgloss())
 		for _, role := range fallbacks {
-			style = style.Inherit(defaults.Get("", "syntax", role, false))
+			style = style.Inherit(defaults.Get("", "syntax", role, false).Lipgloss())
 		}
 		if role == "text" {
-			style = style.Inherit(theme.DefaultPalette.Get(scope, "", "text", false))
+			style = style.Inherit(theme.DefaultPalette.Get(scope, "", "text", false).Lipgloss())
 		}
 		// Chroma needs RGB; NoColor and unreported palette entries stay unset.
 		var colour chroma.Colour
