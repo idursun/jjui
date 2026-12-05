@@ -392,8 +392,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	tb.Styled("revset: ", titleStyle)
 	if m.editing {
 		// Only render the text input part, not the completions from autoComplete.View()
-		tb.Write(m.autoComplete.TextInput.View())
-		dl.SetCursorInRect(m.autoComplete.TextInput.Cursor(), box.R, render.StringWidth("revset: "), 0)
+		tb.Cursor(m.autoComplete.TextInput.Cursor()).Write(m.autoComplete.TextInput.View())
 	} else {
 		tb.Styled(m.context.CurrentRevset, textStyle)
 	}

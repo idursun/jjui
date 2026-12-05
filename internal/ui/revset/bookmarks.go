@@ -449,32 +449,26 @@ func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 	tb.Styled("remote: ", titleStyle)
 	for i, remote := range v.remotes {
 		if i == v.remoteIdx && v.renaming {
-			x, _ := tb.Measure()
-			tb.Write(" " + v.rename.View() + " ")
-			dl.SetCursorInRect(v.rename.Cursor(), box.R, x+1, 0)
+			tb.Write(" ").Cursor(v.rename.Cursor()).Write(v.rename.View()).Write(" ")
 			continue
 		}
 		style := dimmed
+		// The block cursor matches a focused text object in the log.
+		var cursor *tea.Cursor
 		if i == v.remoteIdx {
 			style = textStyle
 			if v.focused {
-				x, _ := tb.Measure()
 				style = style.Inherit(theme.DefaultPalette.Get("revisions", "", "object", true))
-				// Set before the log draws, so its passive cursor gives way.
-				// The block cursor matches a focused text object in the log.
-				cursor := tea.NewCursor(0, 0)
+				cursor = tea.NewCursor(0, 0)
 				cursor.Shape = tea.CursorBlock
 				cursor.Blink = true
-				dl.SetCursorAt(cursor, box.R.Min.X+x+1, box.R.Min.Y)
 			}
 		}
-		tb.Clickable(" "+remote+" ", style, selectRemoteMsg{index: i})
+		tb.OnClick(selectRemoteMsg{index: i}).Styled(" ", style).Cursor(cursor).Styled(remote+" ", style).OnClick(nil)
 	}
 	tb.Styled("   filter: ", titleStyle)
-	cursorX, _ := tb.Measure()
 	if v.filtering {
-		tb.Write(v.filter.View())
-		dl.SetCursorInRect(v.filter.Cursor(), box.R, cursorX, 0)
+		tb.Cursor(v.filter.Cursor()).Write(v.filter.View())
 	} else {
 		tb.Styled(v.filter.Value(), textStyle)
 	}

@@ -419,10 +419,11 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 		styles.Blurred.Text = textStyle.Lipgloss()
 		s.filterInput.SetStyles(styles)
 		s.filterInput.SetWidth(max(filterRect.Dx(), 0))
-		dl.AddDraw(filterRect, s.filterInput.View(), 0)
+		tb := dl.Text(filterRect.Min.X, filterRect.Min.Y, 0).Clip(filterRect)
 		if s.filterState == filterEditing {
-			dl.SetCursorInRect(s.filterInput.Cursor(), filterRect, 0, 0)
+			tb.Cursor(s.filterInput.Cursor())
 		}
+		tb.Write(s.filterInput.View()).Done()
 		filterHeight = 1
 		contentY++
 		availableContentHeight--

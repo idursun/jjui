@@ -204,8 +204,11 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	tis.Blurred.Text = textStyle.Lipgloss()
 	m.input.SetStyles(tis)
 
-	dl.AddDraw(inputBox.R, m.input.View(), common.ZMenuContent)
-	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, 0, 0)
+	dl.Text(inputBox.R.Min.X, inputBox.R.Min.Y, common.ZMenuContent).
+		Clip(inputBox.R).
+		Cursor(m.input.Cursor()).
+		Write(m.input.View()).
+		Done()
 
 	m.listRenderer.Render(
 		dl,

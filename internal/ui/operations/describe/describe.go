@@ -239,10 +239,12 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ opera
 	input.SetStyles(ds)
 
 	rect := layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), input.Height())
-	dl.AddDraw(rect, input.View(), 0)
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0).Clip(rect)
 	if o.confirmation == nil {
-		dl.SetCursorInRect(input.Cursor(), rect, 0, 0)
-	} else if confirmationHeight > 0 && input.Height() < box.R.Dy() {
+		tb.Cursor(input.Cursor())
+	}
+	tb.Write(input.View()).Done()
+	if o.confirmation != nil && confirmationHeight > 0 && input.Height() < box.R.Dy() {
 		confirmationRect := layout.Rect(box.R.Min.X, box.R.Min.Y+input.Height(), box.R.Dx(), confirmationHeight)
 		o.confirmation.ViewRect(dl, layout.Box{R: confirmationRect})
 	}
