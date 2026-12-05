@@ -307,16 +307,19 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if titleHeight > 0 {
 		var titleBox layout.Box
 		titleBox, listBox = contentBox.CutTop(1)
-		dl.AddDraw(titleBox.R, titleStyle.Lipgloss().Render(m.title), common.ZMenuContent)
-		dl.AddPaint(titleBox.R, titleStyle, common.ZMenuContent)
+		dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, common.ZMenuContent).Sized(m.title, titleStyle, titleBox.R.Dx(), render.AlignLeft).Done()
 	}
 
 	if inputHeight > 0 {
 		var inputBox layout.Box
 		inputBox, listBox = listBox.CutTop(1)
-		dl.AddDraw(inputBox.R, inputLipgloss.Render(m.input.View()), common.ZMenuContent)
-		dl.AddPaint(inputBox.R, inputStyle, common.ZMenuContent)
-		dl.SetCursorInRect(m.input.Cursor(), inputBox.R, 0, 0)
+		dl.AddFill(inputBox.R, ' ', inputStyle, common.ZMenuContent)
+		dl.Text(inputBox.R.Min.X, inputBox.R.Min.Y, common.ZMenuContent).
+			Clip(inputBox.R).
+			PreserveBackground().
+			Cursor(m.input.Cursor()).
+			Write(m.input.View()).
+			Done()
 	}
 
 	if listBox.R.Dx() <= 0 || listBox.R.Dy() <= 0 {
@@ -347,7 +350,6 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				Clip(rect).
 				Pad(1, style).Sized(label, style, rect.Dx()-2, render.AlignLeft).Pad(1, style).
 				Done()
-			dl.AddPaint(rect, style, common.ZMenuContent)
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return itemClickMsg{Index: index} },
 	)

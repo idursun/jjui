@@ -481,7 +481,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				dl.AddFill(rect, ' ', completionSelected, common.ZRevsetOverlay-1)
 			}
 
-			tb := dl.Text(rect.Min.X, rect.Min.Y, common.ZRevsetOverlay)
+			tb := dl.Text(rect.Min.X, rect.Min.Y, common.ZRevsetOverlay).PreserveBackground()
 			tb.Sized(pillLabel(item.Kind), ds, pillWidth, render.AlignRight)
 			tb.Styled(" ", ts)
 			tb.Styled(item.MatchedPart, ms)
@@ -498,9 +498,6 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				tb.Styled(sigDisplay, ds)
 			}
 			tb.Done()
-			if isSelected {
-				dl.AddPaint(rect, completionSelected, common.ZRevsetOverlay)
-			}
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return completionClickMsg{index: index} },
 	)

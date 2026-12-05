@@ -261,13 +261,16 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, common.ZMenuBorder)
 
 	titleBox, contentBox := contentBox.CutTop(1)
-	title := titleStyle.Lipgloss().Render("  Keybindings  ")
-	dl.AddDraw(titleBox.R, title, common.ZMenuContent)
+	dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, common.ZMenuContent).Clip(titleBox.R).PreserveBackground().
+		Styled("  Keybindings  ", titleStyle).
+		Done()
 
 	filterBox, contentBox := contentBox.CutTop(1)
-	filterLine := "  " + m.input.View()
-	dl.AddDraw(filterBox.R, filterLine, common.ZMenuContent)
-	dl.SetCursorInRect(m.input.Cursor(), filterBox.R, render.StringWidth("  "), 0)
+	dl.Text(filterBox.R.Min.X, filterBox.R.Min.Y, common.ZMenuContent).Clip(filterBox.R).PreserveBackground().
+		Write("  ").
+		Cursor(m.input.Cursor()).
+		Write(m.input.View()).
+		Done()
 
 	_, contentBox = contentBox.CutTop(1)
 
@@ -299,9 +302,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	for i, line := range visible {
 		y := contentBox.R.Min.Y + i
 		rect := layout.Rect(contentBox.R.Min.X, y, contentBox.R.Dx(), 1)
-		dl.AddDraw(rect, line, common.ZMenuContent)
+		dl.Text(rect.Min.X, rect.Min.Y, common.ZMenuContent).Clip(rect).PreserveBackground().Write(line).Done()
 	}
-	dl.AddPaint(surfaceRect, dimmed, common.ZMenuContent)
 }
 
 func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descStyle lipgloss.Style) []string {

@@ -404,3 +404,23 @@ func TestTextBuilder_SizedCutsTextWiderThanTheWidth(t *testing.T) {
 	dl.Text(0, 0, 0).Sized("abcdef", style.Style{}, 4, AlignRight).Write("|").Done()
 	assert.Equal(t, "abcd|", dl.RenderToString(5, 1))
 }
+
+func TestTextBuilder_PreserveBackgroundKeepsTheBackgroundUnderText(t *testing.T) {
+	surface := style.Style{}.Background(lipgloss.Color("4"))
+	own := style.Style{}.Foreground(lipgloss.Color("1")).Background(lipgloss.Color("2"))
+	fg := style.Style{}.Foreground(lipgloss.Color("1"))
+	draw := func(preserve bool) *DisplayContext {
+		dl := NewDisplayContext()
+		dl.AddFill(layout.Rect(0, 0, 6, 1), ' ', surface, 0)
+		tb := dl.Text(0, 0, 1)
+		if preserve {
+			tb.PreserveBackground()
+		}
+		tb.Write("ab").Styled("cd", fg).Styled("ef", own).Done()
+		return dl
+	}
+	want := NewDisplayContext()
+	want.Text(0, 0, 0).Styled("ab", surface).Styled("cd", fg.Inherit(surface)).Styled("ef", own).Done()
+	assert.Equal(t, want.RenderToString(6, 1), draw(true).RenderToString(6, 1))
+	assert.NotEqual(t, want.RenderToString(6, 1), draw(false).RenderToString(6, 1))
+}

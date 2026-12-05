@@ -67,6 +67,10 @@ func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, 
 			opt(&options)
 		}
 	}
+	dl.addDraw(rect, content, z, options)
+}
+
+func (dl *DisplayContext) addDraw(rect layout.Rectangle, content string, z int, options drawOptions) {
 	dl.draws = append(dl.draws, drawOp{
 		Rect:    rect,
 		Content: content,
@@ -78,9 +82,9 @@ func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, 
 
 // addCells draws text, which has no escape sequences or newlines, into rect
 // with style, without building and parsing an ANSI string.
-func (dl *DisplayContext) addCells(rect layout.Rectangle, text string, style uv.Style, z int) {
+func (dl *DisplayContext) addCells(rect layout.Rectangle, text string, style uv.Style, z int, options drawOptions) {
 	dl.draws = append(dl.draws, drawOp{
-		drawCmd: drawCmd{Rect: rect, Content: text, Z: z, Plain: true, Style: style},
+		drawCmd: drawCmd{Rect: rect, Content: text, Z: z, Plain: true, Style: style, Options: options},
 		order:   dl.nextOrder(),
 	})
 }
@@ -239,7 +243,7 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 		case draw.Buffer != nil:
 			drawBuffer(buf, draw.Buffer, draw.Rect, draw.From, draw.Options.PreserveBackground)
 		case draw.Plain:
-			drawCells(buf, draw.Rect, draw.Content, &draw.Style, &dl.cell)
+			drawCells(buf, draw.Rect, draw.Content, &draw.Style, &dl.cell, draw.Options.PreserveBackground)
 		case !draw.Options.PreserveBackground:
 			uv.NewStyledString(draw.Content).Draw(buf, draw.Rect)
 		default:

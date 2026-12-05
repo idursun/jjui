@@ -120,7 +120,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		Clip(inputBox.R).
 		Pad(1, titleStyle).Styled(label, titleStyle).Pad(1, titleStyle).
 		Styled(" ", text).
+		Cursor(m.input.Cursor()).
 		Write(m.input.View()).
 		Done()
-	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, labelWidth+1, 0)
 }

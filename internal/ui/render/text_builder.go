@@ -20,6 +20,7 @@ type TextBuilder struct {
 	y       int
 	z       int
 	clip    *layout.Rectangle
+	options drawOptions
 
 	// Where the next text goes, and the extent of what has been written.
 	col        int
@@ -167,6 +168,13 @@ func (tb *TextBuilder) Sized(text string, s style.Style, width int, align Align)
 	return tb.Pad(left, s).Styled(text, s).Pad(gap-left, s)
 }
 
+// PreserveBackground keeps the background already drawn under the cells the
+// text leaves without one.
+func (tb *TextBuilder) PreserveBackground() *TextBuilder {
+	tb.options.PreserveBackground = true
+	return tb
+}
+
 // Clip keeps the text inside rect: what falls outside it isn't drawn.
 func (tb *TextBuilder) Clip(rect layout.Rectangle) *TextBuilder {
 	tb.clip = &rect
@@ -210,7 +218,7 @@ func (tb *TextBuilder) Done() {
 		if !ok {
 			continue
 		}
-		tb.dl.AddDraw(rect, rendered, tb.z)
+		tb.dl.addDraw(rect, rendered, tb.z, tb.options)
 		if line.onClick != nil {
 			tb.dl.AddInteraction(rect, line.onClick, InteractionClick, tb.z)
 		}
@@ -221,7 +229,7 @@ func (tb *TextBuilder) Done() {
 		if !ok {
 			continue
 		}
-		tb.dl.addCells(rect, text, run.style, tb.z)
+		tb.dl.addCells(rect, text, run.style, tb.z, tb.options)
 		if run.onClick != nil {
 			tb.dl.AddInteraction(rect, run.onClick, InteractionClick, tb.z)
 		}

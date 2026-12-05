@@ -40,7 +40,7 @@ func PreserveBackground() DrawOption {
 // first line of area with style: the cells uv.StyledString draws for
 // style.StyledLipgloss(text) when area is as wide as text. cell is scratch space, so
 // the cells handed to buf don't each escape to the heap.
-func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Style, cell *uv.Cell) {
+func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Style, cell *uv.Cell, preserveBackground bool) {
 	method := ansi.WcWidth
 	if buf.WidthMethod() == ansi.GraphemeWidth {
 		method = ansi.GraphemeWidth
@@ -55,6 +55,11 @@ func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Styl
 		// A cluster that doesn't fit whole is left out, as ansi.Truncate does.
 		if image.Pt(x, area.Min.Y).In(area) && x+width <= area.Max.X {
 			*cell = uv.Cell{Content: cluster, Width: width, Style: *style}
+			if preserveBackground && style.Bg == nil {
+				if under := buf.CellAt(x, area.Min.Y); under != nil {
+					cell.Style.Bg = under.Style.Bg
+				}
+			}
 			buf.SetCell(x, area.Min.Y, cell)
 		}
 		x += width
