@@ -1,6 +1,7 @@
 package revisions
 
 import (
+	"image"
 	"slices"
 	"strings"
 
@@ -210,7 +211,7 @@ func (r *DisplayContextRenderer) Render(
 		r.listRenderer.RegisterScroll(target, targetRect)
 	}
 	if xOffset > 0 {
-		dl.AddScrolled(target, viewRect.R, xOffset, 0)
+		dl.AddChild(target, viewRect.R, image.Pt(xOffset, 0), 0)
 	}
 }
 

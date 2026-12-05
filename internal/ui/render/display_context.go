@@ -294,14 +294,15 @@ func (dl *DisplayContext) ProcessMouseEvent(msg tea.MouseMsg) (tea.Msg, bool) {
 	return processMouseEvent(sorted, msg)
 }
 
-// AddScrolled draws child, which was rendered at the origin, into rect with its first
-// xOffset columns scrolled out of view. Interactions and the cursor move with the content.
-func (dl *DisplayContext) AddScrolled(child *DisplayContext, rect layout.Rectangle, xOffset int, z int) {
+// AddChild draws child, which was drawn at the origin, into rect, showing it
+// from its point from on. Its interactions and cursor move with it and are
+// kept only where they fall inside rect.
+func (dl *DisplayContext) AddChild(child *DisplayContext, rect layout.Rectangle, from image.Point, z int) {
 	width, height := rect.Dx(), rect.Dy()
 	if width <= 0 || height <= 0 {
 		return
 	}
-	shift := layout.Pos(rect.Min.X-xOffset, rect.Min.Y)
+	shift := layout.Pos(rect.Min.X-from.X, rect.Min.Y-from.Y)
 	for _, op := range child.interactions {
 		op.Rect = op.Rect.Add(shift).Intersect(rect)
 		if op.Rect.Empty() {
@@ -310,10 +311,10 @@ func (dl *DisplayContext) AddScrolled(child *DisplayContext, rect layout.Rectang
 		op.order = dl.nextOrder()
 		dl.interactions = append(dl.interactions, op)
 	}
-	if child.cursor != nil {
-		dl.SetPassiveCursorAt(child.cursor, shift.X, shift.Y)
+	if c := child.cursor; c != nil && image.Pt(c.Position.X+shift.X, c.Position.Y+shift.Y).In(rect) {
+		dl.SetPassiveCursorAt(c, shift.X, shift.Y)
 	}
-	buf := NewScreenBuffer(xOffset+width, height)
+	buf := NewScreenBuffer(from.X+width, from.Y+height)
 	child.Render(buf)
-	dl.AddBuffer(rect, buf, image.Pt(xOffset, 0), z)
+	dl.AddBuffer(rect, buf, from, z)
 }

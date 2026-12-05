@@ -349,14 +349,43 @@ func TestAddBuffer_PreserveBackgroundKeepsTheBackgroundUnderBlankCells(t *testin
 	assert.Equal(t, "a  ", ansi.Strip(buf.Render()))
 }
 
-func TestAddScrolled_BlanksWideCellsCutByTheEdges(t *testing.T) {
+func TestAddChild_BlanksWideCellsCutByTheEdges(t *testing.T) {
 	child := NewDisplayContext()
 	child.Text(0, 0, 0).Write("a界b界").Done()
 
 	dl := NewDisplayContext()
 	dl.AddFill(layout.Rect(0, 0, 6, 1), '.', style.Style{}, -1)
-	dl.AddScrolled(child, layout.Rect(1, 0, 3, 1), 2, 0)
+	dl.AddChild(child, layout.Rect(1, 0, 3, 1), image.Pt(2, 0), 0)
 
 	// Columns stay where they are: the halves of 界 at both edges are blank.
 	assert.Equal(t, ". b ..", dl.RenderToString(6, 1))
+}
+
+func TestAddChild_MovesInteractionsAndCursorWithTheChild(t *testing.T) {
+	child := NewDisplayContext()
+	child.Text(0, 0, 0).Clickable("ab", style.Style{}, testClickMsg{ID: 1}).NewLine().
+		Clickable("cd", style.Style{}, testClickMsg{ID: 2}).Cursor(&tea.Cursor{}).Done()
+
+	dl := NewDisplayContext()
+	dl.AddChild(child, layout.Rect(3, 5, 4, 1), image.Pt(0, 1), 0)
+
+	assert.Equal(t, "cd", strings.TrimSpace(strings.Split(dl.RenderToString(8, 6), "\n")[5]))
+	if assert.Len(t, dl.interactions, 1) {
+		assert.Equal(t, layout.Rect(3, 5, 2, 1), dl.interactions[0].Rect)
+		assert.Equal(t, testClickMsg{ID: 2}, dl.interactions[0].Msg)
+	}
+	if assert.NotNil(t, dl.Cursor()) {
+		assert.Equal(t, 5, dl.Cursor().Position.X)
+		assert.Equal(t, 5, dl.Cursor().Position.Y)
+	}
+}
+
+func TestAddChild_DropsACursorOutsideTheRect(t *testing.T) {
+	child := NewDisplayContext()
+	child.Text(0, 0, 0).Cursor(&tea.Cursor{}).Write("abcdef").Done()
+
+	dl := NewDisplayContext()
+	dl.AddChild(child, layout.Rect(0, 0, 3, 1), image.Pt(2, 0), 0)
+
+	assert.Nil(t, dl.Cursor())
 }
