@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
@@ -18,6 +19,7 @@ type TextBuilder struct {
 	x       int
 	y       int
 	z       int
+	clip    *layout.Rectangle
 
 	// Where the next text goes, and the extent of what has been written.
 	col        int
@@ -136,6 +138,27 @@ func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *
 	return tb
 }
 
+// Clip keeps the text inside rect: what falls outside it isn't drawn.
+func (tb *TextBuilder) Clip(rect layout.Rectangle) *TextBuilder {
+	tb.clip = &rect
+	return tb
+}
+
+// clipped cuts text, which starts at rect, to the clip rectangle.
+func (tb *TextBuilder) clipped(rect layout.Rectangle, text string) (layout.Rectangle, string, bool) {
+	if tb.clip == nil {
+		return rect, text, true
+	}
+	visible := rect.Intersect(*tb.clip)
+	if visible.Empty() {
+		return visible, "", false
+	}
+	if visible.Min.X > rect.Min.X {
+		text = ansi.Cut(text, visible.Min.X-rect.Min.X, rect.Dx())
+	}
+	return visible, text, true
+}
+
 // Cursor places the frame cursor, offset by its own position, where the next
 // text would be written.
 func (tb *TextBuilder) Cursor(cursor *tea.Cursor) *TextBuilder {
@@ -154,16 +177,22 @@ func (tb *TextBuilder) Measure() (int, int) {
 
 func (tb *TextBuilder) Done() {
 	for _, line := range tb.lines {
-		rect := layout.Rect(tb.x+line.x, tb.y+line.y, line.width, 1)
-		tb.dl.AddDraw(rect, line.rendered, tb.z)
+		rect, rendered, ok := tb.clipped(layout.Rect(tb.x+line.x, tb.y+line.y, line.width, 1), line.rendered)
+		if !ok {
+			continue
+		}
+		tb.dl.AddDraw(rect, rendered, tb.z)
 		if line.onClick != nil {
 			tb.dl.AddInteraction(rect, line.onClick, InteractionClick, tb.z)
 		}
 	}
 	// Text never overlaps within a builder, so runs can follow the lines.
 	for _, run := range tb.runs {
-		rect := layout.Rect(tb.x+run.x, tb.y+run.y, run.width, 1)
-		tb.dl.AddCells(rect, run.text, run.style, tb.z)
+		rect, text, ok := tb.clipped(layout.Rect(tb.x+run.x, tb.y+run.y, run.width, 1), run.text)
+		if !ok {
+			continue
+		}
+		tb.dl.AddCells(rect, text, run.style, tb.z)
 		if run.onClick != nil {
 			tb.dl.AddInteraction(rect, run.onClick, InteractionClick, tb.z)
 		}

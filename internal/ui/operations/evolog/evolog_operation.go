@@ -2,10 +2,8 @@ package evolog
 
 import (
 	"bytes"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/style"
@@ -312,18 +310,12 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 		for _, line := range row.Lines {
 			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
 			dl.AddFill(lineRect, ' ', fill, 0)
-			tb := dl.Text(lineRect.Min.X, y, 0)
-			room := lineRect.Dx()
-			write := func(text string, s style.Style) {
-				text = ansi.Truncate(strings.ReplaceAll(text, "\t", "    "), room, "")
-				room -= render.StringWidth(text)
-				tb.Styled(text, s)
-			}
+			tb := dl.Text(lineRect.Min.X, y, 0).Clip(lineRect)
 			for _, segment := range line.Gutter.Segments {
-				write(segment.Text, segment.Style.Inherit(gutterBg))
+				tb.Styled(segment.Text, segment.Style.Inherit(gutterBg))
 			}
 			for _, segment := range line.Segments {
-				write(segment.Text, segment.Style.Inherit(fill))
+				tb.Styled(segment.Text, segment.Style.Inherit(fill))
 			}
 			tb.Done()
 			y++

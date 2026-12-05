@@ -335,3 +335,26 @@ func TestTextBuilder_WritingAfterDoneLeavesTheNextBuilderAlone(t *testing.T) {
 	}
 	assert.Equal(t, []string{"a", "b", "c", "w", "x", "y", "z"}, contents)
 }
+
+func TestTextBuilder_ClipLeavesOutWhatFallsOutside(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.Text(0, 0, 0).Clip(layout.Rect(2, 0, 4, 1)).
+		Styled("a", style.Style{}).
+		Clickable("bcd", style.Style{}, testClickMsg{ID: 1}).
+		Styled("e界", style.Style{}).
+		Styled("gh", style.Style{}).
+		Done()
+
+	assert.Equal(t, "  cde   ", dl.RenderToString(8, 1))
+	if assert.Len(t, dl.interactions, 1) {
+		assert.Equal(t, layout.Rect(2, 0, 2, 1), dl.interactions[0].Rect)
+	}
+}
+
+func TestTextBuilder_ClipCutsTextThatStartsBeforeIt(t *testing.T) {
+	dl := NewDisplayContext()
+	dl.Text(0, 0, 0).Clip(layout.Rect(1, 0, 2, 1)).
+		StyledLipgloss("abcd", lipgloss.NewStyle().Bold(true)).
+		Done()
+	assert.Equal(t, " bc ", ansi.Strip(dl.RenderToString(4, 1)))
+}

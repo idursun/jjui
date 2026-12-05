@@ -69,7 +69,8 @@ func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Styl
 		if width <= 0 {
 			continue
 		}
-		if image.Pt(x, area.Min.Y).In(area) {
+		// A cluster that doesn't fit whole is left out, as ansi.Truncate does.
+		if image.Pt(x, area.Min.Y).In(area) && x+width <= area.Max.X {
 			*cell = uv.Cell{Content: cluster, Width: width, Style: *style}
 			buf.SetCell(x, area.Min.Y, cell)
 		}

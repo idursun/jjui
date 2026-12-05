@@ -6,7 +6,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/screen"
@@ -279,14 +278,12 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			}
 			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
 			dl.AddFill(lineRect, ' ', styleOverride, 0)
-			tb := dl.Text(lineRect.Min.X, y, 0)
-			offset, room := 0, lineRect.Dx()
+			tb := dl.Text(lineRect.Min.X, y, 0).Clip(lineRect)
+			offset := 0
 			for _, segment := range line.Segments {
 				text := segment.Text
 				s := segment.Style.Inherit(styleOverride)
 				common.SplitByRanges(text, offset, matches, func(piece string, matched bool) {
-					piece = ansi.Truncate(strings.ReplaceAll(piece, "\t", "    "), room, "")
-					room -= render.StringWidth(piece)
 					if matched {
 						tb.Styled(piece, highlight)
 					} else {
