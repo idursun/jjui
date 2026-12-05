@@ -351,9 +351,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 					if j > 0 {
 						gutter = extended
 					}
-					gutterContent := r.renderGutter(gutter)
-					gutterRect := layout.Rect(rect.Min.X, y+j, gutterWidth, 1)
-					dl.AddDraw(gutterRect, gutterContent, 0)
+					r.drawGutter(dl, gutter, layout.Rect(rect.Min.X, y+j, gutterWidth, 1))
 				}
 				y += height
 				descriptionRendered = true
@@ -421,9 +419,7 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 
 			// Render gutters for each line
 			for j := range height {
-				gutterContent := r.renderGutter(extended)
-				gutterRect := layout.Rect(rect.Min.X, y+j, gutterWidth, 1)
-				dl.AddDraw(gutterRect, gutterContent, 0)
+				r.drawGutter(dl, extended, layout.Rect(rect.Min.X, y+j, gutterWidth, 1))
 			}
 			y += height
 		}
@@ -504,10 +500,9 @@ func (r *DisplayContextRenderer) renderBlock(
 		return 0
 	}
 	width := gutterWidth(gutter)
-	gutterContent := r.renderGutter(gutter)
 	for i := range height {
 		dl.AddFill(layout.Rect(rect.Min.X, y+i, rect.Dx(), 1), ' ', r.textStyle, 0)
-		dl.AddDraw(layout.Rect(rect.Min.X, y+i, width, 1), gutterContent, 0)
+		r.drawGutter(dl, gutter, layout.Rect(rect.Min.X, y+i, width, 1))
 	}
 	operation.RenderBlock(dl, commit, slot, layout.Rect(rect.Min.X+width, y, rect.Dx()-width, height))
 	return height
@@ -533,9 +528,7 @@ func (r *DisplayContextRenderer) renderDescriptionOverlay(
 		if j > 0 {
 			gutter = extended
 		}
-		gutterContent := r.renderGutter(gutter)
-		gutterRect := layout.Rect(contentRect.Min.X-gutterWidth, contentRect.Min.Y+j, gutterWidth, 1)
-		dl.AddDraw(gutterRect, gutterContent, 0)
+		r.drawGutter(dl, gutter, layout.Rect(contentRect.Min.X-gutterWidth, contentRect.Min.Y+j, gutterWidth, 1))
 	}
 	return height, true
 }
@@ -657,12 +650,12 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 }
 
 // renderGutter renders just the gutter portion (for embedded operations)
-func (r *DisplayContextRenderer) renderGutter(gutter parser.GraphGutter) string {
-	var result strings.Builder
+func (r *DisplayContextRenderer) drawGutter(dl *render.DisplayContext, gutter parser.GraphGutter, rect layout.Rectangle) {
+	tb := dl.Text(rect.Min.X, rect.Min.Y, 0).Clip(rect)
 	for _, segment := range gutter.Segments {
-		result.WriteString(segment.Style.Inherit(r.textStyle).Lipgloss().Render(segment.Text))
+		tb.Styled(segment.Text, segment.Style.Inherit(r.textStyle))
 	}
-	return result.String()
+	tb.Done()
 }
 
 // GetScrollOffset returns the current scroll offset
