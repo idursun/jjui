@@ -2,11 +2,11 @@ package status
 
 import (
 	"fmt"
-	"github.com/idursun/jjui/internal/style"
 	"strings"
 
+	"github.com/idursun/jjui/internal/style"
+
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/ui/actionmeta"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -44,33 +44,34 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
 	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
 	text := theme.DefaultPalette.Get("status", "", "text", false)
-	textStyle := text.Lipgloss()
-	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
+	titleStyle := theme.DefaultPalette.Get("status", "", "title", false)
 
 	width := box.R.Dx()
 	dl.AddFill(box.R, ' ', text, 0)
+	tb := dl.Text(box.R.Min.X, box.R.Min.Y, 0).Clip(box.R)
 	// without a mode label, indent by the label's left padding to line up with the prompt label above
-	prefix := textStyle.Render(" ")
+	prefixWidth := 1
 	if m.mode != "" {
-		prefix = titleStyle.Width(max(10, len(m.mode)+2)).Render(m.mode) + prefix
+		labelWidth := max(10, len(m.mode)+2)
+		tb.Pad(1, titleStyle).Sized(m.mode, titleStyle, labelWidth-2, render.AlignLeft).Pad(1, titleStyle)
+		prefixWidth += labelWidth
 	}
+	tb.Styled(" ", text)
 	if m.checkedCount > 0 {
-		prefix += shortcutStyle.Lipgloss().Render(fmt.Sprintf("%d checked", m.checkedCount)) + textStyle.Render(" ")
+		checked := fmt.Sprintf("%d checked", m.checkedCount)
+		tb.Styled(checked, shortcutStyle).Styled(" ", text)
+		prefixWidth += render.StringWidth(checked) + 1
 	}
-	helpBar := textStyle.Render(" ")
 	if len(m.groups) > 0 && !m.statusExpanded {
-		helpWidth := max(0, width-lipgloss.Width(prefix))
-		helpContent, truncated := m.groupedHelpView(m.groups, helpWidth, shortcutStyle.Lipgloss(), dimmedStyle.Lipgloss())
-		m.statusTruncated = truncated
-		helpBar = lipgloss.PlaceHorizontal(helpWidth, 0, helpContent, lipgloss.WithWhitespaceStyle(textStyle))
+		m.statusTruncated = writeGroupedHelp(tb, m.groups, max(0, width-prefixWidth), shortcutStyle, dimmedStyle)
 	}
-	statusLine := prefix + helpBar
-	dl.AddDraw(box.R, statusLine, 0)
-	m.renderExpandedStatus(dl, box, width, textStyle, titleStyle, shortcutStyle.Lipgloss(), dimmedStyle.Lipgloss())
+	tb.Done()
+	m.renderExpandedStatus(dl, box, width, text, titleStyle, shortcutStyle, dimmedStyle)
 }
 
-// renderExpandedStatus orchestrates expanded help overlay
-func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, width int, textStyle, titleStyle, shortcutStyle, dimmedStyle lipgloss.Style) {
+// renderExpandedStatus draws the expanded help above the status row, below
+// a rule, with a 2-column margin on both sides.
+func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, width int, text, title, shortcut, dimmed style.Style) {
 	if !m.statusExpanded || len(m.groups) == 0 {
 		return
 	}
@@ -78,40 +79,24 @@ func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, 
 	// Keep at least one row of the main view visible above the expanded help.
 	// The full keybinding list is available from the dedicated help view.
 	maxLines := max(1, box.R.Min.Y-1)
-	expandedHelp, contentLineCount := m.expandedStatusView(m.groups, max(0, width-4), maxLines, titleStyle, shortcutStyle, dimmedStyle)
-	expandedLines := strings.Split(expandedHelp, "\n")
-	startY := box.R.Min.Y - contentLineCount
+	lines := expandedHelpLines(m.groups, max(0, width-4), maxLines)
+	startY := box.R.Min.Y - len(lines)
 
-	background := style.Style{}.Background(textStyle.GetBackground())
-	backgroundRect := layout.Rect(box.R.Min.X, startY, width, contentLineCount+1)
-	dl.AddFill(backgroundRect, ' ', background, common.ZExpandedStatus)
+	background := style.Style{}.Background(text.GetBackground())
+	dl.AddFill(layout.Rect(box.R.Min.X, startY, width, len(lines)+1), ' ', background, common.ZExpandedStatus)
 	if startY >= 0 {
-		borderRect := layout.Rect(box.R.Min.X, startY, width, 1)
-		dl.AddDraw(borderRect, dimmedStyle.Render(strings.Repeat("─", max(0, width))), common.ZExpandedStatus)
+		dl.Text(box.R.Min.X, startY, common.ZExpandedStatus).PreserveBackground().
+			Styled(strings.Repeat("─", max(0, width)), dimmed).
+			Done()
 	}
-	m.renderExpandedStatusContent(dl, box, width, startY, expandedLines, textStyle)
-	dl.AddPaint(backgroundRect, background, common.ZExpandedStatus)
-}
-
-// renderExpandedStatusContent draws each line below the top border, with a
-// 2-column margin on both sides.
-func (m *Model) renderExpandedStatusContent(dl *render.DisplayContext, box layout.Box, width, startY int, lines []string, textStyle lipgloss.Style) {
 	for i, line := range lines {
-		// Position each line below the border, offset by its index
 		y := startY + 1 + i
-
-		// Skip lines that would render above the visible area
 		if y < 0 {
 			continue
 		}
-
-		padding := max(0, width-render.StringWidth(line)-4)
-
-		paddedLine := "  " + line + strings.Repeat(" ", padding)
-
-		contentLine := textStyle.Render(paddedLine)
-		contentRect := layout.Rect(box.R.Min.X, y, width, 1)
-		dl.AddDraw(contentRect, contentLine, common.ZExpandedStatus)
+		tb := dl.Text(box.R.Min.X+2, y, common.ZExpandedStatus).Clip(layout.Rect(box.R.Min.X, y, width, 1)).PreserveBackground()
+		line.write(tb, text, title, shortcut, dimmed)
+		tb.Done()
 	}
 }
 
@@ -229,130 +214,137 @@ func (m *Model) Mode() string {
 	return m.mode
 }
 
-func (m *Model) expandedStatusView(groups []help.ScopeGroup, maxWidth, maxLines int, titleStyle, shortcutStyle, dimmedStyle lipgloss.Style) (string, int) {
-	expandKey := expandStatusKey(groups)
-	closeHint := shortcutStyle.Render(expandKey+"/esc") + dimmedStyle.PaddingLeft(1).Render("close help")
-	fullHelpHint := shortcutStyle.Render(fullHelpKey(groups)) + dimmedStyle.PaddingLeft(1).Render("full help")
+// helpItem is a key and what it does, drawn as "key desc". An item that is
+// off is struck through.
+type helpItem struct {
+	label, desc string
+	off         bool
+}
 
-	renderedGroups := make([][]string, len(groups))
+func (e helpItem) width() int {
+	return render.StringWidth(e.label) + 1 + render.StringWidth(e.desc)
+}
+
+func (e helpItem) write(tb *render.TextBuilder, shortcut, dimmed style.Style) {
+	if e.off {
+		tb.Styled(e.label+" "+e.desc, dimmed.Strikethrough(true))
+		return
+	}
+	tb.Styled(e.label, shortcut).Pad(1, dimmed).Styled(e.desc, dimmed)
+}
+
+// helpLine is a line of the expanded help: a group's title, or its items in
+// columns colWidth wide.
+type helpLine struct {
+	title    string
+	items    []helpItem
+	colWidth int
+}
+
+func (l helpLine) write(tb *render.TextBuilder, text, title, shortcut, dimmed style.Style) {
+	if l.title != "" {
+		tb.Pad(1, title).Styled(l.title, title).Pad(1, title)
+		return
+	}
+	for i, item := range l.items {
+		item.write(tb, shortcut, dimmed)
+		if i < len(l.items)-1 {
+			tb.Pad(max(0, l.colWidth-item.width()), text)
+		}
+	}
+}
+
+func expandedHelpLines(groups []help.ScopeGroup, maxWidth, maxLines int) []helpLine {
+	expandKey := expandStatusKey(groups)
+	closeHint := helpLine{items: []helpItem{{label: expandKey + "/esc", desc: "close help"}}}
+	fullHelpHint := helpLine{items: []helpItem{{label: fullHelpKey(groups), desc: "full help"}}}
+
+	groupItems := make([][]helpItem, len(groups))
 	maxEntryWidth := 0
 	for i, group := range groups {
-		rendered, groupMaxEntryWidth := m.collectGroupEntries(group.Entries, shortcutStyle, dimmedStyle)
-		renderedGroups[i] = rendered
+		items, groupMaxEntryWidth := collectGroupEntries(group.Entries)
+		groupItems[i] = items
 		maxEntryWidth = max(maxEntryWidth, groupMaxEntryWidth)
 	}
 
-	var allLines []string
+	var allLines []helpLine
 	for i, group := range groups {
 		if i > 0 {
-			allLines = append(allLines, "")
+			allLines = append(allLines, helpLine{})
 		}
 		if group.Name != "" {
-			header := titleStyle.Render(group.Name)
-			allLines = append(allLines, header)
+			allLines = append(allLines, helpLine{title: group.Name})
 		}
-		lines := m.buildHelpGrid(renderedGroups[i], maxEntryWidth, maxWidth)
-		allLines = append(allLines, lines...)
+		allLines = append(allLines, buildHelpGrid(groupItems[i], maxEntryWidth, maxWidth)...)
 	}
-	allLines = append(allLines, "", closeHint)
+	allLines = append(allLines, helpLine{}, closeHint)
 	if maxLines > 0 && len(allLines) > maxLines {
 		// Reserve space for a full-help hint and the close hint when the
 		// expanded status cannot fit in the available viewport.
 		if maxLines == 1 {
-			allLines = []string{closeHint}
+			allLines = []helpLine{closeHint}
 		} else {
 			const hintLines = 2
 			contentLines := maxLines - hintLines
 			allLines = append(allLines[:contentLines], fullHelpHint, closeHint)
 		}
 	}
-	return strings.Join(allLines, "\n"), len(allLines)
+	return allLines
 }
 
-func (m *Model) collectGroupEntries(entries []help.Entry, shortcutStyle, dimmedStyle lipgloss.Style) ([]string, int) {
-	var rendered []string
+func collectGroupEntries(entries []help.Entry) ([]helpItem, int) {
+	var items []helpItem
 	maxEntryWidth := 0
-
 	for _, entry := range entries {
 		if entry.Label == "" || entry.Desc == "" {
 			continue
 		}
-		var e string
-		if entry.Overridden || entry.Disabled {
-			e = dimmedStyle.Strikethrough(true).Render(entry.Label + " " + entry.Desc)
-		} else {
-			e = shortcutStyle.Render(entry.Label) + dimmedStyle.PaddingLeft(1).Render(entry.Desc)
-		}
-		rendered = append(rendered, e)
-		if w := render.StringWidth(e); w > maxEntryWidth {
-			maxEntryWidth = w
-		}
+		item := helpItem{label: entry.Label, desc: entry.Desc, off: entry.Overridden || entry.Disabled}
+		items = append(items, item)
+		maxEntryWidth = max(maxEntryWidth, item.width())
 	}
-
-	return rendered, maxEntryWidth
+	return items, maxEntryWidth
 }
 
-// buildHelpGrid arranges entries into a multi-column grid that fits within
-// maxWidth.
-func (m *Model) buildHelpGrid(entries []string, maxEntryWidth, maxWidth int) []string {
-	minColWidth := maxEntryWidth + 2
-	numCols := max(maxWidth/minColWidth, 1)
-	colWidth := minColWidth
-	numRows := (len(entries) + numCols - 1) / numCols
+// buildHelpGrid arranges items, column by column, into a grid that fits
+// within maxWidth.
+func buildHelpGrid(items []helpItem, maxEntryWidth, maxWidth int) []helpLine {
+	colWidth := maxEntryWidth + 2
+	numCols := max(maxWidth/colWidth, 1)
+	numRows := (len(items) + numCols - 1) / numCols
 
-	var lines []string
+	var lines []helpLine
 	for row := range numRows {
-		var line strings.Builder
+		line := helpLine{colWidth: colWidth}
 		for col := range numCols {
-			idx := col*numRows + row
-			if idx < len(entries) {
-				entry := entries[idx]
-				line.WriteString(entry)
-				if col < numCols-1 {
-					padding := max(0, colWidth-render.StringWidth(entry))
-					line.WriteString(strings.Repeat(" ", padding))
-				}
+			if idx := col*numRows + row; idx < len(items) {
+				line.items = append(line.items, items[idx])
 			}
 		}
-		lines = append(lines, line.String())
+		lines = append(lines, line)
 	}
-
 	return lines
 }
 
-// groupedHelpView renders the collapsed help bar with groups separated by │.
-func (m *Model) groupedHelpView(groups []help.ScopeGroup, maxWidth int, shortcutStyle, dimmedStyle lipgloss.Style) (string, bool) {
-	separator := dimmedStyle.Render(" • ")
-	groupSeparator := dimmedStyle.Render(" │ ")
-	expandKey := expandStatusKey(groups)
-	moreHint := separator + shortcutStyle.Render(expandKey) + dimmedStyle.PaddingLeft(1).Render("more")
+// writeGroupedHelp writes the collapsed help bar, groups separated by │, and
+// reports whether it had to leave entries out.
+func writeGroupedHelp(tb *render.TextBuilder, groups []help.ScopeGroup, maxWidth int, shortcut, dimmed style.Style) bool {
+	const separatorWidth = 3 // " • " and " │ "
+	more := helpItem{label: expandStatusKey(groups), desc: "more"}
+	moreHintWidth := separatorWidth + more.width()
 
-	separatorWidth := render.StringWidth(separator)
-	groupSeparatorWidth := render.StringWidth(groupSeparator)
-	moreHintWidth := render.StringWidth(moreHint)
-
-	var result strings.Builder
 	currentWidth := 0
 	entryCount := 0
-	truncated := false
-
 	for gi, group := range groups {
 		firstInGroup := true
 		for ei, entry := range group.Entries {
 			if entry.Label == "" || entry.Desc == "" || entry.Overridden || entry.Disabled {
 				continue
 			}
-
-			e := shortcutStyle.Render(entry.Label) + dimmedStyle.PaddingLeft(1).Render(entry.Desc)
-			entryWidth := render.StringWidth(e)
-
-			addedWidth := entryWidth
+			item := helpItem{label: entry.Label, desc: entry.Desc}
+			addedWidth := item.width()
 			if entryCount > 0 {
-				if firstInGroup {
-					addedWidth += groupSeparatorWidth
-				} else {
-					addedWidth += separatorWidth
-				}
+				addedWidth += separatorWidth
 			}
 
 			isLast := gi == len(groups)-1 && ei == len(group.Entries)-1
@@ -362,26 +354,25 @@ func (m *Model) groupedHelpView(groups []help.ScopeGroup, maxWidth int, shortcut
 			}
 
 			if maxWidth > 0 && currentWidth+addedWidth+reservedWidth > maxWidth {
-				truncated = true
-				result.WriteString(moreHint)
-				return result.String(), truncated
+				tb.Styled(" • ", dimmed)
+				more.write(tb, shortcut, dimmed)
+				return true
 			}
 
 			if entryCount > 0 {
 				if firstInGroup {
-					result.WriteString(groupSeparator)
+					tb.Styled(" │ ", dimmed)
 				} else {
-					result.WriteString(separator)
+					tb.Styled(" • ", dimmed)
 				}
 			}
-			result.WriteString(e)
+			item.write(tb, shortcut, dimmed)
 			currentWidth += addedWidth
 			entryCount++
 			firstInGroup = false
 		}
 	}
-
-	return result.String(), truncated
+	return false
 }
 
 func expandStatusKey(groups []help.ScopeGroup) string {

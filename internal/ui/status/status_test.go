@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/ui/actions"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
@@ -58,30 +57,37 @@ func TestSync_KeepsUnavailableBindingsCrossedOutInExpandedHelp(t *testing.T) {
 	}
 }
 
-func TestModel_BuildHelpGrid_ColumnMajorOrder(t *testing.T) {
-	m := &Model{}
-	entries := []string{"A", "B", "C", "D", "E", "F"}
+func TestBuildHelpGrid_ColumnMajorOrder(t *testing.T) {
+	var items []helpItem
+	for _, label := range []string{"A", "B", "C", "D", "E", "F"} {
+		items = append(items, helpItem{label: label})
+	}
 
-	lines := m.buildHelpGrid(entries, 1, 9)
+	var rows [][]string
+	for _, line := range buildHelpGrid(items, 1, 9) {
+		var labels []string
+		for _, item := range line.items {
+			labels = append(labels, item.label)
+		}
+		rows = append(rows, labels)
+	}
 
-	assert.Equal(t, []string{
-		"A  C  E",
-		"B  D  F",
-	}, lines)
+	assert.Equal(t, [][]string{{"A", "C", "E"}, {"B", "D", "F"}}, rows)
 }
 
-func TestModel_CollectGroupEntriesStrikesDisabledAndOverriddenEntries(t *testing.T) {
-	m := &Model{}
-	shortcutStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("5"))
-	dimmedStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
+func TestCollectGroupEntriesStrikesDisabledAndOverriddenEntries(t *testing.T) {
 	entries := []help.Entry{
 		{Label: "x", Desc: "unavailable", Disabled: true},
 		{Label: "y", Desc: "overridden", Overridden: true},
+		{Label: "z", Desc: "available"},
 	}
 
-	rendered, _ := m.collectGroupEntries(entries, shortcutStyle, dimmedStyle)
-	assert.Equal(t, dimmedStyle.Strikethrough(true).Render("x unavailable"), rendered[0])
-	assert.Equal(t, dimmedStyle.Strikethrough(true).Render("y overridden"), rendered[1])
+	items, _ := collectGroupEntries(entries)
+	assert.Equal(t, []helpItem{
+		{label: "x", desc: "unavailable", off: true},
+		{label: "y", desc: "overridden", off: true},
+		{label: "z", desc: "available"},
+	}, items)
 }
 
 func TestModel_ViewRectShowsMode(t *testing.T) {
