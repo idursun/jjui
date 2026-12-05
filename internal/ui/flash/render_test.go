@@ -6,6 +6,9 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
+	"github.com/idursun/jjui/internal/ui/layout"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -16,7 +19,7 @@ func TestCardRenderer_InterpretsCarriageReturnsInCommandError(t *testing.T) {
 		errors.New("git: first\rgit: second\r\nfatal: failed"),
 		80,
 	)
-	plain := ansi.Strip(rendered)
+	plain := drawn(rendered)
 
 	assert.NotContains(t, plain, "\r")
 	assert.NotContains(t, plain, "git: first")
@@ -34,7 +37,7 @@ func TestCardRenderer_InterpretsCarriageReturnsInHistoryOutput(t *testing.T) {
 		Command: "jj git push",
 		Text:    "first\rsecond\r\nthird",
 	}, 80, true)
-	plain := ansi.Strip(rendered)
+	plain := drawn(rendered)
 
 	assert.NotContains(t, plain, "\r")
 	assert.NotContains(t, plain, "first")
@@ -53,12 +56,20 @@ func TestCardRenderer_RendersGitSidebandOutputLikeTerminal(t *testing.T) {
 		errors.New(output),
 		80,
 	)
-	plain := ansi.Strip(rendered)
+	plain := drawn(rendered)
 
 	assert.Equal(t, 2, strings.Count(plain, "git:"))
 	assert.Equal(t, 1, strings.Count(plain, "remote:"))
 	assert.NotRegexp(t, `(?m)^│ git: +│$`, plain)
 	assert.NotRegexp(t, `(?m)^│ remote: +│$`, plain)
+}
+
+// drawn is the card's text as it is drawn, without trailing blanks.
+func drawn(c card) string {
+	w, h := c.Size()
+	dl := render.NewDisplayContext()
+	c.draw(dl, layout.Rect(0, 0, w, h), style.Style{}, 0)
+	return trimLinePadding(ansi.Strip(dl.RenderToString(w, h)))
 }
 
 func trimLinePadding(s string) string {

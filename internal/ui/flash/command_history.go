@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -116,17 +115,16 @@ func (m *CommandHistoryModel) ViewRect(dl *render.DisplayContext, box layout.Box
 		if item.index == m.selectedIndex {
 			surfaceStyle = flashBackgroundStyle(m.items[item.index].Err)
 		}
-		dl.AddFill(rect, ' ', surfaceStyle, common.ZOverlay)
-		dl.AddDraw(rect, item.content, common.ZOverlay, render.PreserveBackground())
+		item.card.draw(dl, rect, surfaceStyle, common.ZOverlay)
 		dl.AddInteraction(rect, selectHistoryItemMsg{index: item.index}, render.InteractionClick, common.ZOverlay)
 	}
 }
 
 type renderedHistoryItem struct {
-	index   int
-	content string
-	w       int
-	h       int
+	index int
+	card  card
+	w     int
+	h     int
 }
 
 func (m *CommandHistoryModel) renderedItems(maxWidth, maxHeight int) []renderedHistoryItem {
@@ -170,13 +168,13 @@ func (m *CommandHistoryModel) renderedItems(maxWidth, maxHeight int) []renderedH
 }
 
 func (m *CommandHistoryModel) renderedItem(index, maxWidth int) renderedHistoryItem {
-	content := m.renderer.RenderHistoryEntry(m.items[index], maxWidth, index == m.selectedIndex)
-	w, h := lipgloss.Size(content)
+	card := m.renderer.RenderHistoryEntry(m.items[index], maxWidth, index == m.selectedIndex)
+	w, h := card.Size()
 	return renderedHistoryItem{
-		index:   index,
-		content: content,
-		w:       w,
-		h:       h,
+		index: index,
+		card:  card,
+		w:     w,
+		h:     h,
 	}
 }
 

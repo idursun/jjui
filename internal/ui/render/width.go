@@ -3,6 +3,7 @@ package render
 import (
 	"strings"
 
+	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -26,6 +27,13 @@ func BlockWidth(s string) int {
 		width = max(width, StringWidth(line))
 	}
 	return width
+}
+
+// Wrap breaks text, which may carry escape sequences, into lines no wider
+// than width, at spaces where it can. Each line carries the styles that
+// were open where it starts.
+func Wrap(text string, width int) string {
+	return lipgloss.Wrap(text, width, "")
 }
 
 // NewScreenBuffer creates a screen buffer using the current width method.

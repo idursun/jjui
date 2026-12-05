@@ -9,7 +9,6 @@ import (
 
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -132,20 +131,19 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	y := area.Max.Y
 	maxWidth := area.Dx() - 4
 	for _, message := range m.messages {
-		content := m.renderer.RenderMessage(message.command, message.text, message.error, maxWidth)
-		w, h := lipgloss.Size(content)
+		card := m.renderer.RenderMessage(message.command, message.text, message.error, maxWidth)
+		w, h := card.Size()
 		y -= h
-		rect := layout.Rect(area.Max.X-w, y, w, h)
-		dl.AddDraw(rect, content, common.ZOverlay)
-		dl.AddPaint(rect, flashBackgroundStyle(message.error), common.ZOverlay)
+		card.draw(dl, layout.Rect(area.Max.X-w, y, w, h), flashBackgroundStyle(message.error), common.ZOverlay)
 	}
 	for _, cmd := range m.pendingCommands {
-		content := m.renderer.RenderRunningCommand(cmd, m.spinner.View(), maxWidth)
-		w, h := lipgloss.Size(content)
+		if cmd == "" {
+			continue
+		}
+		card := m.renderer.RenderRunningCommand(cmd, m.spinner.View(), maxWidth)
+		w, h := card.Size()
 		y -= h
-		rect := layout.Rect(area.Max.X-w, y, w, h)
-		dl.AddDraw(rect, content, common.ZOverlay)
-		dl.AddPaint(rect, theme.DefaultPalette.Get("flash", "", "text", false), common.ZOverlay)
+		card.draw(dl, layout.Rect(area.Max.X-w, y, w, h), theme.DefaultPalette.Get("flash", "", "text", false), common.ZOverlay)
 	}
 }
 

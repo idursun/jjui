@@ -5,6 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
@@ -18,25 +19,47 @@ func NewCardRenderer() CardRenderer {
 	return CardRenderer{}
 }
 
-func (r CardRenderer) RenderMessage(command, text string, commandErr error, maxWidth int) string {
-	return r.renderCard(command, text, commandErr, maxWidth, true, true)
+// card is a flash card's content, cut into lines that fit, drawn inside a
+// border with a column of padding on each side.
+type card struct {
+	lines  []string
+	width  int
+	border style.Style
 }
 
-func (r CardRenderer) RenderHistoryEntry(entry commandHistoryEntry, maxWidth int, selected bool) string {
-	return r.renderCardOnSurface(entry.Command, entry.Text, entry.Err, maxWidth, selected)
+// Size is the width and height the card is drawn in.
+func (c card) Size() (int, int) {
+	return c.width + 4, len(c.lines) + 2
 }
 
-func (r CardRenderer) RenderRunningCommand(command, indicator string, maxWidth int) string {
-	if command == "" {
-		return ""
+// draw draws the card into rect over the background of surface.
+func (c card) draw(dl *render.DisplayContext, rect layout.Rectangle, surface style.Style, z int) {
+	dl.AddBorder(rect, render.NormalBorder, c.border.Background(surface.GetBackground()), z)
+	content := rect.Inset(1)
+	tb := dl.Text(content.Min.X+1, content.Min.Y, z).Clip(content).PreserveBackground()
+	for i, line := range c.lines {
+		if i > 0 {
+			tb.NewLine()
+		}
+		tb.Write(line)
 	}
-	return r.wrapCard(
-		r.renderCommandLine(command, nil, true, indicator),
-		maxWidth,
-	)
+	tb.Done()
 }
 
-func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidth int, showBody bool, highlight bool) string {
+func (r CardRenderer) RenderMessage(command, text string, commandErr error, maxWidth int) card {
+	return r.renderCard(command, text, commandErr, maxWidth, true)
+}
+
+func (r CardRenderer) RenderHistoryEntry(entry commandHistoryEntry, maxWidth int, selected bool) card {
+	return r.renderCard(entry.Command, entry.Text, entry.Err, maxWidth, selected)
+}
+
+func (r CardRenderer) RenderRunningCommand(command, indicator string, maxWidth int) card {
+	return r.wrapCard(r.renderCommandLine(command, nil, true, indicator), maxWidth)
+}
+
+// renderCard leaves backgrounds to the surface the card is drawn on.
+func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidth int, showBody bool) card {
 	successStyle := theme.DefaultPalette.Get("flash", "", "success", false)
 	errorStyle := theme.DefaultPalette.Get("flash", "", "error", false)
 
@@ -56,94 +79,45 @@ func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidt
 		}
 		if bodyText != "" {
 			bodyText = replayTerminalOutput(bodyText)
-			bodyStyle := lipgloss.NewStyle()
-			if highlight {
-				bodyStyle = statusStyle.Lipgloss()
-			}
-			parts = append(parts, bodyStyle.Render(bodyText))
+			parts = append(parts, withoutBackground(statusStyle).Lipgloss().Render(bodyText))
 		}
 	}
 
-	borderStyle := lipgloss.NewStyle()
-	if highlight {
-		borderStyle = statusStyle.Lipgloss()
-	}
-
-	return r.wrapCard(strings.Join(parts, "\n"), maxWidth, borderStyle)
+	return r.wrapCard(strings.Join(parts, "\n"), maxWidth, statusStyle)
 }
 
-func (r CardRenderer) renderCardOnSurface(command, text string, commandErr error, maxWidth int, showBody bool) string {
-	successStyle := theme.DefaultPalette.Get("flash", "", "success", false)
-	errorStyle := theme.DefaultPalette.Get("flash", "", "error", false)
-
-	statusStyle := successStyle
-	if commandErr != nil {
-		statusStyle = errorStyle
+// wrapCard wraps content wider than maxWidth to it. The border takes the
+// foreground of borderStyle, or of the flash text without one.
+func (r CardRenderer) wrapCard(content string, maxWidth int, borderStyle ...style.Style) card {
+	width := render.BlockWidth(content)
+	content = strings.ReplaceAll(content, "\t", "    ")
+	if width > maxWidth && maxWidth > 0 {
+		content, width = render.Wrap(content, maxWidth), maxWidth
+	} else {
+		width = render.BlockWidth(content)
 	}
-
-	var parts []string
-	if command != "" {
-		parts = append(parts, r.renderCommandLineOnSurface(command, commandErr, false, ""))
-	}
-	if showBody {
-		bodyText := text
-		if commandErr != nil {
-			bodyText = commandErr.Error()
-		}
-		if bodyText != "" {
-			bodyText = replayTerminalOutput(bodyText)
-			parts = append(parts, withoutBackground(statusStyle.Lipgloss()).Render(bodyText))
-		}
-	}
-
-	return r.wrapCard(strings.Join(parts, "\n"), maxWidth, statusStyle.Lipgloss())
-}
-
-func (r CardRenderer) wrapCard(content string, maxWidth int, borderStyle ...lipgloss.Style) string {
-	if render.BlockWidth(content) > maxWidth {
-		content = lipgloss.NewStyle().Width(maxWidth).Render(content)
-	}
-	style := theme.DefaultPalette.Get("flash", "", "text", false).Lipgloss()
+	border := theme.DefaultPalette.Get("flash", "", "text", false)
+	// An unset foreground is NoColor, never nil.
 	if len(borderStyle) > 0 {
-		// lipgloss reports an unset foreground as NoColor, never nil.
 		if _, unset := borderStyle[0].GetForeground().(lipgloss.NoColor); !unset {
-			style = borderStyle[0]
+			border = borderStyle[0]
 		}
 	}
-	return lipgloss.NewStyle().
-		Border(lipgloss.NormalBorder()).
-		PaddingLeft(1).
-		PaddingRight(1).
-		BorderForeground(style.GetForeground()).
-		Render(content)
+	return card{
+		lines:  strings.Split(content, "\n"),
+		width:  width,
+		border: style.Style{}.Foreground(border.GetForeground()),
+	}
 }
 
 func (r CardRenderer) renderCommandLine(command string, commandErr error, running bool, indicator string) string {
 	if command == "" {
 		return ""
 	}
-	successStyle := theme.DefaultPalette.Get("flash", "", "success", false)
-	errorStyle := theme.DefaultPalette.Get("flash", "", "error", false)
-	textStyle := theme.DefaultPalette.Get("flash", "", "text", false)
-	matchedStyle := theme.DefaultPalette.Get("flash", "", "matched", false)
-
-	mark := successStyle.Lipgloss().Width(commandMarkWidth).Render("✓ ")
-	if running {
-		mark = textStyle.Lipgloss().Width(commandMarkWidth).Render(indicator + " ")
-	} else if commandErr != nil {
-		mark = errorStyle.Lipgloss().Width(commandMarkWidth).Render("✗ ")
-	}
-	return mark + colorizeCommand(command, textStyle.Lipgloss(), matchedStyle.Lipgloss())
-}
-
-func (r CardRenderer) renderCommandLineOnSurface(command string, commandErr error, running bool, indicator string) string {
-	if command == "" {
-		return ""
-	}
-	successStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "success", false).Lipgloss())
-	errorStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "error", false).Lipgloss())
-	textStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "text", false).Lipgloss())
-	matchedStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "matched", false).Lipgloss())
+	successStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "success", false)).Lipgloss()
+	errorStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "error", false)).Lipgloss()
+	textStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "text", false)).Lipgloss()
+	matchedStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "matched", false)).Lipgloss()
 
 	mark := successStyle.Width(commandMarkWidth).Render("✓ ")
 	if running {
@@ -154,8 +128,8 @@ func (r CardRenderer) renderCommandLineOnSurface(command string, commandErr erro
 	return mark + colorizeCommand(command, textStyle, matchedStyle)
 }
 
-func withoutBackground(style lipgloss.Style) lipgloss.Style {
-	return style.UnsetBackground()
+func withoutBackground(s style.Style) style.Style {
+	return s.Background(nil)
 }
 
 // replayTerminalOutput replays captured command output through an offscreen
