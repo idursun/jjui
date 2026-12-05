@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/screen"
@@ -264,10 +265,10 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		if isSelected {
 			styleOverride = selectedStyle
 		}
+		highlight := matchedStyle.Inherit(styleOverride)
 
 		y := itemRect.Min.Y
 		for _, line := range row.Lines {
-			var content bytes.Buffer
 			var matches [][2]int
 			if m.quickSearch != "" {
 				var lineText strings.Builder
@@ -276,22 +277,25 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				}
 				matches = common.MatchRanges(lineText.String(), m.quickSearch)
 			}
-			offset := 0
+			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
+			dl.AddFill(lineRect, ' ', styleOverride, 0)
+			tb := dl.Text(lineRect.Min.X, y, 0)
+			offset, room := 0, lineRect.Dx()
 			for _, segment := range line.Segments {
 				text := segment.Text
-				style := segment.Style.Inherit(styleOverride).Lipgloss()
+				s := segment.Style.Inherit(styleOverride)
 				common.SplitByRanges(text, offset, matches, func(piece string, matched bool) {
+					piece = ansi.Truncate(strings.ReplaceAll(piece, "\t", "    "), room, "")
+					room -= render.StringWidth(piece)
 					if matched {
-						content.WriteString(matchedStyle.Inherit(styleOverride).Lipgloss().Render(piece))
+						tb.Styled(piece, highlight)
 					} else {
-						content.WriteString(style.Render(piece))
+						tb.Styled(piece, s)
 					}
 				})
 				offset += len(text)
 			}
-			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride.Lipgloss()))
-			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
-			dl.AddDraw(lineRect, lineContent, 0)
+			tb.Done()
 			y++
 		}
 	}
