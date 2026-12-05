@@ -11,11 +11,13 @@ This guide lists what a v0.10 user has to change.
 
 ## TL;DR
 
-- Install **jj v0.47 or later** (was v0.39).
+- Install **jj v0.48 or later** (was v0.39).
 - If you open details with `l`, use `ii` then `j`.
 - If you use `b`, `g`, `tab` or `d` on bookmarks, see the [key changes](#key-changes).
 - If you set `[preview] revision_command` (or `evolog_command`, `oplog_command`, `file_command`), move to [`[preview.object.<kind>]`](#removed-config-keys).
 - If you bind keys in operation scopes (`revisions.rebase`, `revisions.squash`, ...) for navigation, bind them in [`revisions.nav`](#navigation-scope).
+- If you use `ctrl+t` to search files, it now opens the [File View](#key-changes).
+- If you bind actions named `ui.preview_*`, `ui.quick_search` or `ui.file_search_toggle`, see [Renamed](#renamed).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -42,6 +44,10 @@ See [Text objects](/jjui/revisions/text-objects) for the full list of objects an
 | Bookmark menu/pane `d` delete, `f` forget | `x` delete, `X` forget on a focused bookmark. `d` stays read-only: on a bookmark it shows the diff since its fork point |
 | `*` in details (`revisions_changing_file`) | `*` still works, but the action is `revisions.details.add_to_revset`. It now narrows the revset instead of replacing it |
 | Checkmark in front of a checked revision | Checked objects are highlighted in place (theme key `revisions checked`) |
+| `ctrl+t` fuzzy file search (and its live mode) | `ctrl+t` opens the [File View](/jjui/file-view): pick a file, then see it annotated line by line and step through its history |
+| `w` force rewrite on a change id, `w` update stale on a workspace | `alt+w`. `w` now opens the workspaces view (`working_copies()`) |
+| Annotation View `{` child, `}` parent | `{` parent, `}` child |
+| `esc` bound separately in each scope | One cancel key: bind `ui.cancel` in the `ui` scope to change it everywhere |
 | Details keys act on the first file | File actions need a highlighted or checked file. Revision keys (diff, split, squash, rebase, absorb, select) act on the revision while the change id is focused |
 
 Bookmarks can be checked individually with `space`: delete, forget, advance, move, track, untrack and push apply to every checked bookmark.
@@ -57,6 +63,7 @@ Bookmarks can be checked individually with `space`: delete, forget, advance, mov
 | `[preview] evolog_command` | `[preview.object.evolog] command` |
 | `[preview] oplog_command` | `[preview.object.operation] command` |
 | `[preview] file_command` | `[preview.object.file] command` |
+| `[revisions] log_batching` | Removed; the log always loads in batches of `log_batch_size`. When the selected revision disappears, the cursor stays on its row |
 
 The preview now follows the focused object. Kinds without an entry fall back to `node`.
 
@@ -89,6 +96,10 @@ Rebind any `[[bindings]]` that reference an action below.
 | `revisions.details.revisions_changing_file` | `revisions.details.add_to_revset` |
 | `ui.open_bookmarks` | `revisions.show_bookmarks` |
 | `ui.open_git` | `revisions.show_remotes` |
+| `ui.preview_toggle`, `ui.preview_toggle_bottom`, `ui.preview_expand`, `ui.preview_shrink`, `ui.preview_scroll_up`, `ui.preview_scroll_down`, `ui.preview_half_page_up`, `ui.preview_half_page_down` | `ui.preview.toggle`, `ui.preview.toggle_bottom`, ... (scope `ui.preview`) |
+| `ui.quick_search` | `revisions.open_quick_search`, `oplog.open_quick_search` |
+| `ui.file_search_toggle` | `revisions.open_file_view` |
+| scopes `help.filter`, `choose.filter`, `revisions.details.filter` | `help.filter_input`, `choose.filter_input`, `revisions.details.filter_input` |
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
 
@@ -199,3 +210,12 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(revisions)!: treat details as normal mode until a file is focused` | [Key changes](#key-changes) |
 | `refactor(revisions)!: fold the revisions.objects scope into revisions` | [Navigation scope](#navigation-scope) |
 | `feat(lua)!: describe every object through context.object() and checked_objects()` | [Lua](#lua) |
+| `fix(parser): split the gutter by jj 0.48's graph labels` | [TL;DR](#tldr) |
+| `feat(file_view)!: replace the ctrl+t file search with a file screen` | [Key changes](#key-changes), [Renamed](#renamed) |
+| `feat(annotation)!: swap { and } for parent and child revisions` | [Key changes](#key-changes) |
+| `feat!: one cancel key for every scope` | [Key changes](#key-changes), [Renamed](#renamed) |
+| `refactor!: move file view and quick search actions to the views that own them` | [Renamed](#renamed) |
+| `refactor(preview)!: move the preview actions under ui.preview` | [Renamed](#renamed) |
+| `feat(revisions)!: always stream the revisions log` | [Removed config keys](#removed-config-keys) |
+| `feat(revisions)!: list workspaces with w` | [Key changes](#key-changes) |
+| `refactor(operations)!: draw operations into the display context` | No change needed; clicking the log in evolog restore mode now selects the revision |

@@ -254,6 +254,8 @@ revset.set({ value = "trunk()" })
 | `revisions.open_squash()` | Enter squash mode |
 | `revisions.open_diff_range()` | Enter diff range mode |
 | `revisions.open_annotation()` | Open the experimental Annotation View |
+| `revisions.open_file_view()` | Open the [File View](/jjui/file-view) |
+| `revisions.open_quick_search()` | Start quick search |
 
 ### revisions.rebase.*
 
@@ -450,6 +452,7 @@ Actions on the focused bookmark or workspace that open an input or a confirmatio
 | `revset.move_up()` / `revset.move_down()` | Navigate completion list |
 | `revset.show_bookmarks()` | Show the bookmarks view |
 | `revset.show_remotes()` | Show the bookmarks view with the cursor on the remotes line |
+| `revset.show_workspaces()` | Show the workspaces view |
 
 ### revset.bookmarks.*
 
@@ -493,14 +496,12 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.ui.open_revset()` | |
 | `jjui.ui.open_command_history()` | |
 | `jjui.ui.overlay.dismiss()` | Dismiss flash messages and help |
-| `jjui.ui.file_search_toggle()` | |
-| `jjui.ui.quick_search()` | |
 | `jjui.ui.expand_status()` | |
-| `jjui.ui.preview_toggle()` | |
-| `jjui.ui.preview_toggle_bottom()` | |
-| `jjui.ui.preview_expand()` / `jjui.ui.preview_shrink()` | |
-| `jjui.ui.preview_scroll_down()` / `jjui.ui.preview_scroll_up()` | |
-| `jjui.ui.preview_half_page_down()` / `jjui.ui.preview_half_page_up()` | |
+| `jjui.ui.preview.toggle()` | |
+| `jjui.ui.preview.toggle_bottom()` | |
+| `jjui.ui.preview.expand()` / `jjui.ui.preview.shrink()` | |
+| `jjui.ui.preview.scroll_down()` / `jjui.ui.preview.scroll_up()` | |
+| `jjui.ui.preview.half_page_down()` / `jjui.ui.preview.half_page_up()` | |
 | `jjui.ui.preview.show(content)` | Required string (positional) — display content in the preview panel |
 | `jjui.ui.preview.set_size(percent)` | Required number (positional) — set the preview size as a percentage and open the preview; `100` gives it the full screen |
 | `jjui.ui.preview.size()` | Return the current preview size as a percentage |
@@ -514,6 +515,7 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.oplog.restore()` |
 | `jjui.oplog.revert()` |
 | `jjui.oplog.diff()` |
+| `jjui.oplog.open_quick_search()` |
 | `jjui.oplog.move_up()` / `jjui.oplog.move_down()` |
 | `jjui.oplog.page_up()` / `jjui.oplog.page_down()` |
 | `jjui.oplog.close()` / `jjui.oplog.quit()` |
