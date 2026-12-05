@@ -215,3 +215,18 @@ func TestClearYanksTextWithCtrlY(t *testing.T) {
 	op.Update(tea.KeyPressMsg{Code: 'y', Mod: tea.ModCtrl})
 	assert.Equal(t, "hello\nworld", op.input.Value())
 }
+
+func TestBlockHeightFollowsTheValueAndWidth(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte("one"))
+	defer commandRunner.Verify()
+	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
+	commit := &jj.Commit{ChangeId: "change"}
+
+	assert.Equal(t, 1, op.BlockHeight(commit, operations.SlotOverDescription, 20))
+	op.input.SetValue("one\ntwo\nthree")
+	assert.Equal(t, 3, op.BlockHeight(commit, operations.SlotOverDescription, 20))
+	op.input.SetValue("a long line that has to wrap")
+	assert.Equal(t, 1, op.BlockHeight(commit, operations.SlotOverDescription, 40))
+	assert.Equal(t, 3, op.BlockHeight(commit, operations.SlotOverDescription, 12))
+}

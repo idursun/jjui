@@ -33,6 +33,10 @@ type Operation struct {
 	originalDesc string
 	killedText   string
 	confirmation *confirmation.Model
+	// The input's height for a value and width, kept because measuring
+	// builds a new textarea.
+	measuredValue                 string
+	measuredWidth, measuredHeight int
 }
 
 func (o *Operation) IsEditing() bool {
@@ -68,7 +72,18 @@ func (o *Operation) BlockHeight(_ *jj.Commit, slot operations.Slot, width int) i
 	if slot != operations.SlotOverDescription {
 		return 0
 	}
-	return resizeInput(newInput(o.input.Value()), width, 0).Height() + o.confirmationHeight()
+	return o.inputHeight(width) + o.confirmationHeight()
+}
+
+// inputHeight is how many lines the input's value takes at width, with no
+// limit on its height.
+func (o *Operation) inputHeight(width int) int {
+	value := o.input.Value()
+	if o.measuredHeight == 0 || o.measuredValue != value || o.measuredWidth != width {
+		o.measuredValue, o.measuredWidth = value, width
+		o.measuredHeight = resizeInput(newInput(value), width, 0).Height()
+	}
+	return o.measuredHeight
 }
 
 func (o *Operation) Name() string {
