@@ -28,11 +28,11 @@ func (dl *DisplayContext) AddBorder(rect layout.Rectangle, border Border, s styl
 	dl.AddFill(rect, ' ', style.Style{}.Background(s.GetBackground()), z)
 	cell := s.UV()
 	inner := strings.Repeat(border.Top, w-2)
-	dl.AddCells(layout.Rect(rect.Min.X, rect.Min.Y, w, 1), border.TopLeft+inner+border.TopRight, cell, z)
+	dl.addCells(layout.Rect(rect.Min.X, rect.Min.Y, w, 1), border.TopLeft+inner+border.TopRight, cell, z)
 	inner = strings.Repeat(border.Bottom, w-2)
-	dl.AddCells(layout.Rect(rect.Min.X, rect.Max.Y-1, w, 1), border.BottomLeft+inner+border.BottomRight, cell, z)
+	dl.addCells(layout.Rect(rect.Min.X, rect.Max.Y-1, w, 1), border.BottomLeft+inner+border.BottomRight, cell, z)
 	for y := rect.Min.Y + 1; y < rect.Max.Y-1; y++ {
-		dl.AddCells(layout.Rect(rect.Min.X, y, 1, 1), border.Left, cell, z)
-		dl.AddCells(layout.Rect(rect.Max.X-1, y, 1, 1), border.Right, cell, z)
+		dl.addCells(layout.Rect(rect.Min.X, y, 1, 1), border.Left, cell, z)
+		dl.addCells(layout.Rect(rect.Max.X-1, y, 1, 1), border.Right, cell, z)
 	}
 }

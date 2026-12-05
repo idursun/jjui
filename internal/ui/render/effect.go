@@ -10,22 +10,22 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
-// Effect is the interface that all effect operations must implement.
+// cellEffect is the interface that all effect operations must implement.
 // Effects are post-processing operations that modify already-rendered content.
-type Effect interface {
+type cellEffect interface {
 	// Apply applies the effect to the buffer
 	Apply(buf uv.Screen)
 	// GetZ returns the Z-index for layering (higher Z renders later)
 	GetZ() int
 }
 
-// DimEffect dims the content by setting the Faint attribute.
-type DimEffect struct {
+// dimEffect dims the content by setting the Faint attribute.
+type dimEffect struct {
 	Rect layout.Rectangle
 	Z    int
 }
 
-func (e DimEffect) Apply(buf uv.Screen) {
+func (e dimEffect) Apply(buf uv.Screen) {
 	iterateCells(buf, e.Rect, func(cell *uv.Cell) *uv.Cell {
 		if cell == nil {
 			return nil
@@ -36,18 +36,18 @@ func (e DimEffect) Apply(buf uv.Screen) {
 	})
 }
 
-func (e DimEffect) GetZ() int { return e.Z }
+func (e dimEffect) GetZ() int { return e.Z }
 
-// HighlightEffect applies a highlight style by changing the background color.
+// highlightEffect applies a highlight style by changing the background color.
 // Extracts the background color from the style and applies it to cells.
-type HighlightEffect struct {
+type highlightEffect struct {
 	Rect  layout.Rectangle
 	Style style.Style
 	Z     int
 	Force bool
 }
 
-func (e HighlightEffect) Apply(buf uv.Screen) {
+func (e highlightEffect) Apply(buf uv.Screen) {
 	background := e.Style.GetBackground()
 	if _, isNoColor := background.(lipgloss.NoColor); isNoColor {
 		return
@@ -68,17 +68,17 @@ func (e HighlightEffect) Apply(buf uv.Screen) {
 	})
 }
 
-func (e HighlightEffect) GetZ() int { return e.Z }
+func (e highlightEffect) GetZ() int { return e.Z }
 
-// AttributesEffect adds the text attributes of a style (bold, underline, ...)
+// attributesEffect adds the text attributes of a style (bold, underline, ...)
 // to the cells in a rectangle while keeping their colors.
-type AttributesEffect struct {
+type attributesEffect struct {
 	Rect  layout.Rectangle
 	Style style.Style
 	Z     int
 }
 
-func (e AttributesEffect) Apply(buf uv.Screen) {
+func (e attributesEffect) Apply(buf uv.Screen) {
 	attrs := e.Style.UV()
 	if attrs.Attrs == 0 && attrs.Underline == 0 {
 		return
@@ -96,16 +96,16 @@ func (e AttributesEffect) Apply(buf uv.Screen) {
 	})
 }
 
-func (e AttributesEffect) GetZ() int { return e.Z }
+func (e attributesEffect) GetZ() int { return e.Z }
 
-type FillEffect struct {
+type fillEffect struct {
 	Rect  layout.Rectangle
 	Char  rune
 	Style uv.Style
 	Z     int
 }
 
-func (e FillEffect) Apply(buf uv.Screen) {
+func (e fillEffect) Apply(buf uv.Screen) {
 	cell := &uv.Cell{
 		Content: string(e.Char),
 		Width:   1,
@@ -119,7 +119,7 @@ func (e FillEffect) Apply(buf uv.Screen) {
 	}
 }
 
-func (e FillEffect) GetZ() int { return e.Z }
+func (e fillEffect) GetZ() int { return e.Z }
 
 // toAnsiColor converts a color.Color to the correct ansi.Color concrete type
 // so that palette colors emit palette escape codes instead of 24-bit RGB.

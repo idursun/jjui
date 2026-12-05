@@ -59,9 +59,9 @@ func (dl *DisplayContext) AddBackdrop(rect layout.Rectangle, z int) {
 	dl.AddInteraction(rect, nil, InteractionClick|InteractionScroll, z)
 }
 
-// AddDraw adds a Draw to the display context.
+// AddDraw draws content, an ANSI string, into rect.
 func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, opts ...DrawOption) {
-	var options DrawOptions
+	var options drawOptions
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&options)
@@ -76,26 +76,26 @@ func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, 
 	})
 }
 
-// AddCells draws text, which has no escape sequences or newlines, into rect
+// addCells draws text, which has no escape sequences or newlines, into rect
 // with style, without building and parsing an ANSI string.
-func (dl *DisplayContext) AddCells(rect layout.Rectangle, text string, style uv.Style, z int) {
+func (dl *DisplayContext) addCells(rect layout.Rectangle, text string, style uv.Style, z int) {
 	dl.draws = append(dl.draws, drawOp{
-		Draw:  Draw{Rect: rect, Content: text, Z: z, Plain: true, Style: style},
-		order: dl.nextOrder(),
+		drawCmd: drawCmd{Rect: rect, Content: text, Z: z, Plain: true, Style: style},
+		order:   dl.nextOrder(),
 	})
 }
 
 // AddBuffer draws the cells of buf, from its point from on, into rect.
 func (dl *DisplayContext) AddBuffer(rect layout.Rectangle, buf uv.Screen, from image.Point, z int, opts ...DrawOption) {
-	var options DrawOptions
+	var options drawOptions
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&options)
 		}
 	}
 	dl.draws = append(dl.draws, drawOp{
-		Draw:  Draw{Rect: rect, Z: z, Options: options, Buffer: buf, From: from},
-		order: dl.nextOrder(),
+		drawCmd: drawCmd{Rect: rect, Z: z, Options: options, Buffer: buf, From: from},
+		order:   dl.nextOrder(),
 	})
 }
 
@@ -104,7 +104,7 @@ func (dl *DisplayContext) AddFill(rect layout.Rectangle, ch rune, s style.Style,
 	if rect.Dx() <= 0 || rect.Dy() <= 0 {
 		return
 	}
-	dl.AddEffect(FillEffect{
+	dl.addEffect(fillEffect{
 		Rect:  rect,
 		Char:  ch,
 		Style: s.UV(),
@@ -112,9 +112,8 @@ func (dl *DisplayContext) AddFill(rect layout.Rectangle, ch rune, s style.Style,
 	})
 }
 
-// AddEffect adds a custom Effect to the display context.
-// This is the generic method that accepts any Effect implementation.
-func (dl *DisplayContext) AddEffect(effect Effect) {
+// addEffect adds an effect to the display context.
+func (dl *DisplayContext) addEffect(effect cellEffect) {
 	dl.effects = append(dl.effects, effectOp{
 		effect: effect,
 		order:  dl.nextOrder(),
@@ -122,34 +121,34 @@ func (dl *DisplayContext) AddEffect(effect Effect) {
 	})
 }
 
-// AddDim adds a DimEffect (dims the content).
+// AddDim dims the content of rect.
 func (dl *DisplayContext) AddDim(rect layout.Rectangle, z int) {
-	dl.AddEffect(DimEffect{Rect: rect, Z: z})
+	dl.addEffect(dimEffect{Rect: rect, Z: z})
 }
 
-// AddHighlight adds a HighlightEffect.
+// AddHighlight gives the cells of rect that have no background the background of s.
 func (dl *DisplayContext) AddHighlight(rect layout.Rectangle, s style.Style, z int) {
-	dl.AddEffect(HighlightEffect{Rect: rect, Style: s, Z: z})
+	dl.addEffect(highlightEffect{Rect: rect, Style: s, Z: z})
 }
 
-// AddPaint adds a HighlightEffect with Force enabled, overriding existing background colors.
+// AddPaint is AddHighlight that also replaces backgrounds the cells already have.
 func (dl *DisplayContext) AddPaint(rect layout.Rectangle, s style.Style, z int) {
-	dl.AddEffect(HighlightEffect{Rect: rect, Style: s, Z: z, Force: true})
+	dl.addEffect(highlightEffect{Rect: rect, Style: s, Z: z, Force: true})
 }
 
-// AddAttributes adds an AttributesEffect.
+// AddAttributes adds the text attributes of s to the cells of rect.
 func (dl *DisplayContext) AddAttributes(rect layout.Rectangle, s style.Style, z int) {
-	dl.AddEffect(AttributesEffect{Rect: rect, Style: s, Z: z})
+	dl.addEffect(attributesEffect{Rect: rect, Style: s, Z: z})
 }
 
 // AddTransform replaces each cell in rect, once everything below z is drawn,
 // with what transform returns for it; nil leaves the cell as it is. The
 // placeholders behind wide cells are skipped.
 func (dl *DisplayContext) AddTransform(rect layout.Rectangle, transform func(*uv.Cell) *uv.Cell, z int) {
-	dl.AddEffect(transformEffect{Rect: rect, Transform: transform, Z: z})
+	dl.addEffect(transformEffect{Rect: rect, Transform: transform, Z: z})
 }
 
-// AddInteraction adds an InteractionOp to the display context.
+// AddInteraction makes rect send msg on the input typ.
 func (dl *DisplayContext) AddInteraction(rect layout.Rectangle, msg tea.Msg, typ InteractionType, z int) {
 	dl.interactions = append(dl.interactions, interactionOp{
 		Rect:  rect,
@@ -207,7 +206,7 @@ func (dl *DisplayContext) Cursor() *tea.Cursor {
 
 // Render executes all operations in the display context to the given screen.
 // Order of execution:
-// 1. Draw sorted by Z-index (low to high)
+// 1. Draws sorted by Z-index (low to high)
 // 2. Effects sorted by Z-index (low to high)
 func (dl *DisplayContext) Render(buf uv.Screen) {
 	if len(dl.draws) == 0 && len(dl.effects) == 0 {
@@ -235,7 +234,7 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 			dl.effects[op.index].effect.Apply(buf)
 			continue
 		}
-		draw := &dl.draws[op.index].Draw
+		draw := &dl.draws[op.index].drawCmd
 		switch {
 		case draw.Buffer != nil:
 			drawBuffer(buf, draw.Buffer, draw.Rect, draw.From, draw.Options.PreserveBackground)
@@ -260,18 +259,18 @@ func (dl *DisplayContext) RenderToString(width, height int) string {
 }
 
 type drawOp struct {
-	Draw
+	drawCmd
 	order int
 }
 
 type effectOp struct {
-	effect Effect
+	effect cellEffect
 	order  int
 	z      int
 }
 
 type interactionOp struct {
-	InteractionOp
+	interactionRegion
 	order int
 }
 

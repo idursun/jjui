@@ -24,9 +24,9 @@ func TestTextBuilder_Write(t *testing.T) {
 		Write("Hello").
 		Done()
 
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	if len(draws) != 1 {
 		t.Fatalf("expected 1 draw, got %d", len(draws))
@@ -45,9 +45,9 @@ func TestTextBuilder_Styled(t *testing.T) {
 		StyledLipgloss("Bold", style).
 		Done()
 
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	if len(draws) != 1 {
 		t.Fatalf("expected 1 draw, got %d", len(draws))
@@ -66,17 +66,17 @@ func TestTextBuilder_Clickable(t *testing.T) {
 		Clickable("Click", style.Style{}, testClickMsg{ID: 1}).
 		Done()
 
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	if len(draws) != 1 {
 		t.Fatalf("expected 1 draw, got %d", len(draws))
 	}
 
-	interactions := make([]InteractionOp, len(dl.interactions))
+	interactions := make([]interactionRegion, len(dl.interactions))
 	for i, op := range dl.interactions {
-		interactions[i] = op.InteractionOp
+		interactions[i] = op.interactionRegion
 	}
 	if len(interactions) != 1 {
 		t.Fatalf("expected 1 interaction, got %d", len(interactions))
@@ -104,9 +104,9 @@ func TestTextBuilder_MultipleSegments(t *testing.T) {
 		Write("C").
 		Done()
 
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	if len(draws) != 3 {
 		t.Fatalf("expected 3 draws, got %d", len(draws))
@@ -120,9 +120,9 @@ func TestTextBuilder_MultipleSegments(t *testing.T) {
 	assert.Equal(t, map[string]int{"A": 0, "B": 1, "C": 2}, x)
 
 	// Check only one interaction (for "B")
-	interactions := make([]InteractionOp, len(dl.interactions))
+	interactions := make([]interactionRegion, len(dl.interactions))
 	for i, op := range dl.interactions {
-		interactions[i] = op.InteractionOp
+		interactions[i] = op.interactionRegion
 	}
 	if len(interactions) != 1 {
 		t.Fatalf("expected 1 interaction, got %d", len(interactions))
@@ -170,9 +170,9 @@ func TestTextBuilder_EmptyText(t *testing.T) {
 		Write("Hello").
 		Done()
 
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	// Empty string should be skipped
 	if len(draws) != 1 {
@@ -198,9 +198,9 @@ func TestTextBuilder_NewLineAndMeasure(t *testing.T) {
 	}
 
 	tb.Done()
-	draws := make([]Draw, len(dl.draws))
+	draws := make([]drawCmd, len(dl.draws))
 	for i, op := range dl.draws {
-		draws[i] = op.Draw
+		draws[i] = op.drawCmd
 	}
 	if len(draws) != 2 {
 		t.Fatalf("expected 2 draws, got %d", len(draws))
@@ -264,7 +264,7 @@ func TestTextBuilder_StyleWidthCountsTowardsLayout(t *testing.T) {
 		t.Fatalf("expected %d draws, got %d", len(want), len(dl.draws))
 	}
 	for i, w := range want {
-		got := dl.draws[i].Draw
+		got := dl.draws[i].drawCmd
 		if got.Content != w.content || got.Rect.Min.X != w.x || got.Rect.Min.Y != w.y {
 			t.Errorf("draw %d: expected %q at %d,%d, got %q at %d,%d", i, w.content, w.x, w.y, got.Content, got.Rect.Min.X, got.Rect.Min.Y)
 		}

@@ -26,10 +26,9 @@ func TestChangedWordBackgroundPreservesSyntaxForeground(t *testing.T) {
 	require.NotNil(t, changedCell.Style.Bg)
 	changedWordBackground := changedCell.Style.Bg
 
-	render.HighlightEffect{
-		Rect:  layout.Rect(0, 0, 12, 1),
-		Style: style.Style{}.Background(lipgloss.Color("52")),
-	}.Apply(buffer)
+	dl := render.NewDisplayContext()
+	dl.AddHighlight(layout.Rect(0, 0, 12, 1), style.Style{}.Background(lipgloss.Color("52")), 0)
+	dl.Render(buffer)
 
 	plainCell := buffer.CellAt(0, 0)
 	changedCell = buffer.CellAt(8, 0)

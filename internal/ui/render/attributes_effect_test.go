@@ -15,7 +15,7 @@ func TestAttributesEffectUnderlinesOnlyTheRectAndKeepsColors(t *testing.T) {
 	uv.NewStyledString(lipgloss.NewStyle().Foreground(lipgloss.Color("1")).Bold(true).Render("abcd")).Draw(buffer, layout.Rect(0, 0, 4, 1))
 	fg := buffer.CellAt(1, 0).Style.Fg
 
-	AttributesEffect{Rect: layout.Rect(1, 0, 2, 1), Style: style.Style{}.Underline(true)}.Apply(buffer)
+	attributesEffect{Rect: layout.Rect(1, 0, 2, 1), Style: style.Style{}.Underline(true)}.Apply(buffer)
 
 	assert.Equal(t, uv.UnderlineStyle(0), buffer.CellAt(0, 0).Style.Underline)
 	for x := 1; x <= 2; x++ {

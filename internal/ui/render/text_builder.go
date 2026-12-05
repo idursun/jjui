@@ -192,7 +192,7 @@ func (tb *TextBuilder) Done() {
 		if !ok {
 			continue
 		}
-		tb.dl.AddCells(rect, text, run.style, tb.z)
+		tb.dl.addCells(rect, text, run.style, tb.z)
 		if run.onClick != nil {
 			tb.dl.AddInteraction(rect, run.onClick, InteractionClick, tb.z)
 		}

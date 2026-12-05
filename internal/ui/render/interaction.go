@@ -15,8 +15,8 @@ const (
 	InteractionDrag
 )
 
-// InteractionOp represents an interactive region that responds to input.
-type InteractionOp struct {
+// interactionRegion represents an interactive region that responds to input.
+type interactionRegion struct {
 	Rect  layout.Rectangle           // The interactive area (absolute coordinates)
 	Msg   tea.Msg                    // Message to send (static)
 	MsgFn func(tea.MouseMsg) tea.Msg // Optional message factory.

@@ -8,13 +8,13 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
-// Draw represents a content rendering operation.
+// drawCmd represents a content rendering operation.
 // DrawOps are rendered first, sorted by Z-index (lower values render first).
-type Draw struct {
+type drawCmd struct {
 	Rect    layout.Rectangle // The area to draw in
 	Content string           // Rendered ANSI string (from lipgloss, etc.)
 	Z       int              // Z-index for layering (lower = back, higher = front)
-	Options DrawOptions
+	Options drawOptions
 	// Plain marks Content as text without escape sequences, written straight
 	// into cells with Style instead of being parsed.
 	Plain bool
@@ -24,14 +24,14 @@ type Draw struct {
 	From   image.Point
 }
 
-type DrawOptions struct {
+type drawOptions struct {
 	PreserveBackground bool
 }
 
-type DrawOption func(*DrawOptions)
+type DrawOption func(*drawOptions)
 
 func PreserveBackground() DrawOption {
-	return func(opts *DrawOptions) {
+	return func(opts *drawOptions) {
 		opts.PreserveBackground = true
 	}
 }
