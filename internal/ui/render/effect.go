@@ -6,6 +6,7 @@ import (
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
@@ -38,10 +39,10 @@ func (e DimEffect) Apply(buf uv.Screen) {
 func (e DimEffect) GetZ() int { return e.Z }
 
 // HighlightEffect applies a highlight style by changing the background color.
-// Extracts the background color from the lipgloss.Style and applies it to cells.
+// Extracts the background color from the style and applies it to cells.
 type HighlightEffect struct {
 	Rect  layout.Rectangle
-	Style lipgloss.Style
+	Style style.Style
 	Z     int
 	Force bool
 }
@@ -73,13 +74,13 @@ func (e HighlightEffect) GetZ() int { return e.Z }
 // to the cells in a rectangle while keeping their colors.
 type AttributesEffect struct {
 	Rect  layout.Rectangle
-	Style lipgloss.Style
+	Style style.Style
 	Z     int
 }
 
 func (e AttributesEffect) Apply(buf uv.Screen) {
-	style := lipglossToStyle(e.Style)
-	if style.Attrs == 0 && style.Underline == 0 {
+	attrs := e.Style.UV()
+	if attrs.Attrs == 0 && attrs.Underline == 0 {
 		return
 	}
 	iterateCells(buf, e.Rect, func(cell *uv.Cell) *uv.Cell {
@@ -87,9 +88,9 @@ func (e AttributesEffect) Apply(buf uv.Screen) {
 			return nil
 		}
 		newCell := cell.Clone()
-		newCell.Style.Attrs |= style.Attrs
-		if style.Underline != 0 {
-			newCell.Style.Underline = style.Underline
+		newCell.Style.Attrs |= attrs.Attrs
+		if attrs.Underline != 0 {
+			newCell.Style.Underline = attrs.Underline
 		}
 		return newCell
 	})
@@ -134,35 +135,6 @@ func toAnsiColor(c color.Color) ansi.Color {
 		}
 		return nil
 	}
-}
-
-func lipglossToStyle(ls lipgloss.Style) uv.Style {
-	var cs uv.Style
-	if _, isNoColor := ls.GetForeground().(lipgloss.NoColor); !isNoColor {
-		cs.Fg = toAnsiColor(ls.GetForeground())
-	}
-	if _, isNoColor := ls.GetBackground().(lipgloss.NoColor); !isNoColor {
-		cs.Bg = toAnsiColor(ls.GetBackground())
-	}
-	if ls.GetBold() {
-		cs.Attrs |= uv.AttrBold
-	}
-	if ls.GetFaint() {
-		cs.Attrs |= uv.AttrFaint
-	}
-	if ls.GetItalic() {
-		cs.Attrs |= uv.AttrItalic
-	}
-	if ls.GetUnderline() {
-		cs.Underline = uv.UnderlineSingle
-	}
-	if ls.GetStrikethrough() {
-		cs.Attrs |= uv.AttrStrikethrough
-	}
-	if ls.GetReverse() {
-		cs.Attrs |= uv.AttrReverse
-	}
-	return cs
 }
 
 // iterateCells iterates over all cells in a rectangle, applies a transformation,

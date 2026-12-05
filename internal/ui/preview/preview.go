@@ -188,7 +188,7 @@ func (m *Model) SetContent(content string) {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	surfaceStyle := theme.DefaultPalette.Get("preview", "", "", false).Lipgloss()
+	surfaceStyle := theme.DefaultPalette.Get("preview", "", "", false)
 	dl.AddFill(box.R, ' ', surfaceStyle, render.ZPreview)
 
 	body := box.R

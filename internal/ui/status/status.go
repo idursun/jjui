@@ -2,6 +2,7 @@ package status
 
 import (
 	"fmt"
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -42,11 +43,12 @@ func (m *Model) Update(tea.Msg) tea.Cmd {
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false).Lipgloss()
 	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("status", "", "text", false).Lipgloss()
+	text := theme.DefaultPalette.Get("status", "", "text", false)
+	textStyle := text.Lipgloss()
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
 
 	width := box.R.Dx()
-	dl.AddFill(box.R, ' ', textStyle, 0)
+	dl.AddFill(box.R, ' ', text, 0)
 	// without a mode label, indent by the label's left padding to line up with the prompt label above
 	prefix := textStyle.Render(" ")
 	if m.mode != "" {
@@ -80,7 +82,7 @@ func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, 
 	expandedLines := strings.Split(expandedHelp, "\n")
 	startY := box.R.Min.Y - contentLineCount
 
-	background := lipgloss.NewStyle().Background(textStyle.GetBackground())
+	background := style.Style{}.Background(textStyle.GetBackground())
 	backgroundRect := layout.Rect(box.R.Min.X, startY, width, contentLineCount+1)
 	dl.AddFill(backgroundRect, ' ', background, render.ZExpandedStatus)
 	if startY >= 0 {

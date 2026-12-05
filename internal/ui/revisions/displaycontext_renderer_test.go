@@ -1,6 +1,7 @@
 package revisions
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"os"
 	"strings"
 	"testing"
@@ -172,7 +173,7 @@ func TestDisplayContextRenderer_SingleRowDescriptionOverlay(t *testing.T) {
 	op := describe.NewOperation(ctx, targetRow.Commit)
 
 	r := NewDisplayContextRenderer()
-	r.selectedStyle = lipgloss.NewStyle().Background(lipgloss.Color("4"))
+	r.selectedStyle = style.Style{}.Background(lipgloss.Color("4"))
 
 	width, height := 70, 10
 	dl := render.NewDisplayContext()

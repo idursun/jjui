@@ -2,6 +2,7 @@ package file_view
 
 import (
 	"fmt"
+	"github.com/idursun/jjui/internal/style"
 	"math"
 	"strconv"
 	"strings"
@@ -637,8 +638,8 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 }
 
 func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame) {
-	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true).Lipgloss()
-	matchedStyle := theme.DefaultPalette.Get("file_view", "search", "matched", false).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true)
+	matchedStyle := theme.DefaultPalette.Get("file_view", "search", "matched", false)
 
 	prefixWidth := min(f.gutterWidth, box.R.Dx()/2)
 	m.contentWidth = max(box.R.Dx()-prefixWidth, 1)
@@ -688,13 +689,13 @@ func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame)
 
 // markMatches styles each match of the query in a line drawn into rect,
 // following the horizontal scroll or the wrapped rows.
-func (m *Model) markMatches(dl *render.DisplayContext, rect layout.Rectangle, content string, style lipgloss.Style) {
+func (m *Model) markMatches(dl *render.DisplayContext, rect layout.Rectangle, content string, matched style.Style) {
 	for _, match := range common.MatchRanges(content, m.query) {
 		start, end := ansi.StringWidth(content[:match[0]]), ansi.StringWidth(content[:match[1]])
 		if !m.wrap {
 			start, end = max(start-m.scrollX, 0), min(end-m.scrollX, m.contentWidth)
 			if start < end {
-				dl.AddAttributes(layout.Rect(rect.Min.X+start, rect.Min.Y, end-start, 1), style, 1)
+				dl.AddAttributes(layout.Rect(rect.Min.X+start, rect.Min.Y, end-start, 1), matched, 1)
 			}
 			continue
 		}
@@ -702,7 +703,7 @@ func (m *Model) markMatches(dl *render.DisplayContext, rect layout.Rectangle, co
 			row, x := col/m.contentWidth, col%m.contentWidth
 			width := min(end-col, m.contentWidth-x)
 			if row < rect.Dy() {
-				dl.AddAttributes(layout.Rect(rect.Min.X+x, rect.Min.Y+row, width, 1), style, 1)
+				dl.AddAttributes(layout.Rect(rect.Min.X+x, rect.Min.Y+row, width, 1), matched, 1)
 			}
 			col += width
 		}

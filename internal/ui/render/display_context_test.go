@@ -1,6 +1,7 @@
 package render
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 	"testing"
 
@@ -92,10 +93,10 @@ func TestEffectOp_AppliesWithoutPanic(t *testing.T) {
 	}{
 		{"Dim", func(dl *DisplayContext, rect layout.Rectangle) { dl.AddDim(rect, 0) }},
 		{"Highlight", func(dl *DisplayContext, rect layout.Rectangle) {
-			dl.AddHighlight(rect, lipgloss.NewStyle().Background(lipgloss.Color("4")), 0)
+			dl.AddHighlight(rect, style.Style{}.Background(lipgloss.Color("4")), 0)
 		}},
 		{"Fill", func(dl *DisplayContext, rect layout.Rectangle) {
-			dl.AddFill(rect, 'x', lipgloss.NewStyle(), 0)
+			dl.AddFill(rect, 'x', style.Style{}, 0)
 		}},
 	}
 
@@ -125,7 +126,7 @@ func TestEffectOp_MultipleEffects(t *testing.T) {
 
 	// Apply multiple effects
 	dl.AddDim(layout.Rect(0, 0, 5, 1), 0)
-	dl.AddHighlight(layout.Rect(5, 0, 5, 1), lipgloss.NewStyle().Background(lipgloss.Color("4")), 1)
+	dl.AddHighlight(layout.Rect(5, 0, 5, 1), style.Style{}.Background(lipgloss.Color("4")), 1)
 
 	buf := uv.NewScreenBuffer(15, 1)
 	dl.Render(buf)
@@ -200,7 +201,7 @@ func TestDisplayContext_ForcedPaintWithNoBackgroundDoesNotClearExistingBackgroun
 
 	painted := NewDisplayContext()
 	painted.AddDraw(rect, text, 0)
-	painted.AddPaint(rect, lipgloss.NewStyle().Foreground(lipgloss.Color("2")), 1)
+	painted.AddPaint(rect, style.Style{}.Foreground(lipgloss.Color("2")), 1)
 
 	paintedBuf := uv.NewScreenBuffer(5, 1)
 	painted.Render(paintedBuf)
@@ -211,7 +212,7 @@ func TestDisplayContext_ForcedPaintWithNoBackgroundDoesNotClearExistingBackgroun
 func TestDisplayContext_PreserveBackgroundDrawOptionKeepsFilledBackground(t *testing.T) {
 	dl := NewDisplayContext()
 	rect := layout.Rect(0, 0, 5, 1)
-	fillStyle := lipgloss.NewStyle().Background(lipgloss.Color("1"))
+	fillStyle := style.Style{}.Background(lipgloss.Color("1"))
 	dl.AddFill(rect, ' ', fillStyle, 0)
 	dl.AddDraw(rect, "hello", 1, PreserveBackground())
 
@@ -224,7 +225,7 @@ func TestDisplayContext_PreserveBackgroundDrawOptionKeepsFilledBackground(t *tes
 func TestDisplayContext_PreserveBackgroundDrawOptionKeepsExplicitSourceBackground(t *testing.T) {
 	dl := NewDisplayContext()
 	rect := layout.Rect(0, 0, 5, 1)
-	fillStyle := lipgloss.NewStyle().Background(lipgloss.Color("1"))
+	fillStyle := style.Style{}.Background(lipgloss.Color("1"))
 	text := lipgloss.NewStyle().Background(lipgloss.Color("4")).Render("hello")
 	dl.AddFill(rect, ' ', fillStyle, 0)
 	dl.AddDraw(rect, text, 1, PreserveBackground())
@@ -242,7 +243,7 @@ func TestDisplayContext_HighlightPreservesWideCharacters(t *testing.T) {
 	rect := layout.Rect(0, 0, 4, 1)
 
 	dl.AddDraw(rect, text, 0)
-	dl.AddHighlight(rect, lipgloss.NewStyle().Background(lipgloss.Color("4")), 1)
+	dl.AddHighlight(rect, style.Style{}.Background(lipgloss.Color("4")), 1)
 
 	buf := uv.NewScreenBuffer(4, 1)
 	dl.Render(buf)
@@ -258,7 +259,7 @@ func TestDisplayContext_HighlightPreservesWideCharactersWithExistingBackground(t
 	rect := layout.Rect(0, 0, 28, 1)
 
 	dl.AddDraw(rect, text, 0)
-	dl.AddHighlight(rect, lipgloss.NewStyle().Background(lipgloss.Color("4")), 1)
+	dl.AddHighlight(rect, style.Style{}.Background(lipgloss.Color("4")), 1)
 
 	buf := uv.NewScreenBuffer(28, 1)
 	dl.Render(buf)
@@ -300,7 +301,7 @@ func TestDisplayContext_PassiveCursorDoesNotReplaceCursor(t *testing.T) {
 func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
 	dl := NewDisplayContext()
 	dl.AddDraw(layout.Rect(0, 0, 5, 1), "Old", 1)
-	dl.AddFill(layout.Rect(0, 1, 5, 1), '#', lipgloss.NewStyle(), 0)
+	dl.AddFill(layout.Rect(0, 1, 5, 1), '#', style.Style{}, 0)
 	dl.AddInteraction(layout.Rect(0, 0, 5, 2), "clicked", InteractionClick, 0)
 	dl.SetCursorAt(tea.NewCursor(0, 0), 1, 1)
 	assert.Contains(t, dl.RenderToString(5, 2), "Old")

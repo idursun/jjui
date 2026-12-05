@@ -102,7 +102,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	borderStyle := theme.DefaultPalette.GetBorder("input", "", "border", false, lipgloss.RoundedBorder())
 	textStyle := theme.DefaultPalette.Get("input", "", "text", false).Lipgloss()
 	titleStyle := theme.DefaultPalette.Get("input", "", "title", false).Lipgloss()
-	surfaceStyle := theme.DefaultPalette.Get("input", "", "", false).Lipgloss()
+	surfaceStyle := theme.DefaultPalette.Get("input", "", "", false)
 
 	var rows []string
 	if m.title != "" {

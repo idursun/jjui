@@ -18,17 +18,13 @@ import (
 
 // DisplayContextRenderer renders the revisions list using the DisplayContext approach
 type DisplayContextRenderer struct {
-	listRenderer  *render.ListRenderer
-	textStyle     lipgloss.Style
-	dimmedStyle   lipgloss.Style
-	selectedStyle lipgloss.Style
-	matchedStyle  lipgloss.Style
-	objectStyle   lipgloss.Style
-	checkedStyle  lipgloss.Style
-	// The cell styles of textStyle, selectedStyle and matchedStyle.
-	textCell       style.Style
-	selectedCell   style.Style
-	matchedCell    style.Style
+	listRenderer   *render.ListRenderer
+	textStyle      style.Style
+	dimmedStyle    style.Style
+	selectedStyle  style.Style
+	matchedStyle   style.Style
+	objectStyle    style.Style
+	checkedStyle   style.Style
 	selectionFocus bool
 	// focusedObject is drawn as the terminal cursor on the selected row.
 	focusedObject *textObject
@@ -52,9 +48,9 @@ type itemRenderer struct {
 func (ir *itemRenderer) getSegmentStyleForLine(segment screen.Segment, lineIsHighlightable bool) lipgloss.Style {
 	style := segment.Style
 	if ir.isHighlighted && lineIsHighlightable {
-		style = style.Inherit(ir.renderer.selectedStyle)
+		style = style.Inherit(ir.renderer.selectedStyle.Lipgloss())
 	} else {
-		style = style.Inherit(ir.renderer.textStyle)
+		style = style.Inherit(ir.renderer.textStyle.Lipgloss())
 	}
 	return style
 }
@@ -62,9 +58,9 @@ func (ir *itemRenderer) getSegmentStyleForLine(segment screen.Segment, lineIsHig
 // getSegmentCellForLine is getSegmentStyleForLine as a cell style.
 func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHighlightable bool) style.Style {
 	if ir.isHighlighted && lineIsHighlightable {
-		return segment.Cell.Inherit(ir.renderer.selectedCell)
+		return segment.Cell.Inherit(ir.renderer.selectedStyle)
 	}
-	return segment.Cell.Inherit(ir.renderer.textCell)
+	return segment.Cell.Inherit(ir.renderer.textStyle)
 }
 
 // renderSegmentForLine renders a segment considering whether the line is highlightable.
@@ -76,7 +72,7 @@ func (ir *itemRenderer) renderSegmentForLine(tb *render.TextBuilder, segment *sc
 		return
 	}
 
-	matchCell := baseCell.Inherit(ir.renderer.matchedCell)
+	matchCell := baseCell.Inherit(ir.renderer.matchedStyle)
 	common.SplitByRanges(segment.Text, offset, matches, func(piece string, matched bool) {
 		if matched {
 			tb.StyledCells(piece, matchCell)
@@ -584,8 +580,8 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		tb.Write(content)
 		currentX += render.StringWidth(content)
 	}
-	writeStyled := func(content string, style lipgloss.Style) {
-		tb.Styled(content, style)
+	writeStyled := func(content string, s style.Style) {
+		tb.StyledCells(content, s)
 		currentX += render.StringWidth(content)
 	}
 
@@ -596,7 +592,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		tb.StyledCells(segment.Text, segment.Cell.Inherit(ir.renderer.textCell))
+		tb.StyledCells(segment.Text, segment.Cell.Inherit(ir.renderer.textStyle))
 		currentX += render.StringWidth(segment.Text)
 	}
 
@@ -675,8 +671,9 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 // renderGutter renders just the gutter portion (for embedded operations)
 func (r *DisplayContextRenderer) renderGutter(gutter parser.GraphGutter) string {
 	var result strings.Builder
+	text := r.textStyle.Lipgloss()
 	for _, segment := range gutter.Segments {
-		style := segment.Style.Inherit(r.textStyle)
+		style := segment.Style.Inherit(text)
 		result.WriteString(style.Render(segment.Text))
 	}
 	return result.String()

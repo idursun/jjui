@@ -133,7 +133,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	suggestionsBox, inputBox := area.CutBottom(1)
 
 	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("status", "", "text", false).Lipgloss()
+	text := theme.DefaultPalette.Get("status", "", "text", false)
+	textStyle := text.Lipgloss()
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = textStyle
@@ -147,7 +148,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	label := m.label()
 	labelWidth := len(label) + 2
 	m.input.SetWidth(max(0, inputBox.R.Dx()-labelWidth-1-render.StringWidth(m.input.Prompt)))
-	dl.AddFill(inputBox.R, ' ', textStyle, render.ZFuzzyOverlay-1)
+	dl.AddFill(inputBox.R, ' ', text, render.ZFuzzyOverlay-1)
 	dl.AddDraw(inputBox.R, titleStyle.Width(labelWidth).Render(label)+textStyle.Render(" ")+m.input.View(), render.ZFuzzyOverlay)
 	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, labelWidth+1, 0)
 

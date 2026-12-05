@@ -280,12 +280,13 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	if len(o.rows) == 0 {
 		content := "loading"
 		lineRect := layout.Rect(rect.Min.X, rect.Min.Y, rect.Dx(), 1)
-		dl.AddFill(lineRect, ' ', theme.DefaultPalette.Get("evolog", "", "text", false).Lipgloss(), 0)
+		dl.AddFill(lineRect, ' ', theme.DefaultPalette.Get("evolog", "", "text", false), 0)
 		dl.AddDraw(lineRect, content, 0, render.PreserveBackground())
 		return
 	}
-	textStyle := theme.DefaultPalette.Get("evolog", "", "text", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("evolog", "", "", true).Lipgloss()
+	text := theme.DefaultPalette.Get("evolog", "", "text", false)
+	selected := theme.DefaultPalette.GetBlended("evolog", "", "", true)
+	textStyle, selectedStyle := text.Lipgloss(), selected.Lipgloss()
 
 	totalHeight := 0
 	for _, row := range o.rows {
@@ -300,9 +301,9 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	renderItem := func(dl *render.DisplayContext, index int, itemRect layout.Rectangle) {
 		row := o.rows[index]
 		isItemSelected := index == o.cursor
-		styleOverride := textStyle
+		styleOverride, fill := textStyle, text
 		if isItemSelected {
-			styleOverride = selectedStyle
+			styleOverride, fill = selectedStyle, selected
 		}
 
 		y := itemRect.Min.Y
@@ -317,7 +318,7 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 			}
 			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride))
 			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
-			dl.AddFill(lineRect, ' ', styleOverride, 0)
+			dl.AddFill(lineRect, ' ', fill, 0)
 			dl.AddDraw(lineRect, lineContent, 0, render.PreserveBackground())
 			y++
 		}

@@ -1,6 +1,7 @@
 package flash
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"slices"
 	"strings"
 	"time"
@@ -143,15 +144,15 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		y -= h
 		rect := layout.Rect(area.Max.X-w, y, w, h)
 		dl.AddDraw(rect, content, render.ZOverlay)
-		dl.AddPaint(rect, theme.DefaultPalette.Get("flash", "", "text", false).Lipgloss(), render.ZOverlay)
+		dl.AddPaint(rect, theme.DefaultPalette.Get("flash", "", "text", false), render.ZOverlay)
 	}
 }
 
-func flashBackgroundStyle(err error) lipgloss.Style {
+func flashBackgroundStyle(err error) style.Style {
 	if err != nil {
-		return theme.DefaultPalette.Get("flash", "", "error", false).Lipgloss()
+		return theme.DefaultPalette.Get("flash", "", "error", false)
 	}
-	return theme.DefaultPalette.Get("flash", "", "success", false).Lipgloss()
+	return theme.DefaultPalette.Get("flash", "", "success", false)
 }
 
 func (m *Model) removeLiveMessageByID(id uint64) bool {

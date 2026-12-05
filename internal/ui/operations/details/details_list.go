@@ -1,6 +1,7 @@
 package details
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 	"unicode/utf8"
 
@@ -211,7 +212,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 		if !isSelected {
 			baseStyle = baseStyle.Background(textStyle.GetBackground())
 		}
-		background := lipgloss.NewStyle().Background(baseStyle.GetBackground())
+		background := style.Style{}.Background(baseStyle.GetBackground())
 		dl.AddFill(rect, ' ', background, 0)
 		if isSelected {
 			cursor := tea.NewCursor(0, 0)

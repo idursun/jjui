@@ -85,7 +85,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dl.AddBackdrop(box.R, render.ZPassword-1)
 	borderStyle := theme.DefaultPalette.GetBorder("password", "", "border", false, lipgloss.NormalBorder()).Padding(1)
-	surfaceStyle := theme.DefaultPalette.Get("password", "", "", false).Lipgloss()
+	surfaceStyle := theme.DefaultPalette.Get("password", "", "", false)
 	ps := m.textInput.Styles()
 	ps.Focused.Prompt = theme.DefaultPalette.Get("password", "", "title", false).Lipgloss()
 	ps.Blurred.Prompt = theme.DefaultPalette.Get("password", "", "title", false).Lipgloss()

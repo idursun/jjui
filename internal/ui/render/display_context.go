@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
@@ -87,14 +87,14 @@ func (dl *DisplayContext) AddCells(rect layout.Rectangle, text string, style uv.
 }
 
 // AddFill fills a rectangle with the provided rune and style.
-func (dl *DisplayContext) AddFill(rect layout.Rectangle, ch rune, style lipgloss.Style, z int) {
+func (dl *DisplayContext) AddFill(rect layout.Rectangle, ch rune, s style.Style, z int) {
 	if rect.Dx() <= 0 || rect.Dy() <= 0 {
 		return
 	}
 	dl.AddEffect(FillEffect{
 		Rect:  rect,
 		Char:  ch,
-		Style: lipglossToStyle(style),
+		Style: s.UV(),
 		Z:     z,
 	})
 }
@@ -115,18 +115,18 @@ func (dl *DisplayContext) AddDim(rect layout.Rectangle, z int) {
 }
 
 // AddHighlight adds a HighlightEffect.
-func (dl *DisplayContext) AddHighlight(rect layout.Rectangle, style lipgloss.Style, z int) {
-	dl.AddEffect(HighlightEffect{Rect: rect, Style: style, Z: z})
+func (dl *DisplayContext) AddHighlight(rect layout.Rectangle, s style.Style, z int) {
+	dl.AddEffect(HighlightEffect{Rect: rect, Style: s, Z: z})
 }
 
 // AddPaint adds a HighlightEffect with Force enabled, overriding existing background colors.
-func (dl *DisplayContext) AddPaint(rect layout.Rectangle, style lipgloss.Style, z int) {
-	dl.AddEffect(HighlightEffect{Rect: rect, Style: style, Z: z, Force: true})
+func (dl *DisplayContext) AddPaint(rect layout.Rectangle, s style.Style, z int) {
+	dl.AddEffect(HighlightEffect{Rect: rect, Style: s, Z: z, Force: true})
 }
 
 // AddAttributes adds an AttributesEffect.
-func (dl *DisplayContext) AddAttributes(rect layout.Rectangle, style lipgloss.Style, z int) {
-	dl.AddEffect(AttributesEffect{Rect: rect, Style: style, Z: z})
+func (dl *DisplayContext) AddAttributes(rect layout.Rectangle, s style.Style, z int) {
+	dl.AddEffect(AttributesEffect{Rect: rect, Style: s, Z: z})
 }
 
 // AddInteraction adds an InteractionOp to the display context.

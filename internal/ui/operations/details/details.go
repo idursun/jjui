@@ -2,6 +2,7 @@ package details
 
 import (
 	"fmt"
+	"github.com/idursun/jjui/internal/style"
 	"strconv"
 	"strings"
 
@@ -358,7 +359,7 @@ func (s *Operation) selectedFile(file jj.FileName) context.SelectedFile {
 
 func (s *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
-	background := lipgloss.NewStyle().Background(textStyle.GetBackground())
+	background := style.Style{}.Background(textStyle.GetBackground())
 	dl.AddFill(rect, ' ', background, 0)
 	s.renderIntoRect(dl, rect)
 }

@@ -17,7 +17,6 @@ import (
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
-	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -1524,20 +1523,17 @@ func (m *Model) highlightChanges() {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true).Lipgloss()
-	matchedStyle := theme.DefaultPalette.Get("revisions", "", "matched", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false)
+	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("revisions", "", "", true)
+	matchedStyle := theme.DefaultPalette.Get("revisions", "", "matched", false)
 
 	m.displayContextRenderer.textStyle = textStyle
 	m.displayContextRenderer.dimmedStyle = dimmedStyle
 	m.displayContextRenderer.selectedStyle = selectedStyle
 	m.displayContextRenderer.matchedStyle = matchedStyle
-	m.displayContextRenderer.textCell = style.FromLipgloss(textStyle)
-	m.displayContextRenderer.selectedCell = style.FromLipgloss(selectedStyle)
-	m.displayContextRenderer.matchedCell = style.FromLipgloss(matchedStyle)
-	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true).Lipgloss()
-	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Lipgloss()
+	m.displayContextRenderer.objectStyle = theme.DefaultPalette.Get("revisions", "", "object", true)
+	m.displayContextRenderer.checkedStyle = theme.DefaultPalette.Get("revisions", "", "checked", false)
 
 	dl.AddInteraction(box.R, PaneClickedMsg{}, render.InteractionClick, -1)
 

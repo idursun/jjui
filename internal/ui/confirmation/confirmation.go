@@ -1,6 +1,7 @@
 package confirmation
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	"charm.land/bubbles/v2/key"
@@ -227,7 +228,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	background := lipgloss.NewStyle().Background(m.Styles.Text.GetBackground())
+	background := style.Style{}.Background(m.Styles.Text.GetBackground())
 	dl.AddFill(contentRect, ' ', background, z+1)
 
 	tb := dl.Text(contentRect.Min.X, contentRect.Min.Y, z+2)

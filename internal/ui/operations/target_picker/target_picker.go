@@ -182,7 +182,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 
 	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true)
 	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true).Lipgloss()
 	borderStyle := theme.DefaultPalette.GetBorder("picker", "", "border", false, lipgloss.NormalBorder())
 	textStyle := theme.DefaultPalette.Get("picker", "", "text", false).Lipgloss()

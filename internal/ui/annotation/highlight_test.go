@@ -1,6 +1,7 @@
 package annotation
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strconv"
 	"testing"
 
@@ -27,7 +28,7 @@ func TestChangedWordBackgroundPreservesSyntaxForeground(t *testing.T) {
 
 	render.HighlightEffect{
 		Rect:  layout.Rect(0, 0, 12, 1),
-		Style: lipgloss.NewStyle().Background(lipgloss.Color("52")),
+		Style: style.Style{}.Background(lipgloss.Color("52")),
 	}.Apply(buffer)
 
 	plainCell := buffer.CellAt(0, 0)

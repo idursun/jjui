@@ -229,7 +229,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	titleStyle := theme.DefaultPalette.Get("help", "", "title", false).Lipgloss()
 	headingStyle := titleStyle
 	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("help", "", "dimmed", false).Lipgloss()
+	dimmed := theme.DefaultPalette.Get("help", "", "dimmed", false)
+	dimmedStyle := dimmed.Lipgloss()
 	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Lipgloss().Inherit(dimmedStyle)
 
 	inputStyles := m.input.Styles()
@@ -255,7 +256,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 	surfaceRect := contentBox.R
-	dl.AddFill(surfaceRect, ' ', dimmedStyle, render.ZMenuContent)
+	dl.AddFill(surfaceRect, ' ', dimmed, render.ZMenuContent)
 
 	borderBase := lipgloss.NewStyle().Width(contentBox.R.Dx()).Height(contentBox.R.Dy()).Render("")
 	dl.AddDraw(frame.R, borderStyle.Render(borderBase), render.ZMenuBorder)
@@ -301,7 +302,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		rect := layout.Rect(contentBox.R.Min.X, y, contentBox.R.Dx(), 1)
 		dl.AddDraw(rect, line, render.ZMenuContent)
 	}
-	dl.AddPaint(surfaceRect, dimmedStyle, render.ZMenuContent)
+	dl.AddPaint(surfaceRect, dimmed, render.ZMenuContent)
 }
 
 func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descStyle lipgloss.Style) []string {

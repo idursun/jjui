@@ -125,7 +125,7 @@ func (r *annotationRenderer) Render(
 		r.displayCache.valid = false
 	}
 
-	surface := theme.DefaultPalette.Get("annotation", "", "", false).Lipgloss()
+	surface := theme.DefaultPalette.Get("annotation", "", "", false)
 	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false).Lipgloss()
 	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false).Lipgloss()
 	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
@@ -145,7 +145,7 @@ func (r *annotationRenderer) Render(
 	lines, editorStart := r.buildDisplayLines(state, bodyBox.R.Dx())
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
 
-	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true).Lipgloss()
+	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true)
 	contrast := render.NewHighlightContrast(surface.GetBackground(), state.terminalBackground, state.terminalPalette, dark)
 	selectedStart, selectedEnd := state.selectedRange()
 	cursorY := -1
@@ -438,13 +438,13 @@ func (r *annotationRenderer) renderPatchLine(
 		content = metadataStyle.Render(content)
 	case lineAdded:
 		if line.PairContent != "" {
-			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord)
+			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord.Lipgloss())
 		} else {
 			content = r.highlighter.render(path, content)
 		}
 	case lineRemoved:
 		if line.PairContent != "" {
-			content = r.highlighter.renderChanged(path, content, line.PairContent, deletedWord)
+			content = r.highlighter.renderChanged(path, content, line.PairContent, deletedWord.Lipgloss())
 		} else {
 			content = r.highlighter.render(path, content)
 		}
@@ -472,7 +472,7 @@ func (r *annotationRenderer) renderPatchLine(
 	return lines
 }
 
-func diffBackgroundStyle(role string, blendRatio float64) lipgloss.Style {
+func diffBackgroundStyle(role string, blendRatio float64) style.Style {
 	foreground := theme.DefaultPalette.Get("", "", role, false).GetForeground()
 	background := style.Style{}.Background(foreground)
 	return theme.DefaultPalette.BlendBackgroundCustom(
@@ -480,7 +480,7 @@ func diffBackgroundStyle(role string, blendRatio float64) lipgloss.Style {
 		"annotation",
 		"",
 		blendRatio,
-	).Lipgloss()
+	)
 }
 
 func (r *annotationRenderer) contentSegments(

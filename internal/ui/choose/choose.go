@@ -231,19 +231,20 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 
 	borderStyle := theme.DefaultPalette.GetBorder("choose", "", "border", false, lipgloss.RoundedBorder())
-	surfaceStyle := theme.DefaultPalette.Get("choose", "", "", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("choose", "", "text", false).Lipgloss()
-	titleStyle := theme.DefaultPalette.Get("choose", "", "title", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("choose", "", "", true).Lipgloss()
-	inputStyle := theme.DefaultPalette.Get("choose", "", "input", false).Lipgloss()
+	surfaceStyle := theme.DefaultPalette.Get("choose", "", "", false)
+	textStyle := theme.DefaultPalette.Get("choose", "", "text", false)
+	titleStyle := theme.DefaultPalette.Get("choose", "", "title", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("choose", "", "", true)
+	inputStyle := theme.DefaultPalette.Get("choose", "", "input", false)
+	inputLipgloss := inputStyle.Lipgloss()
 
 	inputStyles := m.input.Styles()
-	inputStyles.Focused.Text = inputStyle
-	inputStyles.Focused.Prompt = inputStyle
-	inputStyles.Focused.Placeholder = inputStyle
-	inputStyles.Blurred.Text = inputStyle
-	inputStyles.Blurred.Prompt = inputStyle
-	inputStyles.Blurred.Placeholder = inputStyle
+	inputStyles.Focused.Text = inputLipgloss
+	inputStyles.Focused.Prompt = inputLipgloss
+	inputStyles.Focused.Placeholder = inputLipgloss
+	inputStyles.Blurred.Text = inputLipgloss
+	inputStyles.Blurred.Prompt = inputLipgloss
+	inputStyles.Blurred.Placeholder = inputLipgloss
 	m.input.SetStyles(inputStyles)
 
 	maxContentWidth := max(box.R.Dx()-2, 0)
@@ -311,14 +312,14 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if titleHeight > 0 {
 		var titleBox layout.Box
 		titleBox, listBox = contentBox.CutTop(1)
-		dl.AddDraw(titleBox.R, titleStyle.Render(m.title), render.ZMenuContent)
+		dl.AddDraw(titleBox.R, titleStyle.Lipgloss().Render(m.title), render.ZMenuContent)
 		dl.AddPaint(titleBox.R, titleStyle, render.ZMenuContent)
 	}
 
 	if inputHeight > 0 {
 		var inputBox layout.Box
 		inputBox, listBox = listBox.CutTop(1)
-		dl.AddDraw(inputBox.R, inputStyle.Render(m.input.View()), render.ZMenuContent)
+		dl.AddDraw(inputBox.R, inputLipgloss.Render(m.input.View()), render.ZMenuContent)
 		dl.AddPaint(inputBox.R, inputStyle, render.ZMenuContent)
 		dl.SetCursorInRect(m.input.Cursor(), inputBox.R, 0, 0)
 	}
@@ -347,7 +348,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			if m.ordered && index < 9 {
 				label = fmt.Sprintf("%d. %s", index+1, label)
 			}
-			line := style.Padding(0, 1).Width(rect.Dx()).Render(label)
+			line := style.Lipgloss().Padding(0, 1).Width(rect.Dx()).Render(label)
 			dl.AddDraw(rect, line, render.ZMenuContent)
 			dl.AddPaint(rect, style, render.ZMenuContent)
 		},

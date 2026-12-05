@@ -456,8 +456,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	overlayWidth := box.R.Dx()
 	outerBox := layout.NewBox(layout.Rect(box.R.Min.X, box.R.Max.Y, overlayWidth, overlayHeight))
 	// Fill the background to prevent underlying content from showing through
-	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false).Lipgloss(), render.ZRevsetOverlay-1)
-	completionSelected := theme.DefaultPalette.GetBlended("revset", "completion", "", true).Lipgloss()
+	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false), render.ZRevsetOverlay-1)
+	completionSelected := theme.DefaultPalette.GetBlended("revset", "completion", "", true)
 	m.listRenderer.Render(
 		dl,
 		outerBox,
@@ -477,21 +477,21 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 			item := items[index]
 
-			ts := getStyle("revset", "completion", "text", isSelected).Lipgloss()
-			ms := getStyle("revset", "completion", "matched", isSelected).Lipgloss()
-			ds := getStyle("revset", "completion", "dimmed", isSelected).Lipgloss()
+			ts := getStyle("revset", "completion", "text", isSelected)
+			ms := getStyle("revset", "completion", "matched", isSelected)
+			ds := getStyle("revset", "completion", "dimmed", isSelected)
 
 			if isSelected {
 				dl.AddFill(rect, ' ', completionSelected, render.ZRevsetOverlay-1)
 			}
 
 			tb := dl.Text(rect.Min.X, rect.Min.Y, render.ZRevsetOverlay)
-			pillStyle := ds.Width(pillWidth).Align(lipgloss.Right)
+			pillStyle := ds.Lipgloss().Width(pillWidth).Align(lipgloss.Right)
 			tb.Styled(pillLabel(item.Kind), pillStyle)
-			tb.Styled(" ", ts)
-			tb.Styled(item.MatchedPart, ms)
-			tb.Styled(item.RestPart, ts)
-			tb.Styled(" ", ts)
+			tb.StyledCells(" ", ts)
+			tb.StyledCells(item.MatchedPart, ms)
+			tb.StyledCells(item.RestPart, ts)
+			tb.StyledCells(" ", ts)
 
 			if item.SignatureHelp != "" && item.Kind != KindHistory {
 				sigDisplay := item.SignatureHelp
@@ -500,7 +500,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				} else if _, after, ok := strings.Cut(sigDisplay, ":"); ok {
 					sigDisplay = strings.TrimSpace(after)
 				}
-				tb.Styled(sigDisplay, ds)
+				tb.StyledCells(sigDisplay, ds)
 			}
 			tb.Done()
 			if isSelected {
