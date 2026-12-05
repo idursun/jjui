@@ -301,7 +301,7 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		v.confirm = confirmation.New(
 			[]string{"Remove remote " + remote + " and forget its bookmarks?"},
-			confirmation.WithZIndex(render.ZDialogs),
+			confirmation.WithZIndex(common.ZDialogs),
 			confirmation.WithOption("Yes", func() tea.Msg { return removeRemoteMsg{name: remote} }, key.NewBinding(key.WithKeys("y"), key.WithHelp("y", "yes"))),
 			confirmation.WithOption("No", confirmation.Close, key.NewBinding(key.WithKeys("n", "esc"), key.WithHelp("n/esc", "no"))),
 		)
@@ -446,7 +446,7 @@ func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 	textStyle := theme.DefaultPalette.Get("revset", "", "text", false)
 	dimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false)
 
-	tb := dl.Text(box.R.Min.X, box.R.Min.Y, render.ZFuzzyInput)
+	tb := dl.Text(box.R.Min.X, box.R.Min.Y, common.ZFuzzyInput)
 	tb.Styled("remote: ", titleStyle)
 	for i, remote := range v.remotes {
 		if i == v.remoteIdx && v.renaming {

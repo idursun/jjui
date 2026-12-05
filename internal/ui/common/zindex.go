@@ -1,4 +1,4 @@
-package render
+package common
 
 // Z-index constants for layered rendering. Higher values render on top.
 // Components should use these named constants instead of magic numbers.

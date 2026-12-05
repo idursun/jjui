@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/idursun/jjui/internal/ui/common"
+
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/idursun/jjui/internal/config"
@@ -184,7 +186,7 @@ func TestCommandHistory_SwallowsClicksOutsideItems(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	// A view below the history that would react to clicks.
-	dl.AddInteraction(layout.Rect(0, 0, 60, 12), "below", render.InteractionClick, render.ZBase)
+	dl.AddInteraction(layout.Rect(0, 0, 60, 12), "below", render.InteractionClick, common.ZBase)
 	history.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 60, 12)))
 
 	msg, handled := dl.ProcessMouseEvent(tea.MouseClickMsg{X: 0, Y: 0, Button: tea.MouseLeft})

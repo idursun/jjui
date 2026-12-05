@@ -63,7 +63,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	sx := box.R.Min.X + max((pw-w)/2, 0)
 	sy := box.R.Min.Y + max((ph-h)/2, 0)
 	frame := layout.Rect(sx, sy, w, h)
-	dl.AddBackdrop(box.R, render.ZDialogs-1)
+	dl.AddBackdrop(box.R, common.ZDialogs-1)
 	m.confirmation.ViewRect(dl, layout.Box{R: frame})
 }
 
@@ -73,7 +73,7 @@ func NewModel(context *context.MainContext) *Model {
 	model := confirmation.New(
 		[]string{lastOperation, "Are you sure you want to redo last change?"},
 		confirmation.WithStyleScope("redo"),
-		confirmation.WithZIndex(render.ZDialogs),
+		confirmation.WithZIndex(common.ZDialogs),
 		confirmation.WithOption("Yes", context.RunCommand(jj.Redo(), common.Refresh, common.Close), key.NewBinding(key.WithKeys("y"), key.WithHelp("y", "yes"))),
 		confirmation.WithOption("No", common.Close, key.NewBinding(key.WithKeys("n", "esc"), key.WithHelp("n/esc", "no"))),
 	)

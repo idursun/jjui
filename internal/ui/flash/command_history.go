@@ -106,8 +106,8 @@ func (m *CommandHistoryModel) ViewRect(dl *render.DisplayContext, box layout.Box
 	y := area.Max.Y
 	maxWidth := area.Dx() - 4
 
-	dl.AddDim(rest.R, render.ZOverlay)
-	dl.AddBackdrop(rest.R, render.ZOverlay-1)
+	dl.AddDim(rest.R, common.ZOverlay)
+	dl.AddBackdrop(rest.R, common.ZOverlay-1)
 
 	for _, item := range m.renderedItems(maxWidth, area.Dy()) {
 		y -= item.h
@@ -116,9 +116,9 @@ func (m *CommandHistoryModel) ViewRect(dl *render.DisplayContext, box layout.Box
 		if item.index == m.selectedIndex {
 			surfaceStyle = flashBackgroundStyle(m.items[item.index].Err)
 		}
-		dl.AddFill(rect, ' ', surfaceStyle, render.ZOverlay)
-		dl.AddDraw(rect, item.content, render.ZOverlay, render.PreserveBackground())
-		dl.AddInteraction(rect, selectHistoryItemMsg{index: item.index}, render.InteractionClick, render.ZOverlay)
+		dl.AddFill(rect, ' ', surfaceStyle, common.ZOverlay)
+		dl.AddDraw(rect, item.content, common.ZOverlay, render.PreserveBackground())
+		dl.AddInteraction(rect, selectHistoryItemMsg{index: item.index}, render.InteractionClick, common.ZOverlay)
 	}
 }
 

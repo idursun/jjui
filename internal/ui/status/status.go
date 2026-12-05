@@ -84,13 +84,13 @@ func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, 
 
 	background := style.Style{}.Background(textStyle.GetBackground())
 	backgroundRect := layout.Rect(box.R.Min.X, startY, width, contentLineCount+1)
-	dl.AddFill(backgroundRect, ' ', background, render.ZExpandedStatus)
+	dl.AddFill(backgroundRect, ' ', background, common.ZExpandedStatus)
 	if startY >= 0 {
 		borderRect := layout.Rect(box.R.Min.X, startY, width, 1)
-		dl.AddDraw(borderRect, dimmedStyle.Render(strings.Repeat("─", max(0, width))), render.ZExpandedStatus)
+		dl.AddDraw(borderRect, dimmedStyle.Render(strings.Repeat("─", max(0, width))), common.ZExpandedStatus)
 	}
 	m.renderExpandedStatusContent(dl, box, width, startY, expandedLines, textStyle)
-	dl.AddPaint(backgroundRect, background, render.ZExpandedStatus)
+	dl.AddPaint(backgroundRect, background, common.ZExpandedStatus)
 }
 
 // renderExpandedStatusContent draws each line below the top border, with a
@@ -111,7 +111,7 @@ func (m *Model) renderExpandedStatusContent(dl *render.DisplayContext, box layou
 
 		contentLine := textStyle.Render(paddedLine)
 		contentRect := layout.Rect(box.R.Min.X, y, width, 1)
-		dl.AddDraw(contentRect, contentLine, render.ZExpandedStatus)
+		dl.AddDraw(contentRect, contentLine, common.ZExpandedStatus)
 	}
 }
 

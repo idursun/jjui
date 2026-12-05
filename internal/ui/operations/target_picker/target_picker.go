@@ -103,7 +103,7 @@ func NewModel(ctx *context.MainContext, payload any, sources ...source.Source) *
 		payload:             payload,
 		sources:             sources,
 	}
-	m.listRenderer.Z = render.ZMenuContent
+	m.listRenderer.Z = common.ZMenuContent
 	return m
 }
 
@@ -193,8 +193,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	centeredBox := box.Center(maxW, maxH)
 
 	frame := centeredBox
-	dl.AddBackdrop(box.R, render.ZMenuBorder-1)
-	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, render.ZMenuBorder)
+	dl.AddBackdrop(box.R, common.ZMenuBorder-1)
+	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, common.ZMenuBorder)
 	centeredBox = centeredBox.Inset(1)
 
 	inputBox, listBox := centeredBox.CutTop(1)
@@ -207,7 +207,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	tis.Blurred.Text = textStyle.Lipgloss()
 	m.input.SetStyles(tis)
 
-	dl.AddDraw(inputBox.R, m.input.View(), render.ZMenuContent)
+	dl.AddDraw(inputBox.R, m.input.View(), common.ZMenuContent)
 	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, 0, 0)
 
 	m.listRenderer.Render(
@@ -235,20 +235,20 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			matchStyle := getStyle("picker", "", "matched", isSelected).Lipgloss()
 			if isSelected {
 				lineStyle = selectedTextStyle
-				dl.AddFill(rect, ' ', selectedStyle, render.ZMenuContent-1)
+				dl.AddFill(rect, ' ', selectedStyle, common.ZMenuContent-1)
 			} else {
 				matchStyle = matchStyle.Inherit(lineStyle.Lipgloss())
 			}
 			pillText := m.renderPill(item.Kind, pillStyle)
 			pillRect := layout.Rect(rect.Min.X, y, pillWidth, 1)
-			dl.AddDraw(pillRect, pillText, render.ZMenuContent)
+			dl.AddDraw(pillRect, pillText, common.ZMenuContent)
 
 			nameContent := fuzzy_search.HighlightMatched(item.Name, match, lineStyle.Lipgloss(), matchStyle)
 			nameX := rect.Min.X + pillWidth + 1
 			nameWidth := min(lipgloss.Width(nameContent), rect.Dx()-pillWidth-1)
 			if nameWidth > 0 {
 				nameRect := layout.Rect(nameX, y, nameWidth, 1)
-				dl.AddDraw(nameRect, nameContent, render.ZMenuContent)
+				dl.AddDraw(nameRect, nameContent, common.ZMenuContent)
 			}
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return itemClickedMsg{index: index} },

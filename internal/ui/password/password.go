@@ -83,7 +83,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	dl.AddBackdrop(box.R, render.ZPassword-1)
+	dl.AddBackdrop(box.R, common.ZPassword-1)
 	borderStyle := theme.DefaultPalette.GetBorder("password", "", "border", false, lipgloss.NormalBorder()).Padding(1)
 	surfaceStyle := theme.DefaultPalette.Get("password", "", "", false)
 	ps := m.textInput.Styles()
@@ -93,8 +93,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	v := borderStyle.Width(max(box.R.Dx()-2, 0)).Render(m.textInput.View())
 	box = box.Center(lipgloss.Size(v))
-	dl.AddFill(box.R, ' ', surfaceStyle, render.ZPassword)
-	dl.AddDraw(box.R, v, render.ZPassword)
-	dl.AddPaint(box.R, surfaceStyle, render.ZPassword)
+	dl.AddFill(box.R, ' ', surfaceStyle, common.ZPassword)
+	dl.AddDraw(box.R, v, common.ZPassword)
+	dl.AddPaint(box.R, surfaceStyle, common.ZPassword)
 	dl.SetCursorInRect(m.textInput.Cursor(), box.R, 2, 2)
 }

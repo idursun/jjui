@@ -189,21 +189,21 @@ func (m *Model) SetContent(content string) {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	surfaceStyle := theme.DefaultPalette.Get("preview", "", "", false)
-	dl.AddFill(box.R, ' ', surfaceStyle, render.ZPreview)
+	dl.AddFill(box.R, ' ', surfaceStyle, common.ZPreview)
 
 	body := box.R
 	if m.commandLine != "" && box.R.Dy() > 1 {
 		dimmed := theme.DefaultPalette.Get("preview", "", "dimmed", false)
 		line := ansi.Truncate(m.commandLine, box.R.Dx(), "")
-		dl.AddDraw(layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), 1), dimmed.Lipgloss().Render(line), render.ZPreview, render.PreserveBackground())
+		dl.AddDraw(layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), 1), dimmed.Lipgloss().Render(line), common.ZPreview, render.PreserveBackground())
 		body = layout.Rect(box.R.Min.X, box.R.Min.Y+1, box.R.Dx(), box.R.Dy()-1)
 	}
 	m.view.SetWidth(body.Dx())
 	m.view.SetHeight(body.Dy())
-	dl.AddDraw(body, m.view.View(), render.ZPreview, render.PreserveBackground())
+	dl.AddDraw(body, m.view.View(), common.ZPreview, render.PreserveBackground())
 
 	scrollRect := layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), box.R.Dy())
-	dl.AddInteractionFn(scrollRect, newScrollMsg, render.InteractionScroll, render.ZPreview)
+	dl.AddInteractionFn(scrollRect, newScrollMsg, render.InteractionScroll, common.ZPreview)
 }
 
 func (m *Model) reset() {

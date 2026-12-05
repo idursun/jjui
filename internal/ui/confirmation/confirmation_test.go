@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/idursun/jjui/internal/ui/common"
+
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -147,7 +149,7 @@ func TestViewRect_DefaultRendersAtZBase(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	box := layout.Box{R: layout.Rect(0, 0, 50, 20)}
-	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), render.ZPreview)
+	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
 	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
@@ -156,11 +158,11 @@ func TestViewRect_DefaultRendersAtZBase(t *testing.T) {
 }
 
 func TestWithZIndex_RendersAtSpecifiedZIndex(t *testing.T) {
-	model := New([]string{"Test message"}, WithZIndex(render.ZDialogs))
+	model := New([]string{"Test message"}, WithZIndex(common.ZDialogs))
 
 	dl := render.NewDisplayContext()
 	box := layout.Box{R: layout.Rect(0, 0, 50, 20)}
-	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), render.ZPreview)
+	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
 	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())

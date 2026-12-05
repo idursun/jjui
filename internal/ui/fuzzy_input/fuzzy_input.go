@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/idursun/jjui/internal/ui/common"
+
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/config"
@@ -179,11 +181,11 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	height := listHeight + 1
 	rect := layout.Rect(box.R.Min.X, box.R.Max.Y-height, box.R.Dx(), height)
-	dl.AddFill(rect, ' ', background, render.ZFuzzyOverlay-1)
+	dl.AddFill(rect, ' ', background, common.ZFuzzyOverlay-1)
 
 	titleBox, listBox := layout.NewBox(rect).CutTop(1)
 	title := "  " + strconv.Itoa(len(fzf.matches)) + " of " + strconv.Itoa(fzf.Len()) + " elements in history "
-	dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, render.ZFuzzyOverlay).Styled(title, titleStyle).Done()
+	dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, common.ZFuzzyOverlay).Styled(title, titleStyle).Done()
 
 	// the list renders top-down, so row i shows match n-1-i
 	fzf.listRenderer.Render(
@@ -204,7 +206,7 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				marker, lineStyle, matchStyle = "◆", selectedStyle, titleStyle
 			}
 			entry := fuzzy_search.HighlightMatched(fzf.String(match.Index), match, lineStyle.Lipgloss(), matchStyle.Lipgloss())
-			dl.AddDraw(r, titleLipgloss.Render(marker)+" "+entry, render.ZFuzzyOverlay)
+			dl.AddDraw(r, titleLipgloss.Render(marker)+" "+entry, common.ZFuzzyOverlay)
 		},
 		func(row int, _ tea.Mouse) tea.Msg { return ItemClickedMsg{Index: n - 1 - row} },
 	)
@@ -228,6 +230,6 @@ func New(input *textinput.Model, suggestions []string) *Model {
 		suggestMode:  suggestMode,
 		listRenderer: render.NewListRenderer(newItemScrollMsg),
 	}
-	fzf.listRenderer.Z = render.ZFuzzyOverlay
+	fzf.listRenderer.Z = common.ZFuzzyOverlay
 	return fzf
 }

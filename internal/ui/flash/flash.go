@@ -1,10 +1,11 @@
 package flash
 
 import (
-	"github.com/idursun/jjui/internal/style"
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/idursun/jjui/internal/style"
 
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
@@ -135,16 +136,16 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		w, h := lipgloss.Size(content)
 		y -= h
 		rect := layout.Rect(area.Max.X-w, y, w, h)
-		dl.AddDraw(rect, content, render.ZOverlay)
-		dl.AddPaint(rect, flashBackgroundStyle(message.error), render.ZOverlay)
+		dl.AddDraw(rect, content, common.ZOverlay)
+		dl.AddPaint(rect, flashBackgroundStyle(message.error), common.ZOverlay)
 	}
 	for _, cmd := range m.pendingCommands {
 		content := m.renderer.RenderRunningCommand(cmd, m.spinner.View(), maxWidth)
 		w, h := lipgloss.Size(content)
 		y -= h
 		rect := layout.Rect(area.Max.X-w, y, w, h)
-		dl.AddDraw(rect, content, render.ZOverlay)
-		dl.AddPaint(rect, theme.DefaultPalette.Get("flash", "", "text", false), render.ZOverlay)
+		dl.AddDraw(rect, content, common.ZOverlay)
+		dl.AddPaint(rect, theme.DefaultPalette.Get("flash", "", "text", false), common.ZOverlay)
 	}
 }
 

@@ -75,7 +75,7 @@ func (s *SplitRenderer) renderBoth(
 			dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
 			drawRect, content := separatorContent(sepRect, s.vertical)
 			if drawRect.Dx() > 0 && drawRect.Dy() > 0 && content != "" {
-				dl.AddDraw(drawRect, content, render.ZPreview)
+				dl.AddDraw(drawRect, content, common.ZPreview)
 			}
 			return
 		}
@@ -109,7 +109,7 @@ func (s *SplitRenderer) renderBoth(
 		dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
 		drawRect, content := separatorContent(sepRect, s.vertical)
 		if drawRect.Dx() > 0 && drawRect.Dy() > 0 && content != "" {
-			dl.AddDraw(drawRect, content, render.ZPreview)
+			dl.AddDraw(drawRect, content, common.ZPreview)
 		}
 		return
 	}

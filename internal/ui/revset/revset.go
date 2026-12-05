@@ -392,7 +392,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	textStyle := theme.DefaultPalette.Get("revset", "", "text", false)
 	completionDimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false)
 
-	tb := dl.Text(box.R.Min.X, box.R.Min.Y, render.ZFuzzyInput)
+	tb := dl.Text(box.R.Min.X, box.R.Min.Y, common.ZFuzzyInput)
 	tb.Styled("revset: ", titleStyle)
 	if m.editing {
 		// Only render the text input part, not the completions from autoComplete.View()
@@ -419,7 +419,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if len(location) > 0 {
 		width := render.StringWidth(string(location))
 		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false)
-		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Lipgloss().Render(string(location)), render.ZFuzzyInput)
+		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Lipgloss().Render(string(location)), common.ZFuzzyInput)
 	}
 
 	if !m.editing {
@@ -438,7 +438,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		if m.autoComplete.Value() != "" {
 			noSuggestionsRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
 			noSuggestionsText := completionDimmed.Lipgloss().Render("No suggestions")
-			dl.AddDraw(noSuggestionsRect, noSuggestionsText, render.ZRevsetOverlay)
+			dl.AddDraw(noSuggestionsRect, noSuggestionsText, common.ZRevsetOverlay)
 		}
 		return
 	}
@@ -447,7 +447,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if len(items) == 0 && signatureHelp != "" {
 		sigRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
 		sigText := completionDimmed.Lipgloss().Render(signatureHelp)
-		dl.AddDraw(sigRect, sigText, render.ZRevsetOverlay)
+		dl.AddDraw(sigRect, sigText, common.ZRevsetOverlay)
 		return
 	}
 
@@ -456,7 +456,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	overlayWidth := box.R.Dx()
 	outerBox := layout.NewBox(layout.Rect(box.R.Min.X, box.R.Max.Y, overlayWidth, overlayHeight))
 	// Fill the background to prevent underlying content from showing through
-	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false), render.ZRevsetOverlay-1)
+	dl.AddFill(outerBox.R, ' ', theme.DefaultPalette.Get("revset", "completion", "", false), common.ZRevsetOverlay-1)
 	completionSelected := theme.DefaultPalette.GetBlended("revset", "completion", "", true)
 	m.listRenderer.Render(
 		dl,
@@ -482,10 +482,10 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			ds := getStyle("revset", "completion", "dimmed", isSelected)
 
 			if isSelected {
-				dl.AddFill(rect, ' ', completionSelected, render.ZRevsetOverlay-1)
+				dl.AddFill(rect, ' ', completionSelected, common.ZRevsetOverlay-1)
 			}
 
-			tb := dl.Text(rect.Min.X, rect.Min.Y, render.ZRevsetOverlay)
+			tb := dl.Text(rect.Min.X, rect.Min.Y, common.ZRevsetOverlay)
 			pillStyle := ds.Lipgloss().Width(pillWidth).Align(lipgloss.Right)
 			tb.StyledLipgloss(pillLabel(item.Kind), pillStyle)
 			tb.Styled(" ", ts)
@@ -504,7 +504,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			}
 			tb.Done()
 			if isSelected {
-				dl.AddPaint(rect, completionSelected, render.ZRevsetOverlay)
+				dl.AddPaint(rect, completionSelected, common.ZRevsetOverlay)
 			}
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return completionClickMsg{index: index} },

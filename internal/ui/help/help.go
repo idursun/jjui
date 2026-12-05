@@ -250,23 +250,23 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	dl.AddBackdrop(box.R, render.ZMenuBorder-1)
+	dl.AddBackdrop(box.R, common.ZMenuBorder-1)
 	contentBox := frame.Inset(1)
 	if contentBox.R.Dx() <= 0 || contentBox.R.Dy() <= 0 {
 		return
 	}
 	surfaceRect := contentBox.R
-	dl.AddFill(surfaceRect, ' ', dimmed, render.ZMenuContent)
+	dl.AddFill(surfaceRect, ' ', dimmed, common.ZMenuContent)
 
-	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, render.ZMenuBorder)
+	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, common.ZMenuBorder)
 
 	titleBox, contentBox := contentBox.CutTop(1)
 	title := titleStyle.Lipgloss().Render("  Keybindings  ")
-	dl.AddDraw(titleBox.R, title, render.ZMenuContent)
+	dl.AddDraw(titleBox.R, title, common.ZMenuContent)
 
 	filterBox, contentBox := contentBox.CutTop(1)
 	filterLine := "  " + m.input.View()
-	dl.AddDraw(filterBox.R, filterLine, render.ZMenuContent)
+	dl.AddDraw(filterBox.R, filterLine, common.ZMenuContent)
 	dl.SetCursorInRect(m.input.Cursor(), filterBox.R, render.StringWidth("  "), 0)
 
 	_, contentBox = contentBox.CutTop(1)
@@ -289,7 +289,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.scroll = min(m.scroll, maxScroll)
 
 	// Enable mouse wheel scrolling in the help content area.
-	dl.AddInteractionFn(contentBox.R, newHelpScrollMsg, render.InteractionScroll, render.ZMenuContent)
+	dl.AddInteractionFn(contentBox.R, newHelpScrollMsg, render.InteractionScroll, common.ZMenuContent)
 
 	visible := lines[m.scroll:]
 	if len(visible) > contentBox.R.Dy() {
@@ -299,9 +299,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	for i, line := range visible {
 		y := contentBox.R.Min.Y + i
 		rect := layout.Rect(contentBox.R.Min.X, y, contentBox.R.Dx(), 1)
-		dl.AddDraw(rect, line, render.ZMenuContent)
+		dl.AddDraw(rect, line, common.ZMenuContent)
 	}
-	dl.AddPaint(surfaceRect, dimmed, render.ZMenuContent)
+	dl.AddPaint(surfaceRect, dimmed, common.ZMenuContent)
 }
 
 func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descStyle lipgloss.Style) []string {

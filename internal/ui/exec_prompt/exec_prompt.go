@@ -148,8 +148,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	label := m.label()
 	labelWidth := len(label) + 2
 	m.input.SetWidth(max(0, inputBox.R.Dx()-labelWidth-1-render.StringWidth(m.input.Prompt)))
-	dl.AddFill(inputBox.R, ' ', text, render.ZFuzzyOverlay-1)
-	dl.AddDraw(inputBox.R, titleStyle.Width(labelWidth).Render(label)+textStyle.Render(" ")+m.input.View(), render.ZFuzzyOverlay)
+	dl.AddFill(inputBox.R, ' ', text, common.ZFuzzyOverlay-1)
+	dl.AddDraw(inputBox.R, titleStyle.Width(labelWidth).Render(label)+textStyle.Render(" ")+m.input.View(), common.ZFuzzyOverlay)
 	dl.SetCursorInRect(m.input.Cursor(), inputBox.R, labelWidth+1, 0)
 
 	m.fuzzy.ViewRect(dl, suggestionsBox)

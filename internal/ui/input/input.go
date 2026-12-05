@@ -119,10 +119,10 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	content := lipgloss.JoinVertical(0, rows...)
 	content = borderStyle.Padding(0, 1).Render(content)
 	box = box.Center(lipgloss.Size(content))
-	dl.AddBackdrop(box.R, render.ZDialogs)
-	dl.AddFill(box.R, ' ', surfaceStyle, render.ZDialogs)
-	dl.AddDraw(box.R, content, render.ZDialogs)
-	dl.AddPaint(box.R, surfaceStyle, render.ZDialogs)
+	dl.AddBackdrop(box.R, common.ZDialogs)
+	dl.AddFill(box.R, ' ', surfaceStyle, common.ZDialogs)
+	dl.AddDraw(box.R, content, common.ZDialogs)
+	dl.AddPaint(box.R, surfaceStyle, common.ZDialogs)
 	cursorY := 1
 	if m.title != "" {
 		cursorY++

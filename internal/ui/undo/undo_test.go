@@ -71,7 +71,7 @@ func TestUndo_ZIndex_RendersAbovePreview(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	box := layout.Box{R: layout.Rect(0, 0, 100, 40)}
-	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), render.ZPreview)
+	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
 	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())

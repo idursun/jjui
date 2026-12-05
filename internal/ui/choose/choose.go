@@ -70,7 +70,7 @@ func NewWithOptions(options []string, title string, ordered bool) *Model {
 		ordered:         ordered,
 		input:           ti,
 	}
-	m.listRenderer.Z = render.ZMenuContent
+	m.listRenderer.Z = common.ZMenuContent
 	return m
 }
 
@@ -297,28 +297,28 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	dl.AddBackdrop(box.R, render.ZMenuBorder-1)
+	dl.AddBackdrop(box.R, common.ZMenuBorder-1)
 	contentBox := frame.Inset(1)
 	if contentBox.R.Dx() <= 0 || contentBox.R.Dy() <= 0 {
 		return
 	}
-	dl.AddFill(contentBox.R, ' ', surfaceStyle, render.ZMenuContent)
+	dl.AddFill(contentBox.R, ' ', surfaceStyle, common.ZMenuContent)
 
-	dl.AddBorder(frame.R, render.RoundedBorder, borderStyle, render.ZMenuBorder)
+	dl.AddBorder(frame.R, render.RoundedBorder, borderStyle, common.ZMenuBorder)
 
 	listBox := contentBox
 	if titleHeight > 0 {
 		var titleBox layout.Box
 		titleBox, listBox = contentBox.CutTop(1)
-		dl.AddDraw(titleBox.R, titleStyle.Lipgloss().Render(m.title), render.ZMenuContent)
-		dl.AddPaint(titleBox.R, titleStyle, render.ZMenuContent)
+		dl.AddDraw(titleBox.R, titleStyle.Lipgloss().Render(m.title), common.ZMenuContent)
+		dl.AddPaint(titleBox.R, titleStyle, common.ZMenuContent)
 	}
 
 	if inputHeight > 0 {
 		var inputBox layout.Box
 		inputBox, listBox = listBox.CutTop(1)
-		dl.AddDraw(inputBox.R, inputLipgloss.Render(m.input.View()), render.ZMenuContent)
-		dl.AddPaint(inputBox.R, inputStyle, render.ZMenuContent)
+		dl.AddDraw(inputBox.R, inputLipgloss.Render(m.input.View()), common.ZMenuContent)
+		dl.AddPaint(inputBox.R, inputStyle, common.ZMenuContent)
 		dl.SetCursorInRect(m.input.Cursor(), inputBox.R, 0, 0)
 	}
 
@@ -347,8 +347,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				label = fmt.Sprintf("%d. %s", index+1, label)
 			}
 			line := style.Lipgloss().Padding(0, 1).Width(rect.Dx()).Render(label)
-			dl.AddDraw(rect, line, render.ZMenuContent)
-			dl.AddPaint(rect, style, render.ZMenuContent)
+			dl.AddDraw(rect, line, common.ZMenuContent)
+			dl.AddPaint(rect, style, common.ZMenuContent)
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return itemClickMsg{Index: index} },
 	)
