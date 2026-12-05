@@ -3,7 +3,6 @@ package input
 import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -99,35 +98,33 @@ func (m *Model) selectCurrent() tea.Cmd {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	borderStyle := theme.DefaultPalette.GetBorder("input", "", "border", false, lipgloss.RoundedBorder())
+	borderStyle := theme.DefaultPalette.GetBorderStyle("input", "", "border", false)
 	textStyle := theme.DefaultPalette.Get("input", "", "text", false)
 	titleStyle := theme.DefaultPalette.Get("input", "", "title", false)
 	surfaceStyle := theme.DefaultPalette.Get("input", "", "", false)
 
-	var rows []string
-	if m.title != "" {
-		rows = append(rows, titleStyle.Lipgloss().Render(m.title))
-	}
 	is := m.input.Styles()
 	is.Focused.Prompt = textStyle.Lipgloss()
 	is.Blurred.Prompt = textStyle.Lipgloss()
 	m.input.SetStyles(is)
 
 	m.input.SetWidth(min(box.R.Dx()-2, 40))
-	rows = append(rows, m.input.View())
-
-	content := lipgloss.JoinVertical(0, rows...)
-	content = borderStyle.Padding(0, 1).Render(content)
-	box = box.Center(lipgloss.Size(content))
-	dl.AddBackdrop(box.R, common.ZDialogs)
-	dl.AddFill(box.R, ' ', surfaceStyle, common.ZDialogs)
-	dl.AddDraw(box.R, content, common.ZDialogs)
-	dl.AddPaint(box.R, surfaceStyle, common.ZDialogs)
-	cursorY := 1
+	view := m.input.View()
+	width, height := render.StringWidth(view), 1
 	if m.title != "" {
-		cursorY++
+		width, height = max(width, render.StringWidth(m.title)), 2
 	}
-	dl.SetCursorInRect(m.input.Cursor(), box.R, 2, cursorY)
+	// A border and a column of padding on each side.
+	box = box.Center(width+4, height+2)
+	dl.AddBackdrop(box.R, common.ZDialogs)
+	dl.AddBorder(box.R, render.RoundedBorder, borderStyle, common.ZDialogs)
+	content := box.Inset(1)
+	dl.AddFill(content.R, ' ', surfaceStyle, common.ZDialogs)
+	tb := dl.Text(content.R.Min.X+1, content.R.Min.Y, common.ZDialogs).Clip(content.R).PreserveBackground()
+	if m.title != "" {
+		tb.Styled(m.title, titleStyle).NewLine()
+	}
+	tb.Cursor(m.input.Cursor()).Write(view).Done()
 }
 
 func newCmd(msg tea.Msg) tea.Cmd {

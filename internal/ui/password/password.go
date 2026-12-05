@@ -3,7 +3,6 @@ package password
 import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -84,17 +83,22 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dl.AddBackdrop(box.R, common.ZPassword-1)
-	borderStyle := theme.DefaultPalette.GetBorder("password", "", "border", false, lipgloss.NormalBorder()).Padding(1)
+	borderStyle := theme.DefaultPalette.GetBorderStyle("password", "", "border", false)
 	surfaceStyle := theme.DefaultPalette.Get("password", "", "", false)
 	ps := m.textInput.Styles()
 	ps.Focused.Prompt = theme.DefaultPalette.Get("password", "", "title", false).Lipgloss()
 	ps.Blurred.Prompt = theme.DefaultPalette.Get("password", "", "title", false).Lipgloss()
 	m.textInput.SetStyles(ps)
 
-	v := borderStyle.Width(max(box.R.Dx()-2, 0)).Render(m.textInput.View())
-	box = box.Center(lipgloss.Size(v))
-	dl.AddFill(box.R, ' ', surfaceStyle, common.ZPassword)
-	dl.AddDraw(box.R, v, common.ZPassword)
-	dl.AddPaint(box.R, surfaceStyle, common.ZPassword)
-	dl.SetCursorInRect(m.textInput.Cursor(), box.R, 2, 2)
+	// One line of input inside a border and a cell of padding all round.
+	box = box.Center(box.R.Dx()-2, 5)
+	dl.AddBorder(box.R, render.NormalBorder, borderStyle, common.ZPassword)
+	dl.AddFill(box.Inset(1).R, ' ', surfaceStyle, common.ZPassword)
+	content := box.Inset(2)
+	dl.Text(content.R.Min.X, content.R.Min.Y, common.ZPassword).
+		Clip(content.R).
+		PreserveBackground().
+		Cursor(m.textInput.Cursor()).
+		Write(m.textInput.View()).
+		Done()
 }
