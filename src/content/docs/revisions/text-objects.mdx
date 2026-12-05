@@ -7,7 +7,7 @@ The cursor in the [Revisions](/jjui/revisions) view does not stop at the revisio
 
 `jjui` does not inject its own log template. It reads the labels from `jj log --color=debug`, so whatever `jj log` shows is what you can point at.
 
-{/* TODO: screenshot */}
+![GIF](/jjui/gifs/v0.11/pointing.gif)
 
 ## Pointing at objects
 
@@ -108,11 +108,15 @@ author(exact:"grace@example.com") & fork_point(trunk() | docs)..docs
 
 That is the author's commits on that branch.
 
+![GIF](/jjui/gifs/v0.11/focus.gif)
+
 In the [Details](/jjui/details) file list, `*` adds `files(<file>)` instead.
 
 ## Checking several objects
 
 `space` checks the focused object, not just revisions, and jumps to the next object of the same kind. Actions then run on all checked objects. Checked objects are highlighted in place (theme key `revisions checked`) instead of showing a checkmark. `esc` clears the checks.
+
+![GIF](/jjui/gifs/v0.11/checking.gif)
 
 For example, check several bookmarks or tags with `space` and press `shift+g` to push them all, or check several change ids and press `shift+g` to push those changes.
 
@@ -121,6 +125,8 @@ For example, check several bookmarks or tags with `space` and press `shift+g` to
 `w` sets the revset to `working_copies()` and focuses the workspace labels, so you can switch to, rename or forget a workspace from there. `esc` brings back the previous revset. With a single workspace there is nothing to show, and `jjui` says so.
 
 `shift+n` adds a workspace at the selected revision.
+
+![GIF](/jjui/gifs/v0.11/workspaces.gif)
 
 ## Preview follows the focus
 
