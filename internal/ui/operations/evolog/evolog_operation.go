@@ -237,11 +237,11 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, slot op
 		return
 	}
 	dl.Text(rect.Min.X, rect.Min.Y, 0).
-		StyledLipgloss("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false).Lipgloss()).
-		StyledLipgloss("restore from ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss().PaddingLeft(1)).
-		StyledLipgloss(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false).Lipgloss()).
-		StyledLipgloss(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss()).
-		StyledLipgloss(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false).Lipgloss()).
+		Styled("<< restore >>", theme.DefaultPalette.Get("evolog", "", "target_marker", false)).
+		Write(theme.DefaultPalette.Get("evolog", "", "dimmed", false).Lipgloss().PaddingLeft(1).Render("restore from ")).
+		Styled(o.getSelectedEvolog().CommitId, theme.DefaultPalette.Get("evolog", "", "commit_id", false)).
+		Styled(" into ", theme.DefaultPalette.Get("evolog", "", "dimmed", false)).
+		Styled(o.target.GetChangeId(), theme.DefaultPalette.Get("evolog", "", "change_id", false)).
 		Done()
 }
 

@@ -3,6 +3,7 @@ package render
 import (
 	"fmt"
 	"image/color"
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -37,12 +38,12 @@ func TestTextBuilder_Write(t *testing.T) {
 	}
 }
 
-func TestTextBuilder_Styled(t *testing.T) {
+func TestTextBuilder_WriteKeepsRenderedText(t *testing.T) {
 	dl := NewDisplayContext()
 	style := lipgloss.NewStyle().Bold(true)
 
 	dl.Text(0, 0, 0).
-		StyledLipgloss("Bold", style).
+		Write(style.Render("Bold")).
 		Done()
 
 	draws := make([]drawCmd, len(dl.draws))
@@ -219,7 +220,7 @@ func TestTextBuilder_CursorLandsWhereTheNextTextWouldGo(t *testing.T) {
 	cursor := tea.NewCursor(1, 0)
 
 	dl.Text(10, 4, 0).
-		StyledLipgloss("ab", lipgloss.NewStyle()).
+		Write("ab").
 		NewLine().
 		Write("cde").
 		Cursor(cursor).
@@ -243,7 +244,9 @@ func TestTextBuilder_StyleWidthCountsTowardsLayout(t *testing.T) {
 	padded := lipgloss.NewStyle().PaddingLeft(1)
 
 	tb := dl.Text(0, 0, 0).
-		StyledLipgloss("ab\ncd", padded).
+		Write(padded.Render("ab")).
+		NewLine().
+		Write(padded.Render("cd")).
 		Write("x")
 
 	width, height := tb.Measure()
@@ -277,7 +280,7 @@ func TestTextBuilder_MeasureWhileBuilding(t *testing.T) {
 		t.Fatalf("empty builder: expected 0x0, got %dx%d", w, h)
 	}
 
-	tb.StyledLipgloss("ab", lipgloss.NewStyle().PaddingLeft(1))
+	tb.Write(lipgloss.NewStyle().PaddingLeft(1).Render("ab"))
 	before, _ := tb.Measure()
 	tb.Write("cd").NewLine().Write("e")
 	after, height := tb.Measure()
@@ -309,7 +312,14 @@ func TestTextBuilder_StyledDrawsWhatLipglossDraws(t *testing.T) {
 			for _, text := range texts {
 				viaCells, viaString := NewDisplayContext(), NewDisplayContext()
 				cells := viaCells.Text(2, 1, 0).Write("> ").Styled(text, s).Write(" <")
-				str := viaString.Text(2, 1, 0).Write("> ").StyledLipgloss(text, s.Lipgloss()).Write(" <")
+				str := viaString.Text(2, 1, 0).Write("> ")
+				for i, line := range strings.Split(text, "\n") {
+					if i > 0 {
+						str.NewLine()
+					}
+					str.Write(s.Lipgloss().Render(line))
+				}
+				str.Write(" <")
 				assert.Equal(t, fmt.Sprint(str.Measure()), fmt.Sprint(cells.Measure()), "%q", text)
 				cells.Done()
 				str.Done()
@@ -354,7 +364,7 @@ func TestTextBuilder_ClipLeavesOutWhatFallsOutside(t *testing.T) {
 func TestTextBuilder_ClipCutsTextThatStartsBeforeIt(t *testing.T) {
 	dl := NewDisplayContext()
 	dl.Text(0, 0, 0).Clip(layout.Rect(1, 0, 2, 1)).
-		StyledLipgloss("abcd", lipgloss.NewStyle().Bold(true)).
+		Write(lipgloss.NewStyle().Bold(true).Render("abcd")).
 		Done()
 	assert.Equal(t, " bc ", ansi.Strip(dl.RenderToString(4, 1)))
 }

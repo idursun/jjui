@@ -160,11 +160,11 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ 
 	tb := dl.Text(rect.Min.X, rect.Min.Y, 0)
 	switch o.lineFor(commit) {
 	case fromLine:
-		tb.StyledLipgloss("<< from >>", theme.DefaultPalette.Get("diff_range", "", "source_marker", false).Lipgloss()).
+		tb.Styled("<< from >>", theme.DefaultPalette.Get("diff_range", "", "source_marker", false)).
 			Styled(" excluding this revision", dimmedStyle)
 	case toLine:
 		changeIdStyle := theme.DefaultPalette.Get("diff_range", "", "change_id", false)
-		tb.StyledLipgloss("<< to >>", theme.DefaultPalette.Get("diff_range", "", "target_marker", false).Lipgloss().PaddingRight(1)).
+		tb.Write(theme.DefaultPalette.Get("diff_range", "", "target_marker", false).Lipgloss().PaddingRight(1).Render("<< to >>")).
 			Styled(" jj diff --from ", dimmedStyle).
 			Styled(o.from.GetChangeId(), changeIdStyle).
 			Styled(" --to ", dimmedStyle).

@@ -194,7 +194,7 @@ func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if r.SkipEmptied && marker != "" {
 		marker += " (skip emptied)"
 	}
-	tb.StyledLipgloss(marker, theme.DefaultPalette.Get("rebase", "", "source_marker", false).Lipgloss())
+	tb.Styled(marker, theme.DefaultPalette.Get("rebase", "", "source_marker", false))
 }
 
 // targetSlot is where the line describing the rebase goes.

@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/context"
@@ -43,9 +43,9 @@ type MoveBookmarkOperation struct {
 	direction       moveDirection
 	directionTarget string
 	styles          struct {
-		targetMarker lipgloss.Style
-		dimmed       lipgloss.Style
-		changeId     lipgloss.Style
+		targetMarker style.Style
+		dimmed       style.Style
+		changeId     style.Style
 	}
 }
 
@@ -55,9 +55,9 @@ func NewMoveBookmarkOperation(context *context.MainContext, bookmarkNames []stri
 		bookmarkNames: bookmarkNames,
 		target:        target,
 	}
-	op.styles.targetMarker = theme.DefaultPalette.Get("revisions", "", "", true).Lipgloss()
-	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss()
-	op.styles.changeId = theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss()
+	op.styles.targetMarker = theme.DefaultPalette.Get("revisions", "", "", true)
+	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false)
+	op.styles.changeId = theme.DefaultPalette.Get("revisions", "", "text", false)
 	return op
 }
 
@@ -155,11 +155,11 @@ func (m *MoveBookmarkOperation) BlockHeight(commit *jj.Commit, slot operations.S
 
 func (m *MoveBookmarkOperation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	tb := dl.Text(rect.Min.X, rect.Min.Y, 0).
-		StyledLipgloss("<< onto >>", m.styles.targetMarker).
-		StyledLipgloss(" move bookmark ", m.styles.dimmed).
-		StyledLipgloss(strings.Join(m.bookmarkNames, ", "), m.styles.changeId)
+		Styled("<< onto >>", m.styles.targetMarker).
+		Styled(" move bookmark ", m.styles.dimmed).
+		Styled(strings.Join(m.bookmarkNames, ", "), m.styles.changeId)
 	if m.directionTarget == commit.GetChangeId() && (m.direction == moveBackwards || m.direction == moveSideways) {
-		tb.StyledLipgloss(" "+string(m.direction), m.styles.dimmed)
+		tb.Styled(" "+string(m.direction), m.styles.dimmed)
 	}
 	tb.Done()
 }

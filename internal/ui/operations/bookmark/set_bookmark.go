@@ -190,7 +190,7 @@ func (s *SetBookmarkOperation) RenderInline(tb *render.TextBuilder, commit *jj.C
 	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != s.revision {
 		return
 	}
-	tb.Cursor(s.name.Cursor()).Write(s.viewContent()+s.preview()).StyledLipgloss(" ", s.name.Styles().Focused.Text)
+	tb.Cursor(s.name.Cursor()).Write(s.viewContent() + s.preview()).Write(s.name.Styles().Focused.Text.Render(" "))
 }
 
 func (s *SetBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }

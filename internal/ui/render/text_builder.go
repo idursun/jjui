@@ -76,21 +76,14 @@ func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
 	return tb.cells(text, s, nil)
 }
 
-// StyledLipgloss writes text rendered by lipgloss, for styles that pad,
-// size or otherwise lay out the text.
-func (tb *TextBuilder) StyledLipgloss(text string, style lipgloss.Style) *TextBuilder {
-	return tb.add(text, style, nil)
-}
-
 // Clickable writes text as Styled does and sends onClick when it is clicked.
 func (tb *TextBuilder) Clickable(text string, s style.Style, onClick tea.Msg) *TextBuilder {
 	return tb.cells(text, s, onClick)
 }
 
-// ClickableLipgloss writes text as StyledLipgloss does and sends onClick
-// when it is clicked.
-func (tb *TextBuilder) ClickableLipgloss(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
-	return tb.add(text, style, onClick)
+// WriteClickable writes text as Write does and sends onClick when it is clicked.
+func (tb *TextBuilder) WriteClickable(text string, onClick tea.Msg) *TextBuilder {
+	return tb.add(text, lipgloss.Style{}, onClick)
 }
 
 func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextBuilder {

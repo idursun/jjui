@@ -7,7 +7,6 @@ import (
 
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -140,7 +139,7 @@ func (r *annotationRenderer) Render(
 		viewportHeight: bodyBox.R.Dy(),
 	}
 
-	r.renderHeader(dl, headerBox, state, changeIDStyle.Lipgloss(), textStyle.Lipgloss(), dimmedStyle.Lipgloss())
+	r.renderHeader(dl, headerBox, state, changeIDStyle, textStyle, dimmedStyle)
 
 	lines, editorStart := r.buildDisplayLines(state, bodyBox.R.Dx())
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
@@ -210,7 +209,7 @@ func (r *annotationRenderer) renderHeader(
 	dl *render.DisplayContext,
 	box layout.Box,
 	state annotationViewState,
-	changeIDStyle, textStyle, dimmedStyle lipgloss.Style,
+	changeIDStyle, textStyle, dimmedStyle style.Style,
 ) {
 	if box.R.Dx() <= 0 || box.R.Dy() <= 0 {
 		return
@@ -231,15 +230,15 @@ func (r *annotationRenderer) renderHeader(
 
 	changeID := state.document.changeID()
 	dl.Text(box.R.Min.X, box.R.Min.Y, 0).
-		StyledLipgloss(path, dimmedStyle).
-		StyledLipgloss(" · ", dimmedStyle).
-		StyledLipgloss(fmt.Sprintf("file %d/%d", fileNumber, len(state.document.files)), dimmedStyle).
-		StyledLipgloss(" · ", dimmedStyle).
-		StyledLipgloss(fmt.Sprintf("%d annotations", state.annotations.countRevision(changeID)), dimmedStyle).
-		StyledLipgloss(" │ ", dimmedStyle).
-		StyledLipgloss(shortRevision(changeID), changeIDStyle).
-		StyledLipgloss(" · ", dimmedStyle).
-		StyledLipgloss(description, textStyle).
+		Styled(path, dimmedStyle).
+		Styled(" · ", dimmedStyle).
+		Styled(fmt.Sprintf("file %d/%d", fileNumber, len(state.document.files)), dimmedStyle).
+		Styled(" · ", dimmedStyle).
+		Styled(fmt.Sprintf("%d annotations", state.annotations.countRevision(changeID)), dimmedStyle).
+		Styled(" │ ", dimmedStyle).
+		Styled(shortRevision(changeID), changeIDStyle).
+		Styled(" · ", dimmedStyle).
+		Styled(description, textStyle).
 		Done()
 }
 

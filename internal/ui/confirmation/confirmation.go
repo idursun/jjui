@@ -1,8 +1,9 @@
 package confirmation
 
 import (
-	"github.com/idursun/jjui/internal/style"
 	"strings"
+
+	"github.com/idursun/jjui/internal/style"
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
@@ -270,8 +271,16 @@ func Close() tea.Msg {
 }
 
 func (m *Model) buildContent(tb *render.TextBuilder) {
+	text := m.Styles.Text.PaddingLeft(1)
 	for i, message := range m.messages {
-		tb.StyledLipgloss(message, m.Styles.Text.PaddingLeft(1))
+		for j, line := range strings.Split(message, "\n") {
+			if j > 0 {
+				tb.NewLine()
+			}
+			if line != "" {
+				tb.Write(text.Render(line))
+			}
+		}
 		if i < len(m.messages)-1 {
 			tb.NewLine()
 		}
@@ -282,6 +291,6 @@ func (m *Model) buildContent(tb *render.TextBuilder) {
 		if idx == m.selected {
 			style = m.Styles.Selected
 		}
-		tb.ClickableLipgloss(option.label, style, SelectOptionMsg{Index: idx})
+		tb.WriteClickable(style.Render(option.label), SelectOptionMsg{Index: idx})
 	}
 }

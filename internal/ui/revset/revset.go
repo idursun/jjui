@@ -487,7 +487,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 			tb := dl.Text(rect.Min.X, rect.Min.Y, common.ZRevsetOverlay)
 			pillStyle := ds.Lipgloss().Width(pillWidth).Align(lipgloss.Right)
-			tb.StyledLipgloss(pillLabel(item.Kind), pillStyle)
+			tb.Write(pillStyle.Render(pillLabel(item.Kind)))
 			tb.Styled(" ", ts)
 			tb.Styled(item.MatchedPart, ms)
 			tb.Styled(item.RestPart, ts)

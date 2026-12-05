@@ -90,7 +90,7 @@ func (o *SetTagOperation) RenderInline(tb *render.TextBuilder, commit *jj.Commit
 	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != o.revision {
 		return
 	}
-	tb.Cursor(o.input.Cursor()).Write(o.viewContent()).StyledLipgloss(" ", o.input.Styles().Focused.Text)
+	tb.Cursor(o.input.Cursor()).Write(o.viewContent()).Write(o.input.Styles().Focused.Text.Render(" "))
 }
 
 func (o *SetTagOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
