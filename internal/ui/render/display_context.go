@@ -21,6 +21,9 @@ type DisplayContext struct {
 	cursor       *tea.Cursor
 	orderCounter int
 	ops          []renderOp
+	cell         uv.Cell
+	// runs are emptied run slices of finished TextBuilders, for the next ones.
+	runs [][]placedRun
 }
 
 // NewDisplayContext creates a new empty display context.
@@ -71,6 +74,15 @@ func (dl *DisplayContext) AddDraw(rect layout.Rectangle, content string, z int, 
 		Z:       z,
 		Options: options,
 		order:   dl.nextOrder(),
+	})
+}
+
+// AddCells draws text, which has no escape sequences or newlines, into rect
+// with style, without building and parsing an ANSI string.
+func (dl *DisplayContext) AddCells(rect layout.Rectangle, text string, style uv.Style, z int) {
+	dl.draws = append(dl.draws, drawOp{
+		Draw:  Draw{Rect: rect, Content: text, Z: z, Plain: true, Style: style},
+		order: dl.nextOrder(),
 	})
 }
 
@@ -183,20 +195,11 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 	}
 
 	ops := dl.ops[:0]
-	for _, op := range dl.draws {
-		ops = append(ops, renderOp{
-			z:      op.Z,
-			order:  op.order,
-			draw:   op.Draw,
-			isDraw: true,
-		})
+	for i, op := range dl.draws {
+		ops = append(ops, renderOp{z: op.Z, order: op.order, index: i, isDraw: true})
 	}
-	for _, op := range dl.effects {
-		ops = append(ops, renderOp{
-			z:      op.z,
-			order:  op.order,
-			effect: op.effect,
-		})
+	for i, op := range dl.effects {
+		ops = append(ops, renderOp{z: op.z, order: op.order, index: i})
 	}
 
 	sort.SliceStable(ops, func(i, j int) bool {
@@ -208,17 +211,21 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 	dl.ops = ops
 
 	for _, op := range ops {
-		if op.isDraw {
-			if !op.draw.Options.PreserveBackground {
-				uv.NewStyledString(op.draw.Content).Draw(buf, op.draw.Rect)
-			} else {
-				tmp := NewScreenBuffer(op.draw.Rect.Dx(), op.draw.Rect.Dy())
-				uv.NewStyledString(op.draw.Content).Draw(tmp, layout.Rect(0, 0, op.draw.Rect.Dx(), op.draw.Rect.Dy()))
-				mergeScreenRegion(buf, tmp, op.draw.Rect)
-			}
+		if !op.isDraw {
+			dl.effects[op.index].effect.Apply(buf)
 			continue
 		}
-		op.effect.Apply(buf)
+		draw := &dl.draws[op.index].Draw
+		switch {
+		case draw.Plain:
+			drawCells(buf, draw.Rect, draw.Content, &draw.Style, &dl.cell)
+		case !draw.Options.PreserveBackground:
+			uv.NewStyledString(draw.Content).Draw(buf, draw.Rect)
+		default:
+			tmp := NewScreenBuffer(draw.Rect.Dx(), draw.Rect.Dy())
+			uv.NewStyledString(draw.Content).Draw(tmp, layout.Rect(0, 0, draw.Rect.Dx(), draw.Rect.Dy()))
+			mergeScreenRegion(buf, tmp, draw.Rect)
+		}
 	}
 }
 
@@ -288,12 +295,10 @@ type interactionOp struct {
 	order int
 }
 
+// renderOp places a draw or an effect, by its index, in drawing order.
 type renderOp struct {
-	z      int
-	order  int
-	draw   Draw
-	effect Effect
-	isDraw bool
+	z, order, index int
+	isDraw          bool
 }
 
 // ProcessMouseEvent routes a mouse event through the registered interactions.

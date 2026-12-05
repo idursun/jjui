@@ -5,12 +5,14 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
 type TextBuilder struct {
 	dl      *DisplayContext
 	lines   []placedLine
+	runs    []placedRun
 	cursors []placedLine
 	x       int
 	y       int
@@ -33,13 +35,26 @@ type placedLine struct {
 	cursor   *tea.Cursor
 }
 
+// placedRun is text written with StyledCells, kept apart from placedLine so
+// lipgloss text doesn't carry a cell style.
+type placedRun struct {
+	x, y, width int
+	text        string
+	style       uv.Style
+}
+
 func (dl *DisplayContext) Text(x, y, z int) *TextBuilder {
-	return &TextBuilder{
+	tb := &TextBuilder{
 		dl: dl,
 		x:  x,
 		y:  y,
 		z:  z,
 	}
+	if n := len(dl.runs); n > 0 {
+		tb.runs = dl.runs[n-1]
+		dl.runs = dl.runs[:n-1]
+	}
+	return tb
 }
 
 func (tb *TextBuilder) Write(text string) *TextBuilder {
@@ -52,6 +67,28 @@ func (tb *TextBuilder) NewLine() *TextBuilder {
 
 func (tb *TextBuilder) Styled(text string, style lipgloss.Style) *TextBuilder {
 	return tb.add(text, style, nil)
+}
+
+// StyledCells writes text with a cell style, drawn straight into cells
+// rather than rendered by lipgloss and parsed back. Tabs become four spaces,
+// as lipgloss renders them.
+func (tb *TextBuilder) StyledCells(text string, style uv.Style) *TextBuilder {
+	for i, line := range strings.Split(text, "\n") {
+		if i > 0 {
+			tb.row++
+			tb.col = 0
+		}
+		line = strings.ReplaceAll(line, "\t", "    ")
+		width := StringWidth(line)
+		if width == 0 {
+			continue
+		}
+		tb.runs = append(tb.runs, placedRun{x: tb.col, y: tb.row, width: width, text: line, style: style})
+		tb.col += width
+		tb.width = max(tb.width, tb.col)
+		tb.hasContent = true
+	}
+	return tb
 }
 
 func (tb *TextBuilder) Clickable(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
@@ -103,6 +140,14 @@ func (tb *TextBuilder) Done() {
 		if line.onClick != nil {
 			tb.dl.AddInteraction(rect, line.onClick, InteractionClick, tb.z)
 		}
+	}
+	// Text never overlaps within a builder, so runs can follow the lines.
+	for _, run := range tb.runs {
+		tb.dl.AddCells(layout.Rect(tb.x+run.x, tb.y+run.y, run.width, 1), run.text, run.style, tb.z)
+	}
+	if cap(tb.runs) > 0 {
+		tb.dl.runs = append(tb.dl.runs, tb.runs[:0])
+		tb.runs = nil
 	}
 	for _, c := range tb.cursors {
 		tb.dl.SetCursorAt(c.cursor, tb.x+c.x, tb.y+c.y)

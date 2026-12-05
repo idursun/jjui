@@ -1,9 +1,11 @@
 package render
 
 import (
+	"image"
 	"strings"
 
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/ui/layout"
 )
 
@@ -14,6 +16,10 @@ type Draw struct {
 	Content string           // Rendered ANSI string (from lipgloss, etc.)
 	Z       int              // Z-index for layering (lower = back, higher = front)
 	Options DrawOptions
+	// Plain marks Content as text without escape sequences, written straight
+	// into cells with Style instead of being parsed.
+	Plain bool
+	Style uv.Style
 }
 
 type DrawOptions struct {
@@ -45,4 +51,28 @@ func ReplayTerminalOutput(content string) string {
 	buf := NewScreenBuffer(width, height)
 	uv.NewStyledString(content).Draw(buf, layout.Rect(0, 0, width, height))
 	return buf.Render()
+}
+
+// drawCells writes text, which has no escape sequences or newlines, into the
+// first line of area with style: the cells uv.StyledString draws for
+// style.Styled(text) when area is as wide as text. cell is scratch space, so
+// the cells handed to buf don't each escape to the heap.
+func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Style, cell *uv.Cell) {
+	method := ansi.WcWidth
+	if buf.WidthMethod() == ansi.GraphemeWidth {
+		method = ansi.GraphemeWidth
+	}
+	x := area.Min.X
+	for len(text) > 0 {
+		cluster, width := ansi.FirstGraphemeCluster(text, method)
+		text = text[len(cluster):]
+		if width <= 0 {
+			continue
+		}
+		if image.Pt(x, area.Min.Y).In(area) {
+			*cell = uv.Cell{Content: cluster, Width: width, Style: *style}
+			buf.SetCell(x, area.Min.Y, cell)
+		}
+		x += width
+	}
 }
