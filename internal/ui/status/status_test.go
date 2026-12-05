@@ -154,3 +154,26 @@ func TestModel_HintKeysFollowReboundBindings(t *testing.T) {
 	assert.Equal(t, "ctrl+h", expandStatusKey(groups))
 	assert.Equal(t, "f2", fullHelpKey(groups))
 }
+
+func TestSync_AddsTheCancelKeyToScopesThatDoNotBindIt(t *testing.T) {
+	previous := config.Current
+	t.Cleanup(func() { config.Current = previous })
+	config.Current = &config.Config{Bindings: []config.BindingConfig{
+		{Action: "ui.cancel", Scope: "ui", Key: config.StringList{"esc"}},
+		{Action: "diff.show", Scope: "diff", Key: config.StringList{"s"}},
+		{Action: "revisions.refresh", Scope: "revisions", Key: config.StringList{"r"}},
+	}}
+
+	ctx := &context.MainContext{Histories: config.NewHistories()}
+	ctx.SetStateProvider(statusTestState{})
+	m := New(ctx)
+	m.Sync([]common.Scope{{Name: "diff", Leak: common.LeakNone}}, nil)
+
+	var labels []string
+	for _, group := range m.Help() {
+		for _, entry := range group.Entries {
+			labels = append(labels, entry.Label+" "+entry.Desc)
+		}
+	}
+	assert.Equal(t, []string{"s show", "esc cancel"}, labels)
+}

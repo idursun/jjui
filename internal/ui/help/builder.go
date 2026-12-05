@@ -242,6 +242,15 @@ func descFromAction(action string) string {
 // action but binds neither that action nor the cancel key itself, matching
 // how the dispatcher routes the cancel key.
 func WithCancelBindings(scopes []common.Scope, all []config.BindingConfig) []config.BindingConfig {
+	added := CancelBindings(scopes, all)
+	if len(added) == 0 {
+		return all
+	}
+	return append(slices.Clone(all), added...)
+}
+
+// CancelBindings returns only the bindings WithCancelBindings adds.
+func CancelBindings(scopes []common.Scope, all []config.BindingConfig) []config.BindingConfig {
 	var cancelKeys config.StringList
 	for _, b := range all {
 		if strings.TrimSpace(b.Scope) == "ui" && strings.TrimSpace(b.Action) == "ui.cancel" {
@@ -249,9 +258,9 @@ func WithCancelBindings(scopes []common.Scope, all []config.BindingConfig) []con
 		}
 	}
 	if len(cancelKeys) == 0 {
-		return all
+		return nil
 	}
-	out := slices.Clone(all)
+	var out []config.BindingConfig
 	for _, s := range scopes {
 		scope := string(s.Name)
 		action, ok := actionmeta.CancelAction(scope)

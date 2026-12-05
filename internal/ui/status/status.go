@@ -151,11 +151,15 @@ func (m *Model) setHelpFromScopes(scopes []common.Scope) {
 	if m.conditionCache == nil {
 		m.conditionCache = make(map[string]actionmeta.Condition)
 	}
-	allBindings := help.WithCancelBindings(common.VisibleScopes(scopes), config.Current.Bindings)
-	visibleBindings := make([]config.BindingConfig, 0, len(allBindings))
-	for _, binding := range allBindings {
-		if visible[strings.TrimSpace(binding.Scope)] {
-			visibleBindings = append(visibleBindings, binding)
+	var visibleBindings []config.BindingConfig
+	for _, bindings := range [][]config.BindingConfig{
+		config.Current.Bindings,
+		help.CancelBindings(common.VisibleScopes(scopes), config.Current.Bindings),
+	} {
+		for _, binding := range bindings {
+			if visible[strings.TrimSpace(binding.Scope)] {
+				visibleBindings = append(visibleBindings, binding)
+			}
 		}
 	}
 	groups := help.BuildGroupedFromBindingsWithAvailability(scopeNames, visibleBindings, func(binding config.BindingConfig) bool {
