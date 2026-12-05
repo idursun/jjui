@@ -5,9 +5,10 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/context"
@@ -286,7 +287,6 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	}
 	text := theme.DefaultPalette.Get("evolog", "", "text", false)
 	selected := theme.DefaultPalette.GetBlended("evolog", "", "", true)
-	textStyle, selectedStyle := text.Lipgloss(), selected.Lipgloss()
 
 	totalHeight := 0
 	for _, row := range o.rows {
@@ -301,25 +301,31 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 	renderItem := func(dl *render.DisplayContext, index int, itemRect layout.Rectangle) {
 		row := o.rows[index]
 		isItemSelected := index == o.cursor
-		styleOverride, fill := textStyle, text
+		fill := text
 		if isItemSelected {
-			styleOverride, fill = selectedStyle, selected
+			fill = selected
 		}
+		// Gutter cells without a background keep the fill's.
+		gutterBg := style.Style{}.Background(fill.GetBackground())
 
 		y := itemRect.Min.Y
 		for _, line := range row.Lines {
-			var content strings.Builder
-			for _, segment := range line.Gutter.Segments {
-				content.WriteString(segment.Style.Lipgloss().Render(segment.Text))
-			}
-			for _, segment := range line.Segments {
-				style := segment.Style.Inherit(fill).Lipgloss()
-				content.WriteString(style.Render(segment.Text))
-			}
-			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride))
 			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
 			dl.AddFill(lineRect, ' ', fill, 0)
-			dl.AddDraw(lineRect, lineContent, 0, render.PreserveBackground())
+			tb := dl.Text(lineRect.Min.X, y, 0)
+			room := lineRect.Dx()
+			write := func(text string, s style.Style) {
+				text = ansi.Truncate(strings.ReplaceAll(text, "\t", "    "), room, "")
+				room -= render.StringWidth(text)
+				tb.Styled(text, s)
+			}
+			for _, segment := range line.Gutter.Segments {
+				write(segment.Text, segment.Style.Inherit(gutterBg))
+			}
+			for _, segment := range line.Segments {
+				write(segment.Text, segment.Style.Inherit(fill))
+			}
+			tb.Done()
 			y++
 		}
 	}

@@ -1,13 +1,19 @@
 package evolog
 
 import (
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
+	"github.com/idursun/jjui/internal/screen"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
+	"github.com/idursun/jjui/internal/ui/layout"
+	"github.com/idursun/jjui/internal/ui/operations"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -114,4 +120,18 @@ func TestOperation_RestoreMode_CancelClosesEvolog(t *testing.T) {
 	}
 	_, ok := msg.(common.CloseViewMsg)
 	assert.True(t, ok, "cancel in restore mode should close evolog")
+}
+
+func TestRenderBlock_ClipsLinesToTheBox(t *testing.T) {
+	operation := NewOperation(test.NewTestContext(test.NewTestCommandRunner(t)), revision)
+	operation.rows = []parser.Row{{Lines: []*parser.GraphRowLine{{
+		Gutter:   parser.GraphGutter{Segments: []*screen.Segment{{Text: "○  "}}},
+		Segments: []*screen.Segment{{Text: "abcdef"}, {Text: "ghijklmnop"}},
+	}}}}
+
+	dl := render.NewDisplayContext()
+	operation.RenderBlock(dl, revision, operations.SlotAfter, layout.Rect(0, 0, 10, 1))
+	out := ansi.Strip(dl.RenderToString(20, 1))
+
+	assert.Equal(t, "○  abcdefg", strings.TrimRight(out, " "))
 }
