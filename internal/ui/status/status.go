@@ -41,8 +41,8 @@ func (m *Model) Update(tea.Msg) tea.Cmd {
 
 // ViewRect renders the mode and keybinding help row.
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
+	shortcutStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
 	text := theme.DefaultPalette.Get("status", "", "text", false)
 	textStyle := text.Lipgloss()
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
@@ -55,18 +55,18 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		prefix = titleStyle.Width(max(10, len(m.mode)+2)).Render(m.mode) + prefix
 	}
 	if m.checkedCount > 0 {
-		prefix += shortcutStyle.Render(fmt.Sprintf("%d checked", m.checkedCount)) + textStyle.Render(" ")
+		prefix += shortcutStyle.Lipgloss().Render(fmt.Sprintf("%d checked", m.checkedCount)) + textStyle.Render(" ")
 	}
 	helpBar := textStyle.Render(" ")
 	if len(m.groups) > 0 && !m.statusExpanded {
 		helpWidth := max(0, width-lipgloss.Width(prefix))
-		helpContent, truncated := m.groupedHelpView(m.groups, helpWidth, shortcutStyle, dimmedStyle)
+		helpContent, truncated := m.groupedHelpView(m.groups, helpWidth, shortcutStyle.Lipgloss(), dimmedStyle.Lipgloss())
 		m.statusTruncated = truncated
 		helpBar = lipgloss.PlaceHorizontal(helpWidth, 0, helpContent, lipgloss.WithWhitespaceStyle(textStyle))
 	}
 	statusLine := prefix + helpBar
 	dl.AddDraw(box.R, statusLine, 0)
-	m.renderExpandedStatus(dl, box, width, textStyle, titleStyle, shortcutStyle, dimmedStyle)
+	m.renderExpandedStatus(dl, box, width, textStyle, titleStyle, shortcutStyle.Lipgloss(), dimmedStyle.Lipgloss())
 }
 
 // renderExpandedStatus orchestrates expanded help overlay

@@ -100,17 +100,17 @@ func (m *Model) selectCurrent() tea.Cmd {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	borderStyle := theme.DefaultPalette.GetBorder("input", "", "border", false, lipgloss.RoundedBorder())
-	textStyle := theme.DefaultPalette.Get("input", "", "text", false).Lipgloss()
-	titleStyle := theme.DefaultPalette.Get("input", "", "title", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("input", "", "text", false)
+	titleStyle := theme.DefaultPalette.Get("input", "", "title", false)
 	surfaceStyle := theme.DefaultPalette.Get("input", "", "", false)
 
 	var rows []string
 	if m.title != "" {
-		rows = append(rows, titleStyle.Render(m.title))
+		rows = append(rows, titleStyle.Lipgloss().Render(m.title))
 	}
 	is := m.input.Styles()
-	is.Focused.Prompt = textStyle
-	is.Blurred.Prompt = textStyle
+	is.Focused.Prompt = textStyle.Lipgloss()
+	is.Blurred.Prompt = textStyle.Lipgloss()
 	m.input.SetStyles(is)
 
 	m.input.SetWidth(min(box.R.Dx()-2, 40))

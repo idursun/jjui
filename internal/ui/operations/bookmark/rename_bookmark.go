@@ -111,7 +111,7 @@ func (r *RenameBookmarkOperation) RenderSegment(tb *render.TextBuilder, style li
 		tb.Write(content)
 	} else {
 		// An emptied name still needs a cell for the cursor.
-		tb.Styled(" ", style)
+		tb.StyledLipgloss(" ", style)
 	}
 	return true
 }

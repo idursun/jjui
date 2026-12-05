@@ -189,7 +189,7 @@ func (s *SetBookmarkOperation) RenderInline(tb *render.TextBuilder, commit *jj.C
 	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != s.revision {
 		return
 	}
-	tb.Cursor(s.name.Cursor()).Write(s.viewContent()+s.preview()).Styled(" ", s.name.Styles().Focused.Text)
+	tb.Cursor(s.name.Cursor()).Write(s.viewContent()+s.preview()).StyledLipgloss(" ", s.name.Styles().Focused.Text)
 }
 
 func (s *SetBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
@@ -224,7 +224,7 @@ func (s *SetBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgl
 	if chosen == nil || chosen.name != name || localBookmarkSegment(row, name) != segment {
 		return false
 	}
-	tb.Styled(segment.Text, style.Reverse(true))
+	tb.StyledLipgloss(segment.Text, style.Reverse(true))
 	return true
 }
 

@@ -113,7 +113,7 @@ func (a *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 		return
 	}
 
-	sourceMarkerStyle := theme.DefaultPalette.Get("abandon", "", "source_marker", false).Lipgloss()
+	sourceMarkerStyle := theme.DefaultPalette.Get("abandon", "", "source_marker", false)
 	if a.selections.has(commit.GetChangeId(), selectionTypeDescendants) {
 		tb.Styled("<< abandon descendants of >>", sourceMarkerStyle)
 	} else if a.selections.has(commit.GetChangeId(), selectionTypeRevision) {
@@ -130,7 +130,7 @@ func (a *Operation) RenderSegment(tb *render.TextBuilder, currentStyle lipgloss.
 	if row.Commit == nil || !a.selectedRevisions.Contains(row.Commit) {
 		return false
 	}
-	tb.Styled(segment.Text, currentStyle.Strikethrough(true))
+	tb.StyledLipgloss(segment.Text, currentStyle.Strikethrough(true))
 	return true
 }
 

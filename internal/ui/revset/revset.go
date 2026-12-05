@@ -388,9 +388,9 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
-	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("revset", "", "text", false).Lipgloss()
-	completionDimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false)
+	textStyle := theme.DefaultPalette.Get("revset", "", "text", false)
+	completionDimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false)
 
 	tb := dl.Text(box.R.Min.X, box.R.Min.Y, render.ZFuzzyInput)
 	tb.Styled("revset: ", titleStyle)
@@ -418,8 +418,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	if len(location) > 0 {
 		width := render.StringWidth(string(location))
-		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false).Lipgloss()
-		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Render(string(location)), render.ZFuzzyInput)
+		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false)
+		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Lipgloss().Render(string(location)), render.ZFuzzyInput)
 	}
 
 	if !m.editing {
@@ -437,7 +437,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		// Show "No suggestions" when there's input but no matches
 		if m.autoComplete.Value() != "" {
 			noSuggestionsRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
-			noSuggestionsText := completionDimmed.Render("No suggestions")
+			noSuggestionsText := completionDimmed.Lipgloss().Render("No suggestions")
 			dl.AddDraw(noSuggestionsRect, noSuggestionsText, render.ZRevsetOverlay)
 		}
 		return
@@ -446,7 +446,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	// If no items but we have signature help, show it
 	if len(items) == 0 && signatureHelp != "" {
 		sigRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
-		sigText := completionDimmed.Render(signatureHelp)
+		sigText := completionDimmed.Lipgloss().Render(signatureHelp)
 		dl.AddDraw(sigRect, sigText, render.ZRevsetOverlay)
 		return
 	}
@@ -487,11 +487,11 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 			tb := dl.Text(rect.Min.X, rect.Min.Y, render.ZRevsetOverlay)
 			pillStyle := ds.Lipgloss().Width(pillWidth).Align(lipgloss.Right)
-			tb.Styled(pillLabel(item.Kind), pillStyle)
-			tb.StyledCells(" ", ts)
-			tb.StyledCells(item.MatchedPart, ms)
-			tb.StyledCells(item.RestPart, ts)
-			tb.StyledCells(" ", ts)
+			tb.StyledLipgloss(pillLabel(item.Kind), pillStyle)
+			tb.Styled(" ", ts)
+			tb.Styled(item.MatchedPart, ms)
+			tb.Styled(item.RestPart, ts)
+			tb.Styled(" ", ts)
 
 			if item.SignatureHelp != "" && item.Kind != KindHistory {
 				sigDisplay := item.SignatureHelp
@@ -500,7 +500,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				} else if _, after, ok := strings.Cut(sigDisplay, ":"); ok {
 					sigDisplay = strings.TrimSpace(after)
 				}
-				tb.StyledCells(sigDisplay, ds)
+				tb.Styled(sigDisplay, ds)
 			}
 			tb.Done()
 			if isSelected {

@@ -271,7 +271,7 @@ func Close() tea.Msg {
 
 func (m *Model) buildContent(tb *render.TextBuilder) {
 	for i, message := range m.messages {
-		tb.Styled(message, m.Styles.Text.PaddingLeft(1))
+		tb.StyledLipgloss(message, m.Styles.Text.PaddingLeft(1))
 		if i < len(m.messages)-1 {
 			tb.NewLine()
 		}
@@ -282,6 +282,6 @@ func (m *Model) buildContent(tb *render.TextBuilder) {
 		if idx == m.selected {
 			style = m.Styles.Selected
 		}
-		tb.Clickable(option.label, style, SelectOptionMsg{Index: idx})
+		tb.ClickableLipgloss(option.label, style, SelectOptionMsg{Index: idx})
 	}
 }

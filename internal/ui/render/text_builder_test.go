@@ -42,7 +42,7 @@ func TestTextBuilder_Styled(t *testing.T) {
 	style := lipgloss.NewStyle().Bold(true)
 
 	dl.Text(0, 0, 0).
-		Styled("Bold", style).
+		StyledLipgloss("Bold", style).
 		Done()
 
 	draws := make([]Draw, len(dl.draws))
@@ -63,7 +63,7 @@ func TestTextBuilder_Clickable(t *testing.T) {
 	dl := NewDisplayContext()
 
 	dl.Text(0, 0, 0).
-		Clickable("Click", lipgloss.Style{}, testClickMsg{ID: 1}).
+		Clickable("Click", style.Style{}, testClickMsg{ID: 1}).
 		Done()
 
 	draws := make([]Draw, len(dl.draws))
@@ -100,7 +100,7 @@ func TestTextBuilder_MultipleSegments(t *testing.T) {
 
 	dl.Text(0, 0, 0).
 		Write("A").
-		Clickable("B", lipgloss.Style{}, testClickMsg{ID: 1}).
+		Clickable("B", style.Style{}, testClickMsg{ID: 1}).
 		Write("C").
 		Done()
 
@@ -112,16 +112,12 @@ func TestTextBuilder_MultipleSegments(t *testing.T) {
 		t.Fatalf("expected 3 draws, got %d", len(draws))
 	}
 
-	// Check positions
-	if draws[0].Rect.Min.X != 0 {
-		t.Errorf("expected first segment at x=0, got x=%d", draws[0].Rect.Min.X)
+	// Cell runs are drawn after rendered text, so check positions by content.
+	x := map[string]int{}
+	for _, d := range draws {
+		x[d.Content] = d.Rect.Min.X
 	}
-	if draws[1].Rect.Min.X != 1 {
-		t.Errorf("expected second segment at x=1, got x=%d", draws[1].Rect.Min.X)
-	}
-	if draws[2].Rect.Min.X != 2 {
-		t.Errorf("expected third segment at x=2, got x=%d", draws[2].Rect.Min.X)
-	}
+	assert.Equal(t, map[string]int{"A": 0, "B": 1, "C": 2}, x)
 
 	// Check only one interaction (for "B")
 	interactions := make([]InteractionOp, len(dl.interactions))
@@ -140,7 +136,7 @@ func TestTextBuilder_BackdropSwallowsClick(t *testing.T) {
 	dl.AddBackdrop(backdropRect, 10)
 
 	dl.Text(5, 5, 20).
-		Clickable("Click", lipgloss.Style{}, testClickMsg{ID: 1}).
+		Clickable("Click", style.Style{}, testClickMsg{ID: 1}).
 		Done()
 
 	hitMsg := tea.MouseClickMsg{X: 5, Y: 5, Button: tea.MouseLeft}
@@ -223,7 +219,7 @@ func TestTextBuilder_CursorLandsWhereTheNextTextWouldGo(t *testing.T) {
 	cursor := tea.NewCursor(1, 0)
 
 	dl.Text(10, 4, 0).
-		Styled("ab", lipgloss.NewStyle()).
+		StyledLipgloss("ab", lipgloss.NewStyle()).
 		NewLine().
 		Write("cde").
 		Cursor(cursor).
@@ -247,7 +243,7 @@ func TestTextBuilder_StyleWidthCountsTowardsLayout(t *testing.T) {
 	padded := lipgloss.NewStyle().PaddingLeft(1)
 
 	tb := dl.Text(0, 0, 0).
-		Styled("ab\ncd", padded).
+		StyledLipgloss("ab\ncd", padded).
 		Write("x")
 
 	width, height := tb.Measure()
@@ -281,7 +277,7 @@ func TestTextBuilder_MeasureWhileBuilding(t *testing.T) {
 		t.Fatalf("empty builder: expected 0x0, got %dx%d", w, h)
 	}
 
-	tb.Styled("ab", lipgloss.NewStyle().PaddingLeft(1))
+	tb.StyledLipgloss("ab", lipgloss.NewStyle().PaddingLeft(1))
 	before, _ := tb.Measure()
 	tb.Write("cd").NewLine().Write("e")
 	after, height := tb.Measure()
@@ -296,7 +292,7 @@ func TestTextBuilder_MeasureWhileBuilding(t *testing.T) {
 	}
 }
 
-func TestTextBuilder_StyledCellsDrawsWhatLipglossDraws(t *testing.T) {
+func TestTextBuilder_StyledDrawsWhatLipglossDraws(t *testing.T) {
 	styles := []style.Style{
 		{},
 		style.Style{}.Foreground(ansi.BasicColor(2)),
@@ -312,8 +308,8 @@ func TestTextBuilder_StyledCellsDrawsWhatLipglossDraws(t *testing.T) {
 		for _, s := range styles {
 			for _, text := range texts {
 				viaCells, viaString := NewDisplayContext(), NewDisplayContext()
-				cells := viaCells.Text(2, 1, 0).Write("> ").StyledCells(text, s).Write(" <")
-				str := viaString.Text(2, 1, 0).Write("> ").Styled(text, s.Lipgloss()).Write(" <")
+				cells := viaCells.Text(2, 1, 0).Write("> ").Styled(text, s).Write(" <")
+				str := viaString.Text(2, 1, 0).Write("> ").StyledLipgloss(text, s.Lipgloss()).Write(" <")
 				assert.Equal(t, fmt.Sprint(str.Measure()), fmt.Sprint(cells.Measure()), "%q", text)
 				cells.Done()
 				str.Done()
@@ -327,10 +323,10 @@ func TestTextBuilder_WritingAfterDoneLeavesTheNextBuilderAlone(t *testing.T) {
 	dl := NewDisplayContext()
 	red := style.Style{}.Foreground(ansi.Red)
 
-	first := dl.Text(0, 0, 0).StyledCells("a", red).StyledCells("b", red).StyledCells("c", red)
+	first := dl.Text(0, 0, 0).Styled("a", red).Styled("b", red).Styled("c", red)
 	first.Done()
-	second := dl.Text(0, 1, 0).StyledCells("w", red).StyledCells("x", red).StyledCells("y", red).StyledCells("z", red)
-	first.StyledCells("late", red)
+	second := dl.Text(0, 1, 0).Styled("w", red).Styled("x", red).Styled("y", red).Styled("z", red)
+	first.Styled("late", red)
 	second.Done()
 
 	var contents []string

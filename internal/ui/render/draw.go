@@ -55,7 +55,7 @@ func ReplayTerminalOutput(content string) string {
 
 // drawCells writes text, which has no escape sequences or newlines, into the
 // first line of area with style: the cells uv.StyledString draws for
-// style.Styled(text) when area is as wide as text. cell is scratch space, so
+// style.StyledLipgloss(text) when area is as wide as text. cell is scratch space, so
 // the cells handed to buf don't each escape to the heap.
 func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Style, cell *uv.Cell) {
 	method := ansi.WcWidth

@@ -36,12 +36,13 @@ type placedLine struct {
 	cursor   *tea.Cursor
 }
 
-// placedRun is text written with StyledCells, kept apart from placedLine so
+// placedRun is text written with Styled, kept apart from placedLine so
 // lipgloss text doesn't carry a cell style.
 type placedRun struct {
 	x, y, width int
 	text        string
 	style       uv.Style
+	onClick     tea.Msg
 }
 
 func (dl *DisplayContext) Text(x, y, z int) *TextBuilder {
@@ -66,16 +67,33 @@ func (tb *TextBuilder) NewLine() *TextBuilder {
 	return tb.add("\n", lipgloss.Style{}, nil)
 }
 
-func (tb *TextBuilder) Styled(text string, style lipgloss.Style) *TextBuilder {
+// Styled writes text in s, drawn straight into cells rather than rendered
+// by lipgloss and parsed back, as StyledLipgloss(text, s.Lipgloss()) would
+// draw it. Tabs become four spaces, as lipgloss renders them.
+func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
+	return tb.cells(text, s, nil)
+}
+
+// StyledLipgloss writes text rendered by lipgloss, for styles that pad,
+// size or otherwise lay out the text.
+func (tb *TextBuilder) StyledLipgloss(text string, style lipgloss.Style) *TextBuilder {
 	return tb.add(text, style, nil)
 }
 
-// StyledCells writes text as Styled(text, s.Lipgloss()) would, but drawn
-// straight into cells rather than rendered by lipgloss and parsed back. Tabs
-// become four spaces, as lipgloss renders them.
-func (tb *TextBuilder) StyledCells(text string, s style.Style) *TextBuilder {
+// Clickable writes text as Styled does and sends onClick when it is clicked.
+func (tb *TextBuilder) Clickable(text string, s style.Style, onClick tea.Msg) *TextBuilder {
+	return tb.cells(text, s, onClick)
+}
+
+// ClickableLipgloss writes text as StyledLipgloss does and sends onClick
+// when it is clicked.
+func (tb *TextBuilder) ClickableLipgloss(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
+	return tb.add(text, style, onClick)
+}
+
+func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextBuilder {
 	if s.NeedsLipgloss() {
-		return tb.add(text, s.Lipgloss(), nil)
+		return tb.add(text, s.Lipgloss(), onClick)
 	}
 	cell := s.UV()
 	for i, line := range strings.Split(text, "\n") {
@@ -88,16 +106,12 @@ func (tb *TextBuilder) StyledCells(text string, s style.Style) *TextBuilder {
 		if width == 0 {
 			continue
 		}
-		tb.runs = append(tb.runs, placedRun{x: tb.col, y: tb.row, width: width, text: line, style: cell})
+		tb.runs = append(tb.runs, placedRun{x: tb.col, y: tb.row, width: width, text: line, style: cell, onClick: onClick})
 		tb.col += width
 		tb.width = max(tb.width, tb.col)
 		tb.hasContent = true
 	}
 	return tb
-}
-
-func (tb *TextBuilder) Clickable(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
-	return tb.add(text, style, onClick)
 }
 
 func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
@@ -148,7 +162,11 @@ func (tb *TextBuilder) Done() {
 	}
 	// Text never overlaps within a builder, so runs can follow the lines.
 	for _, run := range tb.runs {
-		tb.dl.AddCells(layout.Rect(tb.x+run.x, tb.y+run.y, run.width, 1), run.text, run.style, tb.z)
+		rect := layout.Rect(tb.x+run.x, tb.y+run.y, run.width, 1)
+		tb.dl.AddCells(rect, run.text, run.style, tb.z)
+		if run.onClick != nil {
+			tb.dl.AddInteraction(rect, run.onClick, InteractionClick, tb.z)
+		}
 	}
 	if cap(tb.runs) > 0 {
 		tb.dl.runs = append(tb.dl.runs, tb.runs[:0])

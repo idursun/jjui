@@ -68,16 +68,16 @@ func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHig
 func (ir *itemRenderer) renderSegmentForLine(tb *render.TextBuilder, segment *screen.Segment, lineIsHighlightable bool, offset int, matches [][2]int) {
 	baseCell := ir.getSegmentCellForLine(segment, lineIsHighlightable)
 	if len(matches) == 0 {
-		tb.StyledCells(segment.Text, baseCell)
+		tb.Styled(segment.Text, baseCell)
 		return
 	}
 
 	matchCell := baseCell.Inherit(ir.renderer.matchedStyle)
 	common.SplitByRanges(segment.Text, offset, matches, func(piece string, matched bool) {
 		if matched {
-			tb.StyledCells(piece, matchCell)
+			tb.Styled(piece, matchCell)
 		} else {
-			tb.StyledCells(piece, baseCell)
+			tb.Styled(piece, baseCell)
 		}
 	})
 }
@@ -581,7 +581,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		currentX += render.StringWidth(content)
 	}
 	writeStyled := func(content string, s style.Style) {
-		tb.StyledCells(content, s)
+		tb.Styled(content, s)
 		currentX += render.StringWidth(content)
 	}
 
@@ -592,7 +592,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		tb.StyledCells(segment.Text, segment.Cell.Inherit(ir.renderer.textStyle))
+		tb.Styled(segment.Text, segment.Cell.Inherit(ir.renderer.textStyle))
 		currentX += render.StringWidth(segment.Text)
 	}
 

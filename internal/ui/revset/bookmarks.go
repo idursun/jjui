@@ -442,9 +442,9 @@ func (m *Model) updateBookmarks(msg tea.Msg) (tea.Cmd, bool) {
 // viewBookmarks draws the remotes and the filter that built the revset above.
 func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 	v := m.bookmarks
-	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("revset", "", "text", false).Lipgloss()
-	dimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false)
+	textStyle := theme.DefaultPalette.Get("revset", "", "text", false)
+	dimmed := theme.DefaultPalette.Get("revset", "completion", "dimmed", false)
 
 	tb := dl.Text(box.R.Min.X, box.R.Min.Y, render.ZFuzzyInput)
 	tb.Styled("remote: ", titleStyle)
@@ -460,7 +460,7 @@ func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 			style = textStyle
 			if v.focused {
 				x, _ := tb.Measure()
-				style = style.Inherit(theme.DefaultPalette.Get("revisions", "", "object", true).Lipgloss())
+				style = style.Inherit(theme.DefaultPalette.Get("revisions", "", "object", true))
 				// Set before the log draws, so its passive cursor gives way.
 				// The block cursor matches a focused text object in the log.
 				cursor := tea.NewCursor(0, 0)

@@ -126,9 +126,9 @@ func (r *annotationRenderer) Render(
 	}
 
 	surface := theme.DefaultPalette.Get("annotation", "", "", false)
-	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
+	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false)
+	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false)
+	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
 	dl.AddFill(box.R, ' ', surface, 0)
 
 	headerHeight := min(1, box.R.Dy())
@@ -140,7 +140,7 @@ func (r *annotationRenderer) Render(
 		viewportHeight: bodyBox.R.Dy(),
 	}
 
-	r.renderHeader(dl, headerBox, state, changeIDStyle, textStyle, dimmedStyle)
+	r.renderHeader(dl, headerBox, state, changeIDStyle.Lipgloss(), textStyle.Lipgloss(), dimmedStyle.Lipgloss())
 
 	lines, editorStart := r.buildDisplayLines(state, bodyBox.R.Dx())
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
@@ -231,15 +231,15 @@ func (r *annotationRenderer) renderHeader(
 
 	changeID := state.document.changeID()
 	dl.Text(box.R.Min.X, box.R.Min.Y, 0).
-		Styled(path, dimmedStyle).
-		Styled(" · ", dimmedStyle).
-		Styled(fmt.Sprintf("file %d/%d", fileNumber, len(state.document.files)), dimmedStyle).
-		Styled(" · ", dimmedStyle).
-		Styled(fmt.Sprintf("%d annotations", state.annotations.countRevision(changeID)), dimmedStyle).
-		Styled(" │ ", dimmedStyle).
-		Styled(shortRevision(changeID), changeIDStyle).
-		Styled(" · ", dimmedStyle).
-		Styled(description, textStyle).
+		StyledLipgloss(path, dimmedStyle).
+		StyledLipgloss(" · ", dimmedStyle).
+		StyledLipgloss(fmt.Sprintf("file %d/%d", fileNumber, len(state.document.files)), dimmedStyle).
+		StyledLipgloss(" · ", dimmedStyle).
+		StyledLipgloss(fmt.Sprintf("%d annotations", state.annotations.countRevision(changeID)), dimmedStyle).
+		StyledLipgloss(" │ ", dimmedStyle).
+		StyledLipgloss(shortRevision(changeID), changeIDStyle).
+		StyledLipgloss(" · ", dimmedStyle).
+		StyledLipgloss(description, textStyle).
 		Done()
 }
 
@@ -291,8 +291,8 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 		return []displayLine{{Content: "Loading annotation view...", SourceIndex: -1}}, -1
 	}
 	if state.document.err != nil {
-		style := theme.DefaultPalette.Get("annotation", "", "error", false).Lipgloss()
-		return []displayLine{{Content: style.Render(state.document.err.Error()), SourceIndex: -1}}, -1
+		style := theme.DefaultPalette.Get("annotation", "", "error", false)
+		return []displayLine{{Content: style.Lipgloss().Render(state.document.err.Error()), SourceIndex: -1}}, -1
 	}
 	file := state.document.currentFile()
 	if file == nil {
@@ -300,8 +300,8 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	}
 	if state.document.presentation == filePresentation {
 		if file.ContentErr != nil {
-			style := theme.DefaultPalette.Get("annotation", "", "error", false).Lipgloss()
-			return []displayLine{{Content: style.Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
+			style := theme.DefaultPalette.Get("annotation", "", "error", false)
+			return []displayLine{{Content: style.Lipgloss().Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
 		}
 		if !file.ContentLoaded {
 			return []displayLine{{Content: "Loading complete file...", SourceIndex: -1}}, -1
@@ -400,11 +400,11 @@ func (r *annotationRenderer) renderPatchLine(
 	line patchLine,
 	width int,
 ) []displayLine {
-	lineNumber := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
-	hunkStyle := theme.DefaultPalette.Get("annotation", "", "title", false).Lipgloss()
-	metadataStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss()
-	addedStyle := theme.DefaultPalette.Get("", "", "added", false).Lipgloss()
-	deletedStyle := theme.DefaultPalette.Get("", "", "deleted", false).Lipgloss()
+	lineNumber := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
+	hunkStyle := theme.DefaultPalette.Get("annotation", "", "title", false)
+	metadataStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
+	addedStyle := theme.DefaultPalette.Get("", "", "added", false)
+	deletedStyle := theme.DefaultPalette.Get("", "", "deleted", false)
 	addedWord := diffBackgroundStyle(
 		"added",
 		diffChangedWordBackgroundBlendRatio,
@@ -433,9 +433,9 @@ func (r *annotationRenderer) renderPatchLine(
 	content := line.Content
 	switch line.Kind {
 	case lineHunk:
-		content = hunkStyle.Render(content)
+		content = hunkStyle.Lipgloss().Render(content)
 	case lineMetadata:
-		content = metadataStyle.Render(content)
+		content = metadataStyle.Lipgloss().Render(content)
 	case lineAdded:
 		if line.PairContent != "" {
 			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord.Lipgloss())
@@ -461,8 +461,8 @@ func (r *annotationRenderer) renderPatchLine(
 			numberPrefix = fmt.Sprintf("%4s %4s ", oldNumber, newNumber)
 		}
 		lines = append(lines, displayLine{
-			Prefix:      lineNumber.Render(numberPrefix),
-			Gutter:      gutterStyle.Render("│"),
+			Prefix:      lineNumber.Lipgloss().Render(numberPrefix),
+			Gutter:      gutterStyle.Lipgloss().Render("│"),
 			GutterX:     contentColumn - 2,
 			Content:     segment,
 			ContentX:    contentColumn,
@@ -524,7 +524,7 @@ func (r *annotationRenderer) renderAnnotation(
 	annotation Annotation,
 	width int,
 ) []displayLine {
-	style := theme.DefaultPalette.Get("annotation", "", "text", false).Lipgloss()
+	style := theme.DefaultPalette.Get("annotation", "", "text", false)
 	commentLines := strings.Split(annotation.Comment, "\n")
 	result := make([]displayLine, 0, len(commentLines))
 	for index, line := range commentLines {
@@ -532,7 +532,7 @@ func (r *annotationRenderer) renderAnnotation(
 		if index > 0 {
 			label = "         "
 		}
-		text := style.Render(label + line)
+		text := style.Lipgloss().Render(label + line)
 		available := max(width-contentColumn, 1)
 		textWidth := ansi.StringWidth(text)
 		if textWidth == 0 {

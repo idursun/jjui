@@ -560,9 +560,9 @@ func shortId(id string) string {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	titleStyle := theme.DefaultPalette.Get("file_view", "", "title", false).Lipgloss()
-	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("file_view", "", "dimmed", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("file_view", "", "title", false)
+	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false)
+	dimmedStyle := theme.DefaultPalette.Get("file_view", "", "dimmed", false)
 
 	pathBox, body := box.CutTop(1)
 	tb := dl.Text(pathBox.R.Min.X, pathBox.R.Min.Y, 0).Styled("file: ", titleStyle)
@@ -608,9 +608,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 }
 
 func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
-	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false).Lipgloss()
-	matchedStyle := theme.DefaultPalette.Get("file_view", "", "matched", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("file_view", "", "text", false)
+	matchedStyle := theme.DefaultPalette.Get("file_view", "", "matched", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("file_view", "", "", true)
 	if m.pathsErr != nil {
 		dl.AddDraw(box.R, m.pathsErr.Error(), 0)
 		return
@@ -628,8 +628,8 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 			if index == m.matchCursor {
 				style, matchStyle = selectedStyle, matchedStyle.Inherit(selectedStyle)
 			}
-			entry := fuzzy_search.HighlightMatched(m.paths[match.Index], match, style, matchStyle)
-			dl.AddDraw(r, lipgloss.PlaceHorizontal(r.Dx(), 0, entry, lipgloss.WithWhitespaceStyle(style)), 0)
+			entry := fuzzy_search.HighlightMatched(m.paths[match.Index], match, style.Lipgloss(), matchStyle.Lipgloss())
+			dl.AddDraw(r, lipgloss.PlaceHorizontal(r.Dx(), 0, entry, lipgloss.WithWhitespaceStyle(style.Lipgloss())), 0)
 		},
 		func(index int, _ tea.Mouse) render.ClickMessage { return rowClickedMsg{index: index} },
 	)

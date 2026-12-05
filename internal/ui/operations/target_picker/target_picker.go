@@ -181,12 +181,12 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return
 	}
 
-	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false).Lipgloss()
+	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false)
 	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true)
-	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true).Lipgloss()
+	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true)
 	borderStyle := theme.DefaultPalette.GetBorder("picker", "", "border", false, lipgloss.NormalBorder())
-	textStyle := theme.DefaultPalette.Get("picker", "", "text", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("picker", "", "dimmed", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("picker", "", "text", false)
+	dimmedStyle := theme.DefaultPalette.Get("picker", "", "dimmed", false)
 
 	maxW := min(maxWidth, box.R.Dx())
 	maxH := min(maxHeight, box.R.Dy())
@@ -202,10 +202,10 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.input.SetWidth(inputBox.R.Dx())
 
 	tis := m.input.Styles()
-	tis.Focused.Prompt = dimmedStyle
-	tis.Focused.Text = textStyle
-	tis.Blurred.Prompt = dimmedStyle
-	tis.Blurred.Text = textStyle
+	tis.Focused.Prompt = dimmedStyle.Lipgloss()
+	tis.Focused.Text = textStyle.Lipgloss()
+	tis.Blurred.Prompt = dimmedStyle.Lipgloss()
+	tis.Blurred.Text = textStyle.Lipgloss()
 	m.input.SetStyles(tis)
 
 	dl.AddDraw(inputBox.R, m.input.View(), render.ZMenuContent)
@@ -238,13 +238,13 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 				lineStyle = selectedTextStyle
 				dl.AddFill(rect, ' ', selectedStyle, render.ZMenuContent-1)
 			} else {
-				matchStyle = matchStyle.Inherit(lineStyle)
+				matchStyle = matchStyle.Inherit(lineStyle.Lipgloss())
 			}
 			pillText := m.renderPill(item.Kind, pillStyle)
 			pillRect := layout.Rect(rect.Min.X, y, pillWidth, 1)
 			dl.AddDraw(pillRect, pillText, render.ZMenuContent)
 
-			nameContent := fuzzy_search.HighlightMatched(item.Name, match, lineStyle, matchStyle)
+			nameContent := fuzzy_search.HighlightMatched(item.Name, match, lineStyle.Lipgloss(), matchStyle)
 			nameX := rect.Min.X + pillWidth + 1
 			nameWidth := min(lipgloss.Width(nameContent), rect.Dx()-pillWidth-1)
 			if nameWidth > 0 {

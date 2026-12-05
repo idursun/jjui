@@ -62,7 +62,7 @@ func (o *Operation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, 
 		return false
 	}
 	text := segment.Text
-	tb.Styled(text[:aceIdx], style).Styled(text[aceIdx:aceIdx+1], style.Reverse(true)).Styled(text[aceIdx+1:], style)
+	tb.StyledLipgloss(text[:aceIdx], style).StyledLipgloss(text[aceIdx:aceIdx+1], style.Reverse(true)).StyledLipgloss(text[aceIdx+1:], style)
 	return true
 }
 

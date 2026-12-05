@@ -155,11 +155,11 @@ func (m *MoveBookmarkOperation) BlockHeight(commit *jj.Commit, slot operations.S
 
 func (m *MoveBookmarkOperation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	tb := dl.Text(rect.Min.X, rect.Min.Y, 0).
-		Styled("<< onto >>", m.styles.targetMarker).
-		Styled(" move bookmark ", m.styles.dimmed).
-		Styled(strings.Join(m.bookmarkNames, ", "), m.styles.changeId)
+		StyledLipgloss("<< onto >>", m.styles.targetMarker).
+		StyledLipgloss(" move bookmark ", m.styles.dimmed).
+		StyledLipgloss(strings.Join(m.bookmarkNames, ", "), m.styles.changeId)
 	if m.directionTarget == commit.GetChangeId() && (m.direction == moveBackwards || m.direction == moveSideways) {
-		tb.Styled(" "+string(m.direction), m.styles.dimmed)
+		tb.StyledLipgloss(" "+string(m.direction), m.styles.dimmed)
 	}
 	tb.Done()
 }

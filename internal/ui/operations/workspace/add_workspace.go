@@ -89,7 +89,7 @@ func (o *AddWorkspaceOperation) RenderInline(tb *render.TextBuilder, commit *jj.
 	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != o.revision {
 		return
 	}
-	tb.Cursor(o.input.Cursor()).Write(o.viewContent()).Styled(" ", o.input.Styles().Focused.Text)
+	tb.Cursor(o.input.Cursor()).Write(o.viewContent()).StyledLipgloss(" ", o.input.Styles().Focused.Text)
 }
 
 func (o *AddWorkspaceOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }

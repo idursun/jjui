@@ -88,8 +88,8 @@ func (o *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 		return
 	}
 
-	sourceMarkerStyle := theme.DefaultPalette.Get("new", "", "source_marker", false).Lipgloss()
-	targetMarkerStyle := theme.DefaultPalette.Get("new", "", "target_marker", false).Lipgloss()
+	sourceMarkerStyle := theme.DefaultPalette.Get("new", "", "source_marker", false)
+	targetMarkerStyle := theme.DefaultPalette.Get("new", "", "target_marker", false)
 	isInsertBefore := false
 	if len(o.insertBefore.Revisions) > 0 {
 		isInsertBefore = o.insertBefore.Contains(commit)

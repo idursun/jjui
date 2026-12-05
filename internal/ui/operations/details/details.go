@@ -358,7 +358,7 @@ func (s *Operation) selectedFile(file jj.FileName) context.SelectedFile {
 }
 
 func (s *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
 	background := style.Style{}.Background(textStyle.GetBackground())
 	dl.AddFill(rect, ' ', background, 0)
 	s.renderIntoRect(dl, rect)
@@ -410,13 +410,13 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 	filterHeight := 0
 	if s.filterState != filterOff && availableContentHeight > 0 {
 		filterRect := layout.Rect(rect.Min.X, contentY, rect.Dx(), 1)
-		textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
-		dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false).Lipgloss()
+		textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
+		dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false)
 		styles := s.filterInput.Styles()
-		styles.Focused.Prompt = dimmedStyle
-		styles.Focused.Text = textStyle
-		styles.Blurred.Prompt = dimmedStyle
-		styles.Blurred.Text = textStyle
+		styles.Focused.Prompt = dimmedStyle.Lipgloss()
+		styles.Focused.Text = textStyle.Lipgloss()
+		styles.Blurred.Prompt = dimmedStyle.Lipgloss()
+		styles.Blurred.Text = textStyle.Lipgloss()
 		s.filterInput.SetStyles(styles)
 		s.filterInput.SetWidth(max(filterRect.Dx(), 0))
 		dl.AddDraw(filterRect, s.filterInput.View(), 0)
@@ -433,12 +433,12 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 
 	if listHeight > 0 {
 		if visibleLen == 0 {
-			dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false).Lipgloss()
+			dimmedStyle := theme.DefaultPalette.Get("revisions", "details", "dimmed", false)
 			message := "No matching files"
 			if s.Len() == 0 {
 				message = "No changes"
 			}
-			dl.AddDraw(layout.Rect(rect.Min.X, contentY, rect.Dx(), 1), dimmedStyle.Render(message), 0)
+			dl.AddDraw(layout.Rect(rect.Min.X, contentY, rect.Dx(), 1), dimmedStyle.Lipgloss().Render(message), 0)
 		} else {
 			// viewRect is already absolute, so don't reapply the parent screen offset.
 			viewRect := layout.Box{R: layout.Rect(rect.Min.X, contentY, rect.Dx(), listHeight)}

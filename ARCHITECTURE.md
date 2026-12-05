@@ -59,7 +59,7 @@ The `render/` package contains the primitives that make this work:
 - interaction registration for mouse handling
 - z-index ordering
 
-Text drawn with `TextBuilder.StyledCells` takes a [`style.Style`](internal/style/style.go): colours and attributes that remember which ones are set, so they inherit like `lipgloss.Style.Inherit`. It goes straight into cells instead of being rendered by lipgloss and parsed back. `style.FromLipgloss` and `Style.Lipgloss` convert at the edges where lipgloss styles are still used, such as the theme palette.
+Text drawn with `TextBuilder.Styled` takes a [`style.Style`](internal/style/style.go): colours and attributes that remember which ones are set, so they inherit like `lipgloss.Style.Inherit`. It goes straight into cells instead of being rendered by lipgloss and parsed back. `style.FromLipgloss` and `Style.Lipgloss` convert at the edges where lipgloss styles are still used: string-building views, bubbles widgets, borders, and padded or sized text (`TextBuilder.StyledLipgloss`).
 
 ## Frame Scheduling and Caching
 

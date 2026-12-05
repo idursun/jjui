@@ -113,7 +113,7 @@ func (r *Operation) RenderInline(tb *render.TextBuilder, commit *jj.Commit, at o
 	if at != operations.AnchorBeforeChangeId {
 		return
 	}
-	sourceMarkerStyle := theme.DefaultPalette.Get("revert", "", "source_marker", false).Lipgloss()
+	sourceMarkerStyle := theme.DefaultPalette.Get("revert", "", "source_marker", false)
 	changeId := commit.GetChangeId()
 	switch {
 	case slices.Contains(r.highlightedIds, changeId):
@@ -155,9 +155,9 @@ func (r *Operation) targetVerb() string {
 }
 
 func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
-	changeIdStyle := theme.DefaultPalette.Get("revert", "", "change_id", false).Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("revert", "", "dimmed", false).Lipgloss()
-	targetMarkerStyle := theme.DefaultPalette.Get("revert", "", "target_marker", false).Lipgloss()
+	changeIdStyle := theme.DefaultPalette.Get("revert", "", "change_id", false)
+	dimmedStyle := theme.DefaultPalette.Get("revert", "", "dimmed", false)
+	targetMarkerStyle := theme.DefaultPalette.Get("revert", "", "target_marker", false)
 
 	source := "revision "
 	if len(r.From.Revisions) > 0 {

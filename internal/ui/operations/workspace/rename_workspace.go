@@ -123,7 +123,7 @@ func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, style l
 	if after != "" {
 		after = " " + after
 	}
-	tb.Styled(before, style).Cursor(r.name.Cursor()).Write(r.styledContent(style)).Styled("@"+after, style)
+	tb.StyledLipgloss(before, style).Cursor(r.name.Cursor()).Write(r.styledContent(style)).StyledLipgloss("@"+after, style)
 	return true
 }
 

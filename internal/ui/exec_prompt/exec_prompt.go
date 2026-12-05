@@ -132,17 +132,17 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	suggestionsBox, inputBox := area.CutBottom(1)
 
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
 	text := theme.DefaultPalette.Get("status", "", "text", false)
 	textStyle := text.Lipgloss()
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false).Lipgloss().PaddingLeft(1).PaddingRight(1)
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = textStyle
-	inputStyles.Focused.Suggestion = dimmedStyle
-	inputStyles.Focused.Placeholder = dimmedStyle
+	inputStyles.Focused.Suggestion = dimmedStyle.Lipgloss()
+	inputStyles.Focused.Placeholder = dimmedStyle.Lipgloss()
 	inputStyles.Blurred.Text = textStyle
-	inputStyles.Blurred.Suggestion = dimmedStyle
-	inputStyles.Blurred.Placeholder = dimmedStyle
+	inputStyles.Blurred.Suggestion = dimmedStyle.Lipgloss()
+	inputStyles.Blurred.Placeholder = dimmedStyle.Lipgloss()
 	m.input.SetStyles(inputStyles)
 
 	label := m.label()

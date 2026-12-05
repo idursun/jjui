@@ -226,17 +226,17 @@ func (m *Model) applyFilter() {
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	borderStyle := theme.DefaultPalette.GetBorder("help", "", "border", false, lipgloss.NormalBorder()).Padding(0)
-	titleStyle := theme.DefaultPalette.Get("help", "", "title", false).Lipgloss()
+	titleStyle := theme.DefaultPalette.Get("help", "", "title", false)
 	headingStyle := titleStyle
-	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false).Lipgloss()
+	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false)
 	dimmed := theme.DefaultPalette.Get("help", "", "dimmed", false)
 	dimmedStyle := dimmed.Lipgloss()
 	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Lipgloss().Inherit(dimmedStyle)
 
 	inputStyles := m.input.Styles()
-	inputStyles.Focused.Text = shortcutStyle
+	inputStyles.Focused.Text = shortcutStyle.Lipgloss()
 	inputStyles.Focused.Placeholder = dimmedStyle
-	inputStyles.Blurred.Text = shortcutStyle
+	inputStyles.Blurred.Text = shortcutStyle.Lipgloss()
 	inputStyles.Blurred.Placeholder = dimmedStyle
 	m.input.SetStyles(inputStyles)
 
@@ -262,7 +262,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	dl.AddDraw(frame.R, borderStyle.Render(borderBase), render.ZMenuBorder)
 
 	titleBox, contentBox := contentBox.CutTop(1)
-	title := titleStyle.Render("  Keybindings  ")
+	title := titleStyle.Lipgloss().Render("  Keybindings  ")
 	dl.AddDraw(titleBox.R, title, render.ZMenuContent)
 
 	filterBox, contentBox := contentBox.CutTop(1)
@@ -281,8 +281,8 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		if i > 0 {
 			lines = append(lines, "")
 		}
-		lines = append(lines, headingStyle.Width(contentBox.R.Dx()).Render("  "+group.Name+" "))
-		lines = append(lines, m.renderEntries(group.Entries, contentBox.R.Dx(), shortcutStyle, descStyle)...)
+		lines = append(lines, headingStyle.Lipgloss().Width(contentBox.R.Dx()).Render("  "+group.Name+" "))
+		lines = append(lines, m.renderEntries(group.Entries, contentBox.R.Dx(), shortcutStyle.Lipgloss(), descStyle)...)
 	}
 
 	// clamp scroll

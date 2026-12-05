@@ -198,7 +198,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 		return 1
 	}
 
-	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("revisions", "details", "text", false)
 
 	// Render function - renders each visible item
 	renderItem := func(dl *render.DisplayContext, index int, rect layout.Rectangle) {
@@ -254,28 +254,28 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 // renderItemContent renders a single item to a string
 func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, index int, match *fileMatch, style lipgloss.Style, selected bool) {
 	title := item.Title()
-	tb.Styled(" ", style)
+	tb.StyledLipgloss(" ", style)
 	titleStyle := style
 	if d.isChecked(item.fileName) {
 		titleStyle = theme.DefaultPalette.Get("revisions", "", "checked", false).Lipgloss().Inherit(style)
 	}
 	if match == nil || match.start == match.end {
-		tb.Styled(title, titleStyle)
+		tb.StyledLipgloss(title, titleStyle)
 	} else {
 		offset := len(title) - len(item.name)
 		start := offset + match.start
 		end := offset + match.end
 		matchStyle := detailsPaletteStyle("matched", selected)
-		tb.Styled(title[:start], titleStyle)
-		tb.Styled(title[start:end], matchStyle)
-		tb.Styled(title[end:], titleStyle)
+		tb.StyledLipgloss(title[:start], titleStyle)
+		tb.StyledLipgloss(title[start:end], matchStyle)
+		tb.StyledLipgloss(title[end:], titleStyle)
 	}
-	tb.Styled(" ", style)
+	tb.StyledLipgloss(" ", style)
 
 	// Add conflict marker
 	if item.conflict {
 		conflictMarkerStyle := detailsPaletteStyle("conflict", selected)
-		tb.Styled("conflict ", conflictMarkerStyle)
+		tb.StyledLipgloss("conflict ", conflictMarkerStyle)
 	}
 
 	// Add hint
@@ -288,7 +288,7 @@ func (d *DetailsList) renderItemContent(tb *render.TextBuilder, item *item, inde
 	}
 	if hint != "" {
 		hintStyle := detailsPaletteStyle("dimmed", selected)
-		tb.Styled(hint, hintStyle)
+		tb.StyledLipgloss(hint, hintStyle)
 	}
 }
 

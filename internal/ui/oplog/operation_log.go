@@ -253,9 +253,9 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		return len(m.rows[index].Lines)
 	}
 
-	textStyle := theme.DefaultPalette.Get("oplog", "", "text", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("oplog", "", "", true).Lipgloss()
-	matchedStyle := theme.DefaultPalette.Get("oplog", "", "matched", false).Lipgloss()
+	textStyle := theme.DefaultPalette.Get("oplog", "", "text", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("oplog", "", "", true)
+	matchedStyle := theme.DefaultPalette.Get("oplog", "", "matched", false)
 
 	renderItem := func(dl *render.DisplayContext, index int, itemRect layout.Rectangle) {
 		row := m.rows[index]
@@ -279,17 +279,17 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			offset := 0
 			for _, segment := range line.Segments {
 				text := segment.Text
-				style := segment.Style.Inherit(styleOverride)
+				style := segment.Style.Inherit(styleOverride.Lipgloss())
 				common.SplitByRanges(text, offset, matches, func(piece string, matched bool) {
 					if matched {
-						content.WriteString(matchedStyle.Inherit(styleOverride).Render(piece))
+						content.WriteString(matchedStyle.Inherit(styleOverride).Lipgloss().Render(piece))
 					} else {
 						content.WriteString(style.Render(piece))
 					}
 				})
 				offset += len(text)
 			}
-			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride))
+			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride.Lipgloss()))
 			lineRect := layout.Rect(itemRect.Min.X, y, itemRect.Dx(), 1)
 			dl.AddDraw(lineRect, lineContent, 0)
 			y++

@@ -173,9 +173,9 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	background := theme.DefaultPalette.Get("status", "", "text", false)
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false)
 	titleLipgloss := titleStyle.Lipgloss()
-	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false).Lipgloss()
-	dimmedMatchStyle := theme.DefaultPalette.Get("status", "", "shortcut", false).Lipgloss()
-	selectedStyle := theme.DefaultPalette.GetBlended("", "", "", true).Lipgloss()
+	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
+	dimmedMatchStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
+	selectedStyle := theme.DefaultPalette.GetBlended("", "", "", true)
 
 	height := listHeight + 1
 	rect := layout.Rect(box.R.Min.X, box.R.Max.Y-height, box.R.Dx(), height)
@@ -183,7 +183,7 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	titleBox, listBox := layout.NewBox(rect).CutTop(1)
 	title := "  " + strconv.Itoa(len(fzf.matches)) + " of " + strconv.Itoa(fzf.Len()) + " elements in history "
-	dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, render.ZFuzzyOverlay).StyledCells(title, titleStyle).Done()
+	dl.Text(titleBox.R.Min.X, titleBox.R.Min.Y, render.ZFuzzyOverlay).Styled(title, titleStyle).Done()
 
 	// the list renders top-down, so row i shows match n-1-i
 	fzf.listRenderer.Render(
@@ -201,9 +201,9 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			match := fzf.matches[index]
 			marker, lineStyle, matchStyle := " ", dimmedStyle, dimmedMatchStyle
 			if index == fzf.cursor {
-				marker, lineStyle, matchStyle = "◆", selectedStyle, titleLipgloss
+				marker, lineStyle, matchStyle = "◆", selectedStyle, titleStyle
 			}
-			entry := fuzzy_search.HighlightMatched(fzf.String(match.Index), match, lineStyle, matchStyle)
+			entry := fuzzy_search.HighlightMatched(fzf.String(match.Index), match, lineStyle.Lipgloss(), matchStyle.Lipgloss())
 			dl.AddDraw(r, titleLipgloss.Render(marker)+" "+entry, render.ZFuzzyOverlay)
 		},
 		func(row int, _ tea.Mouse) tea.Msg { return ItemClickedMsg{Index: n - 1 - row} },
