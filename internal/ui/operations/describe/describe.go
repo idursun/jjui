@@ -201,9 +201,7 @@ func (o *Operation) openCancelConfirmation() tea.Cmd {
 			key.NewBinding(key.WithKeys("n", "esc"), key.WithHelp("n/esc", "keep editing"))),
 	)
 	background := theme.DefaultPalette.GetBlended("revisions", "", "", true).Lipgloss().GetBackground()
-	o.confirmation.Styles.Border = o.confirmation.Styles.Border.
-		Background(background).
-		BorderBackground(background)
+	o.confirmation.Styles.Border = o.confirmation.Styles.Border.Background(background)
 	o.confirmation.Styles.Text = o.confirmation.Styles.Text.Background(background)
 	o.confirmation.Styles.Dimmed = o.confirmation.Styles.Dimmed.Background(background)
 	return o.confirmation.Init()

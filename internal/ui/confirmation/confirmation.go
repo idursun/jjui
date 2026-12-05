@@ -38,7 +38,10 @@ type option struct {
 }
 
 type Styles struct {
-	Border   lipgloss.Style
+	// Border draws Frame around the content, Padding cells away from it.
+	Border   style.Style
+	Frame    render.Border
+	Padding  int
 	Selected lipgloss.Style
 	Dimmed   lipgloss.Style
 	Text     lipgloss.Style
@@ -166,7 +169,8 @@ func (m *Model) runOptionForKey(bindingKey string, alt bool) tea.Cmd {
 // Size is the width and height ViewRect draws in.
 func (m *Model) Size() (int, int) {
 	w, h := m.contentSize(render.NewDisplayContext())
-	return w + m.Styles.Border.GetHorizontalFrameSize(), h + m.Styles.Border.GetVerticalFrameSize()
+	frame := 2 + 2*m.Styles.Padding
+	return w + frame, h + frame
 }
 
 func (m *Model) contentSize(dl *render.DisplayContext) (int, int) {
@@ -183,31 +187,12 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	z := m.zIndex
 
-	contentWidth, contentHeight := m.contentSize(dl)
-	base := lipgloss.NewStyle().Width(contentWidth).Height(contentHeight).Render("")
-	bordered := m.Styles.Border.Render(base)
-	bw, bh := lipgloss.Size(bordered)
-
-	sx := box.R.Min.X
-	sy := box.R.Min.Y
-
-	frame := layout.Rect(sx, sy, bw, bh)
+	w, h := m.Size()
+	frame := layout.Rect(box.R.Min.X, box.R.Min.Y, w, h)
 	dl.AddBackdrop(box.R, z-1)
-	dl.AddDraw(frame, bordered, z)
+	dl.AddBorder(frame, m.Styles.Frame, m.Styles.Border, z)
 
-	mt, mr, mb, ml := m.Styles.Border.GetMargin()
-	pt, pr, pb, pl := m.Styles.Border.GetPadding()
-	bl := m.Styles.Border.GetBorderLeftSize()
-	br := m.Styles.Border.GetBorderRightSize()
-	bt := m.Styles.Border.GetBorderTopSize()
-	bb := m.Styles.Border.GetBorderBottomSize()
-
-	contentRect := layout.Rect(
-		frame.Min.X+ml+bl+pl,
-		frame.Min.Y+mt+bt+pt,
-		max(frame.Dx()-ml-mr-bl-br-pl-pr, 0),
-		max(frame.Dy()-mt-mb-bt-bb-pt-pb, 0),
-	)
+	contentRect := frame.Inset(1 + m.Styles.Padding)
 	if contentRect.Dx() <= 0 || contentRect.Dy() <= 0 {
 		return
 	}
@@ -240,7 +225,8 @@ func New(messages []string, opts ...Option) *Model {
 
 	// Set styles after options are applied so styleScope is considered.
 	m.Styles = Styles{
-		Border:   theme.DefaultPalette.GetBorder(scope, component, "border", false, lipgloss.RoundedBorder()),
+		Border:   theme.DefaultPalette.GetBorderStyle(scope, component, "border", false),
+		Frame:    render.RoundedBorder,
 		Text:     theme.DefaultPalette.Get(scope, component, "text", false).Lipgloss().PaddingRight(1),
 		Selected: theme.DefaultPalette.GetBlended(scope, component, "", true).Lipgloss().PaddingLeft(2).PaddingRight(2),
 		Dimmed:   theme.DefaultPalette.Get(scope, component, "dimmed", false).Lipgloss().PaddingLeft(2).PaddingRight(2),

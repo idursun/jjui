@@ -56,7 +56,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	m.confirmation.Styles.Border = theme.DefaultPalette.GetBorder("undo", "", "border", false, lipgloss.NormalBorder()).Padding(1)
+	m.confirmation.Styles.Border = theme.DefaultPalette.GetBorderStyle("undo", "", "border", false)
+	m.confirmation.Styles.Frame = render.NormalBorder
+	m.confirmation.Styles.Padding = 1
 	dl.AddBackdrop(box.R, common.ZDialogs-1)
 	m.confirmation.ViewRect(dl, box.Center(m.confirmation.Size()))
 }

@@ -186,14 +186,11 @@ func TestWithSelected_SetsInitialSelection(t *testing.T) {
 }
 
 func TestSizeIsTheAreaViewRectDraws(t *testing.T) {
-	for _, border := range []lipgloss.Style{
-		lipgloss.NewStyle().Border(lipgloss.RoundedBorder()),
-		lipgloss.NewStyle().Border(lipgloss.NormalBorder()).Padding(1),
-	} {
+	for _, padding := range []int{0, 1} {
 		model := New([]string{"Remove workspace?", "It has\nchanges"},
 			WithOption("Yes", nil, key.NewBinding(key.WithKeys("y"))),
 			WithOption("No", nil, key.NewBinding(key.WithKeys("n"))))
-		model.Styles.Border = border
+		model.Styles.Padding = padding
 		dl := render.NewDisplayContext()
 		model.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 60, 20)))
 		lines := strings.Split(dl.RenderToString(60, 20), "\n")
