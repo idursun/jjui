@@ -184,8 +184,14 @@ func paletteCandidates(scope, component, role string) []string {
 	return candidates
 }
 
-func (p *Palette) GetBorder(scope, component, role string, isSelected bool, border lipgloss.Border) lipgloss.Style {
+// GetBorderStyle is the style of a border: only the colours of its role.
+func (p *Palette) GetBorderStyle(scope, component, role string, isSelected bool) style.Style {
 	s := p.Get(scope, component, role, isSelected)
+	return style.Style{}.Foreground(s.GetForeground()).Background(s.GetBackground())
+}
+
+func (p *Palette) GetBorder(scope, component, role string, isSelected bool, border lipgloss.Border) lipgloss.Style {
+	s := p.GetBorderStyle(scope, component, role, isSelected)
 	return lipgloss.NewStyle().
 		Border(border).
 		Foreground(s.GetForeground()).

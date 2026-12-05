@@ -6,7 +6,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -230,7 +229,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		m.listRenderer = render.NewListRenderer(newItemScrollMsg)
 	}
 
-	borderStyle := theme.DefaultPalette.GetBorder("choose", "", "border", false, lipgloss.RoundedBorder())
+	borderStyle := theme.DefaultPalette.GetBorderStyle("choose", "", "border", false)
 	surfaceStyle := theme.DefaultPalette.Get("choose", "", "", false)
 	textStyle := theme.DefaultPalette.Get("choose", "", "text", false)
 	titleStyle := theme.DefaultPalette.Get("choose", "", "title", false)
@@ -305,8 +304,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	dl.AddFill(contentBox.R, ' ', surfaceStyle, render.ZMenuContent)
 
-	borderBase := lipgloss.NewStyle().Width(contentBox.R.Dx()).Height(contentBox.R.Dy()).Render("")
-	dl.AddDraw(frame.R, borderStyle.Render(borderBase), render.ZMenuBorder)
+	dl.AddBorder(frame.R, render.RoundedBorder, borderStyle, render.ZMenuBorder)
 
 	listBox := contentBox
 	if titleHeight > 0 {

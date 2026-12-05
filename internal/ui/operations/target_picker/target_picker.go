@@ -184,7 +184,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	bookmarkPillStyle := theme.DefaultPalette.Get("picker", "", "bookmark", false)
 	selectedStyle := theme.DefaultPalette.GetBlended("picker", "", "", true)
 	selectedTextStyle := theme.DefaultPalette.GetBlended("picker", "", "text", true)
-	borderStyle := theme.DefaultPalette.GetBorder("picker", "", "border", false, lipgloss.NormalBorder())
+	borderStyle := theme.DefaultPalette.GetBorderStyle("picker", "", "border", false)
 	textStyle := theme.DefaultPalette.Get("picker", "", "text", false)
 	dimmedStyle := theme.DefaultPalette.Get("picker", "", "dimmed", false)
 
@@ -194,8 +194,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	frame := centeredBox
 	dl.AddBackdrop(box.R, render.ZMenuBorder-1)
-	borderContent := borderStyle.Width(frame.R.Dx()).Height(frame.R.Dy()).Render("")
-	dl.AddDraw(frame.R, borderContent, render.ZMenuBorder)
+	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, render.ZMenuBorder)
 	centeredBox = centeredBox.Inset(1)
 
 	inputBox, listBox := centeredBox.CutTop(1)

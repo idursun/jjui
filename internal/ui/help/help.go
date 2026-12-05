@@ -225,7 +225,7 @@ func (m *Model) applyFilter() {
 }
 
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
-	borderStyle := theme.DefaultPalette.GetBorder("help", "", "border", false, lipgloss.NormalBorder()).Padding(0)
+	borderStyle := theme.DefaultPalette.GetBorderStyle("help", "", "border", false)
 	titleStyle := theme.DefaultPalette.Get("help", "", "title", false)
 	headingStyle := titleStyle
 	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false)
@@ -258,8 +258,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	surfaceRect := contentBox.R
 	dl.AddFill(surfaceRect, ' ', dimmed, render.ZMenuContent)
 
-	borderBase := lipgloss.NewStyle().Width(contentBox.R.Dx()).Height(contentBox.R.Dy()).Render("")
-	dl.AddDraw(frame.R, borderStyle.Render(borderBase), render.ZMenuBorder)
+	dl.AddBorder(frame.R, render.NormalBorder, borderStyle, render.ZMenuBorder)
 
 	titleBox, contentBox := contentBox.CutTop(1)
 	title := titleStyle.Lipgloss().Render("  Keybindings  ")
