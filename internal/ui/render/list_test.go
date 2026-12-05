@@ -59,7 +59,7 @@ func TestListRendererRenderClipsTopOfTallItem(t *testing.T) {
 				dl.AddDraw(lineRect, fmt.Sprintf("line %d", i+1), 0)
 			}
 		},
-		func(index int, _ tea.Mouse) ClickMessage {
+		func(index int, _ tea.Mouse) tea.Msg {
 			return index
 		},
 	)
@@ -89,7 +89,7 @@ func TestListRendererRenderClipsBottomOfTallItem(t *testing.T) {
 				dl.AddDraw(lineRect, fmt.Sprintf("line %d", i+1), 0)
 			}
 		},
-		func(index int, _ tea.Mouse) ClickMessage {
+		func(index int, _ tea.Mouse) tea.Msg {
 			return index
 		},
 	)
@@ -117,7 +117,7 @@ func TestListRendererRenderUsesVisibleHeightForBottomClippedItem(t *testing.T) {
 		func(_ *DisplayContext, _ int, rect layout.Rectangle) {
 			seenHeight = rect.Dy()
 		},
-		func(index int, _ tea.Mouse) ClickMessage {
+		func(index int, _ tea.Mouse) tea.Msg {
 			return index
 		},
 	)
@@ -144,7 +144,7 @@ func TestListRendererKeepsItemInteractionsOfTopClippedItem(t *testing.T) {
 				dl.AddInteraction(lineRect, fmt.Sprintf("line %d", i+1), InteractionClick, 0)
 			}
 		},
-		func(index int, _ tea.Mouse) ClickMessage {
+		func(index int, _ tea.Mouse) tea.Msg {
 			return index
 		},
 	)

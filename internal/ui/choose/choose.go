@@ -165,10 +165,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		if m.listRenderer == nil {
 			m.listRenderer = render.NewListRenderer(newItemScrollMsg)
 		}
-		m.listRenderer.StartLine += msg.Delta
-		if m.listRenderer.StartLine < 0 {
-			m.listRenderer.StartLine = 0
-		}
+		m.listRenderer.SetScrollOffset(max(m.listRenderer.ScrollOffset()+msg.Delta, 0))
 	case itemClickMsg:
 		if msg.Index < 0 || msg.Index >= len(m.filteredOptions) {
 			return nil

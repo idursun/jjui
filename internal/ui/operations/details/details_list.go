@@ -132,8 +132,8 @@ func (d *DetailsList) navigate(delta int, page bool) {
 	// Calculate step (convert page scroll to item count)
 	step := delta
 	if page {
-		firstRowIndex := d.listRenderer.GetFirstRowIndex()
-		lastRowIndex := d.listRenderer.GetLastRowIndex()
+		firstRowIndex := d.listRenderer.FirstRowIndex()
+		lastRowIndex := d.listRenderer.LastRowIndex()
 		span := max(lastRowIndex-firstRowIndex-1, 1)
 		if step < 0 {
 			step = -span
@@ -230,7 +230,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 		tb.Done()
 	}
 
-	clickMsg := func(index int, mouse tea.Mouse) render.ClickMessage {
+	clickMsg := func(index int, mouse tea.Mouse) tea.Msg {
 		return FileClickedMsg{
 			Index: index,
 			Ctrl:  mouse.Mod&tea.ModCtrl != 0,
@@ -319,7 +319,7 @@ func detailsPaletteStyle(role string, selected bool) style.Style {
 // Scroll handles mouse wheel scrolling
 func (d *DetailsList) Scroll(delta int) {
 	d.ensureCursorView = false
-	d.listRenderer.SetScrollOffset(d.listRenderer.GetScrollOffset() + delta)
+	d.listRenderer.SetScrollOffset(d.listRenderer.ScrollOffset() + delta)
 }
 
 func (d *DetailsList) rangeSelect(from, to int) {

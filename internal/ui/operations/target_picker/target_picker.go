@@ -124,7 +124,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	case itemsLoadedMsg:
 		m.items = msg.items
 		m.fzfSource = &fuzzy_search.RefinedSource{Source: m}
-		m.listRenderer.StartLine = 0
+		m.listRenderer.SetScrollOffset(0)
 		m.search("")
 		return textinput.Blink
 	case itemClickedMsg:
@@ -136,10 +136,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		m.ensureCursorVisible = false
-		m.listRenderer.StartLine += msg.Delta
-		if m.listRenderer.StartLine < 0 {
-			m.listRenderer.StartLine = 0
-		}
+		m.listRenderer.SetScrollOffset(max(m.listRenderer.ScrollOffset()+msg.Delta, 0))
 	case intents.Intent:
 		var cmd, _ = m.HandleIntent(msg)
 		return cmd
@@ -289,7 +286,7 @@ func (m *Model) search(input string) {
 	m.matches = m.fzfSource.Search(input, len(m.items))
 	if len(m.matches) == 0 {
 		m.cursor = -1
-		m.listRenderer.StartLine = 0
+		m.listRenderer.SetScrollOffset(0)
 		return
 	}
 	if m.cursor < 0 {

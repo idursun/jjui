@@ -116,7 +116,7 @@ func (r *DisplayContextRenderer) Render(
 	}
 
 	// Click message factory
-	clickMsg := func(index int, mouse tea.Mouse) render.ClickMessage {
+	clickMsg := func(index int, mouse tea.Mouse) tea.Msg {
 		return ItemClickedMsg{
 			Index: index,
 			Ctrl:  mouse.Mod&tea.ModCtrl != 0,
@@ -168,12 +168,12 @@ func (r *DisplayContextRenderer) Render(
 				viewHeight := viewRect.R.Dy()
 				desiredHeight := min(embeddedHeight, max(viewHeight-embeddedOffset, 0))
 				if desiredHeight > 0 {
-					currentStart := render.ClampStartLine(r.listRenderer.StartLine, viewHeight, totalLines)
+					currentStart := render.ClampStartLine(r.listRenderer.ScrollOffset(), viewHeight, totalLines)
 					if currentStart <= cursorStart || pinRow {
 						embeddedStart := cursorStart + embeddedOffset
 						start := max(currentStart, embeddedStart+desiredHeight-viewHeight)
 						// Keep the selected revision visible while embedded models scroll internally.
-						r.listRenderer.StartLine = render.ClampStartLine(min(start, cursorStart), viewHeight, totalLines)
+						r.listRenderer.SetScrollOffset(render.ClampStartLine(min(start, cursorStart), viewHeight, totalLines))
 						ensureCursorVisible = false
 					}
 				}
@@ -661,7 +661,7 @@ func (r *DisplayContextRenderer) drawGutter(dl *render.DisplayContext, gutter pa
 
 // GetScrollOffset returns the current scroll offset
 func (r *DisplayContextRenderer) GetScrollOffset() int {
-	return r.listRenderer.GetScrollOffset()
+	return r.listRenderer.ScrollOffset()
 }
 
 // SetScrollOffset sets the scroll offset
@@ -671,10 +671,10 @@ func (r *DisplayContextRenderer) SetScrollOffset(offset int) {
 
 // GetFirstRowIndex returns the first visible row index.
 func (r *DisplayContextRenderer) GetFirstRowIndex() int {
-	return r.listRenderer.GetFirstRowIndex()
+	return r.listRenderer.FirstRowIndex()
 }
 
 // GetLastRowIndex returns the last visible row index (inclusive).
 func (r *DisplayContextRenderer) GetLastRowIndex() int {
-	return r.listRenderer.GetLastRowIndex()
+	return r.listRenderer.LastRowIndex()
 }

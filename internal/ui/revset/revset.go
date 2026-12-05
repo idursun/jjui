@@ -180,10 +180,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		if msg.Horizontal {
 			return nil
 		}
-		m.listRenderer.StartLine += msg.Delta
-		if m.listRenderer.StartLine < 0 {
-			m.listRenderer.StartLine = 0
-		}
+		m.listRenderer.SetScrollOffset(max(m.listRenderer.ScrollOffset()+msg.Delta, 0))
 		return nil
 	case completionClickMsg:
 		if msg.index >= 0 && msg.index < len(m.completionItems) {
@@ -245,7 +242,7 @@ func (m *Model) updateCompletionItems() {
 	// Use userInput for filtering, not the preview value in the text input
 	m.completionItems = m.completionProvider.GetCompletionItems(m.userInput, m.History)
 	// Reset scroll position when items change
-	m.listRenderer.StartLine = 0
+	m.listRenderer.SetScrollOffset(0)
 }
 
 // updatePreview updates the text input to show a preview of the selected item

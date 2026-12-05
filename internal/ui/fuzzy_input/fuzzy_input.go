@@ -55,7 +55,7 @@ func (fzf *Model) Update(msg tea.Msg) tea.Cmd {
 	case itemScrollMsg:
 		if !msg.Horizontal {
 			fzf.ensureCursorVisible = false
-			fzf.listRenderer.StartLine = max(0, fzf.listRenderer.StartLine+msg.Delta)
+			fzf.listRenderer.SetScrollOffset(max(0, fzf.listRenderer.ScrollOffset()+msg.Delta))
 		}
 	}
 	return nil
@@ -126,7 +126,7 @@ func (fzf *Model) Search(input string) {
 	input = strings.TrimSpace(input)
 	fzf.cursor = 0
 	fzf.matches = fuzzy.Matches{}
-	fzf.listRenderer.StartLine = 0
+	fzf.listRenderer.SetScrollOffset(0)
 	fzf.ensureCursorVisible = true
 	if len(input) == 0 {
 		return

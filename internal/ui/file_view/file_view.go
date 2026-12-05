@@ -234,7 +234,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		m.ensureCursorVisible = false
-		m.listRenderer.SetScrollOffset(max(m.listRenderer.GetScrollOffset()+msg.delta, 0))
+		m.listRenderer.SetScrollOffset(max(m.listRenderer.ScrollOffset()+msg.delta, 0))
 	case common.ThemeChangedMsg:
 		m.highlighter = newHighlighter()
 		for _, f := range m.stack {
@@ -399,7 +399,7 @@ func (m *Model) older() tea.Cmd {
 		return nil
 	}
 	current := m.current()
-	current.scroll = m.listRenderer.GetScrollOffset()
+	current.scroll = m.listRenderer.ScrollOffset()
 	f := &frame{
 		revision: "first_parent(" + l.id() + ")",
 		label:    "before " + shortId(l.id()),
@@ -451,7 +451,7 @@ func (m *Model) navigate(intent intents.FileViewNavigate) {
 	case intent.ToEnd:
 		delta *= math.MaxInt32
 	case intent.IsPage, intent.IsHalfPage:
-		span := max(m.listRenderer.GetLastRowIndex()-m.listRenderer.GetFirstRowIndex()-1, 1)
+		span := max(m.listRenderer.LastRowIndex()-m.listRenderer.FirstRowIndex()-1, 1)
 		if intent.IsHalfPage {
 			span = max(span/2, 1)
 		}
@@ -633,7 +633,7 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 			entry := fuzzy_search.HighlightMatched(m.paths[match.Index], match, style.Lipgloss(), matchStyle.Lipgloss())
 			dl.AddDraw(r, lipgloss.PlaceHorizontal(r.Dx(), 0, entry, lipgloss.WithWhitespaceStyle(style.Lipgloss())), 0)
 		},
-		func(index int, _ tea.Mouse) render.ClickMessage { return rowClickedMsg{index: index} },
+		func(index int, _ tea.Mouse) tea.Msg { return rowClickedMsg{index: index} },
 	)
 	m.listRenderer.RegisterScroll(dl, box)
 	m.ensureCursorVisible = false
@@ -683,7 +683,7 @@ func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame)
 				dl.AddPaint(r, selectedStyle, 0)
 			}
 		},
-		func(index int, _ tea.Mouse) render.ClickMessage { return rowClickedMsg{index: index} },
+		func(index int, _ tea.Mouse) tea.Msg { return rowClickedMsg{index: index} },
 	)
 	m.listRenderer.RegisterScroll(dl, box)
 	m.ensureCursorVisible = false

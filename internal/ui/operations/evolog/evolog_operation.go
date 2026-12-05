@@ -112,7 +112,7 @@ func (o *Operation) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		o.ensureCursorView = false
-		o.dlRenderer.SetScrollOffset(o.dlRenderer.GetScrollOffset() + msg.Delta)
+		o.dlRenderer.SetScrollOffset(o.dlRenderer.ScrollOffset() + msg.Delta)
 		return nil
 	case common.SelectionChangedMsg:
 		selected, ok := msg.Item.(common.SelectedRevision)
@@ -174,8 +174,8 @@ func (o *Operation) navigate(delta int, page bool) tea.Cmd {
 	// Calculate step (convert page scroll to item count)
 	step := delta
 	if page {
-		firstRowIndex := o.dlRenderer.GetFirstRowIndex()
-		lastRowIndex := o.dlRenderer.GetLastRowIndex()
+		firstRowIndex := o.dlRenderer.FirstRowIndex()
+		lastRowIndex := o.dlRenderer.LastRowIndex()
 		span := max(lastRowIndex-firstRowIndex-1, 1)
 		if step < 0 {
 			step = -span
@@ -322,7 +322,7 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 		}
 	}
 
-	clickMsg := func(index int, _ tea.Mouse) render.ClickMessage {
+	clickMsg := func(index int, _ tea.Mouse) tea.Msg {
 		return EvologClickedMsg{Index: index}
 	}
 

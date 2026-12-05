@@ -95,7 +95,7 @@ func (m *Model) Init() tea.Cmd {
 
 func (m *Model) Scroll(delta int) tea.Cmd {
 	m.ensureCursorView = false
-	currentStart := m.listRenderer.GetScrollOffset()
+	currentStart := m.listRenderer.ScrollOffset()
 	desiredStart := currentStart + delta
 	m.listRenderer.SetScrollOffset(desiredStart)
 	return nil
@@ -162,8 +162,8 @@ func (m *Model) navigate(delta int, page bool) tea.Cmd {
 	// Calculate step (convert page scroll to item count)
 	step := delta
 	if page {
-		firstRowIndex := m.listRenderer.GetFirstRowIndex()
-		lastRowIndex := m.listRenderer.GetLastRowIndex()
+		firstRowIndex := m.listRenderer.FirstRowIndex()
+		lastRowIndex := m.listRenderer.LastRowIndex()
 		span := max(lastRowIndex-firstRowIndex-1, 1)
 		if step < 0 {
 			step = -span
@@ -297,7 +297,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 		}
 	}
 
-	clickMsg := func(index int, _ tea.Mouse) render.ClickMessage {
+	clickMsg := func(index int, _ tea.Mouse) tea.Msg {
 		return OpLogClickedMsg{Index: index}
 	}
 

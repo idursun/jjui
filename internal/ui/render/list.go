@@ -36,26 +36,22 @@ type span struct {
 
 type RenderItemFunc func(dl *DisplayContext, index int, rect layout.Rectangle)
 
-type measureItemFunc func(index int) int
-
-type ClickMessage = tea.Msg
-
-type ClickMessageFunc func(index int, mouse tea.Mouse) ClickMessage
+type ClickMessageFunc func(index int, mouse tea.Mouse) tea.Msg
 
 type ListRenderer struct {
-	StartLine     int
-	ScrollMsgFn   func(tea.MouseMsg) tea.Msg
-	Z             int // Interaction z-index; default is 0.
-	FirstRowIndex int
-	LastRowIndex  int
+	ScrollMsgFn func(tea.MouseMsg) tea.Msg
+	Z           int // Interaction z-index; default is 0.
+
+	startLine     int
+	firstRowIndex int
+	lastRowIndex  int
 }
 
 func NewListRenderer(scrollMsgFn func(tea.MouseMsg) tea.Msg) *ListRenderer {
 	return &ListRenderer{
-		StartLine:     0,
 		ScrollMsgFn:   scrollMsgFn,
-		FirstRowIndex: -1,
-		LastRowIndex:  -1,
+		firstRowIndex: -1,
+		lastRowIndex:  -1,
 	}
 }
 
@@ -67,7 +63,7 @@ func (r *ListRenderer) Render(
 	itemCount int,
 	cursor int,
 	ensureCursorVisible bool,
-	measure measureItemFunc,
+	measure func(index int) int,
 	render RenderItemFunc,
 	clickMsg ClickMessageFunc,
 ) {
@@ -80,16 +76,16 @@ func (r *ListRenderer) Render(
 	for i := range itemCount {
 		totalLines += measure(i)
 	}
-	r.StartLine = ClampStartLine(r.StartLine, viewHeight, totalLines)
+	r.startLine = ClampStartLine(r.startLine, viewHeight, totalLines)
 
 	viewport := viewPort{
-		StartLine: r.StartLine,
+		StartLine: r.startLine,
 		ViewRect:  viewRect,
 	}
 
 	if ensureCursorVisible && cursor >= 0 && cursor < itemCount {
 		r.ensureCursorVisible(cursor, itemCount, viewRect.R.Dy(), measure)
-		viewport.StartLine = r.StartLine
+		viewport.StartLine = r.startLine
 	}
 
 	measureAdapter := func(req measureRequest) measureResult {
@@ -105,11 +101,11 @@ func (r *ListRenderer) Render(
 
 	spans, _ := layoutAll(viewport, itemCount, measureAdapter)
 	if len(spans) > 0 {
-		r.FirstRowIndex = spans[0].Index
-		r.LastRowIndex = spans[len(spans)-1].Index
+		r.firstRowIndex = spans[0].Index
+		r.lastRowIndex = spans[len(spans)-1].Index
 	} else {
-		r.FirstRowIndex = -1
-		r.LastRowIndex = -1
+		r.firstRowIndex = -1
+		r.lastRowIndex = -1
 	}
 
 	for _, span := range spans {
@@ -132,7 +128,7 @@ func (r *ListRenderer) ensureCursorVisible(
 	cursor int,
 	itemCount int,
 	viewportHeight int,
-	measure measureItemFunc,
+	measure func(index int) int,
 ) {
 	if cursor < 0 || cursor >= itemCount || viewportHeight <= 0 {
 		return
@@ -146,31 +142,31 @@ func (r *ListRenderer) ensureCursorVisible(
 	cursorHeight := measure(cursor)
 	cursorEnd := cursorStart + cursorHeight
 
-	start := max(r.StartLine, 0)
+	start := max(r.startLine, 0)
 
 	viewportEnd := start + viewportHeight
 
 	if cursorStart < start {
-		r.StartLine = cursorStart
+		r.startLine = cursorStart
 	} else if cursorEnd > viewportEnd {
-		r.StartLine = max(cursorEnd-viewportHeight, 0)
+		r.startLine = max(cursorEnd-viewportHeight, 0)
 	}
 }
 
 func (r *ListRenderer) SetScrollOffset(offset int) {
-	r.StartLine = offset
+	r.startLine = offset
 }
 
-func (r *ListRenderer) GetScrollOffset() int {
-	return r.StartLine
+func (r *ListRenderer) ScrollOffset() int {
+	return r.startLine
 }
 
-func (r *ListRenderer) GetFirstRowIndex() int {
-	return r.FirstRowIndex
+func (r *ListRenderer) FirstRowIndex() int {
+	return r.firstRowIndex
 }
 
-func (r *ListRenderer) GetLastRowIndex() int {
-	return r.LastRowIndex
+func (r *ListRenderer) LastRowIndex() int {
+	return r.lastRowIndex
 }
 
 // RegisterScroll registers a scroll interaction for the given view rect.
