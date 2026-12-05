@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -102,16 +103,16 @@ func (r *RenameBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) 
 func (r *RenameBookmarkOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (r *RenameBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+func (r *RenameBookmarkOperation) RenderSegment(tb *render.TextBuilder, s style.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() != r.revision || segment != localBookmarkSegment(row, r.oldName) {
 		return false
 	}
 	tb.Cursor(r.name.Cursor())
-	if content := r.styledContent(style); content != "" {
+	if content := r.styledContent(s.Lipgloss()); content != "" {
 		tb.Write(content)
 	} else {
 		// An emptied name still needs a cell for the cursor.
-		tb.StyledLipgloss(" ", style)
+		tb.Styled(" ", s)
 	}
 	return true
 }

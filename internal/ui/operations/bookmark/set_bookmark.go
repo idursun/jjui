@@ -1,6 +1,7 @@
 package bookmark
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"math"
 	"slices"
 	"strings"
@@ -215,7 +216,7 @@ func (s *SetBookmarkOperation) preview() string {
 }
 
 // RenderSegment reverses the bookmark that would move.
-func (s *SetBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+func (s *SetBookmarkOperation) RenderSegment(tb *render.TextBuilder, segmentStyle style.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() == s.revision || !segment.HasLabel("name") {
 		return false
 	}
@@ -224,7 +225,7 @@ func (s *SetBookmarkOperation) RenderSegment(tb *render.TextBuilder, style lipgl
 	if chosen == nil || chosen.name != name || localBookmarkSegment(row, name) != segment {
 		return false
 	}
-	tb.StyledLipgloss(segment.Text, style.Reverse(true))
+	tb.Styled(segment.Text, segmentStyle.Reverse(true))
 	return true
 }
 

@@ -1,10 +1,10 @@
 package abandon
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
@@ -126,11 +126,11 @@ func (a *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0
 func (a *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (a *Operation) RenderSegment(tb *render.TextBuilder, currentStyle lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+func (a *Operation) RenderSegment(tb *render.TextBuilder, currentStyle style.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || !a.selectedRevisions.Contains(row.Commit) {
 		return false
 	}
-	tb.StyledLipgloss(segment.Text, currentStyle.Strikethrough(true))
+	tb.Styled(segment.Text, currentStyle.Strikethrough(true))
 	return true
 }
 

@@ -1,10 +1,10 @@
 package ace_jump
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -56,13 +56,13 @@ func NewOperation(setCursor func(int), getItemFn func(index int) parser.Row, fir
 	}
 }
 
-func (o *Operation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+func (o *Operation) RenderSegment(tb *render.TextBuilder, s style.Style, segment *screen.Segment, row parser.Row) bool {
 	aceIdx := o.aceJumpIndex(segment.Text, row)
 	if aceIdx < 0 {
 		return false
 	}
 	text := segment.Text
-	tb.StyledLipgloss(text[:aceIdx], style).StyledLipgloss(text[aceIdx:aceIdx+1], style.Reverse(true)).StyledLipgloss(text[aceIdx+1:], style)
+	tb.Styled(text[:aceIdx], s).Styled(text[aceIdx:aceIdx+1], s.Reverse(true)).Styled(text[aceIdx+1:], s)
 	return true
 }
 

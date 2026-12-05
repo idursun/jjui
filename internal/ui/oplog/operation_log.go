@@ -279,7 +279,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			offset := 0
 			for _, segment := range line.Segments {
 				text := segment.Text
-				style := segment.Style.Inherit(styleOverride.Lipgloss())
+				style := segment.Style.Inherit(styleOverride).Lipgloss()
 				common.SplitByRanges(text, offset, matches, func(piece string, matched bool) {
 					if matched {
 						content.WriteString(matchedStyle.Inherit(styleOverride).Lipgloss().Render(piece))

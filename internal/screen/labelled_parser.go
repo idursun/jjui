@@ -5,7 +5,6 @@ import (
 	"io"
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/idursun/jjui/internal/style"
 )
@@ -18,7 +17,6 @@ func ParseLabelledFromReader(r io.Reader) <-chan *Segment {
 	go func() {
 		defer close(ch)
 		p := labelledParser{
-			style:    lipgloss.NewStyle(),
 			interned: map[string][]string{},
 			out:      ch,
 		}
@@ -38,7 +36,6 @@ func ParseLabelledFromReader(r io.Reader) <-chan *Segment {
 }
 
 type labelledParser struct {
-	style    lipgloss.Style
 	cell     uv.Style
 	labels   []string
 	inSpan   bool
@@ -59,10 +56,8 @@ func (p *labelledParser) parseLine(line string) {
 			}
 			p.flush()
 			if params := rest[2:end]; params == "0" {
-				p.style = lipgloss.NewStyle()
 				p.cell = uv.Style{}
 			} else {
-				p.style = applyParamsToStyle(p.style, params)
 				p.cell = applyParamsToCell(p.cell, params)
 			}
 			i += end + 1
@@ -84,7 +79,7 @@ func (p *labelledParser) parseLine(line string) {
 			// Empty spans are kept: their labels still say what the line is,
 			// e.g. a blank line inside a description.
 			if p.buffer.Len() == 0 {
-				p.out <- &Segment{Style: p.style, Cell: style.FromUV(p.cell), Labels: p.labels}
+				p.out <- &Segment{Style: style.FromUV(p.cell), Labels: p.labels}
 			}
 			p.flush()
 			p.labels = nil
@@ -101,7 +96,7 @@ func (p *labelledParser) flush() {
 	if p.buffer.Len() == 0 {
 		return
 	}
-	p.out <- &Segment{Text: p.buffer.String(), Style: p.style, Cell: style.FromUV(p.cell), Labels: p.labels}
+	p.out <- &Segment{Text: p.buffer.String(), Style: style.FromUV(p.cell), Labels: p.labels}
 	p.buffer.Reset()
 }
 

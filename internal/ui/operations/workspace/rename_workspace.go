@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"strings"
 
 	"charm.land/bubbles/v2/textinput"
@@ -103,7 +104,7 @@ func (r *RenameWorkspaceOperation) RenderBlock(*render.DisplayContext, *jj.Commi
 
 // RenderSegment replaces the old name in the segment listing the workspaces
 // of the working-copy commit, which reads "a@ b@".
-func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool {
+func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, s style.Style, segment *screen.Segment, row parser.Row) bool {
 	if row.Commit == nil || row.Commit.GetChangeId() != r.revision || !segment.HasLabel("working_copies") {
 		return false
 	}
@@ -123,7 +124,7 @@ func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, style l
 	if after != "" {
 		after = " " + after
 	}
-	tb.StyledLipgloss(before, style).Cursor(r.name.Cursor()).Write(r.styledContent(style)).StyledLipgloss("@"+after, style)
+	tb.Styled(before, s).Cursor(r.name.Cursor()).Write(r.styledContent(s.Lipgloss())).Styled("@"+after, s)
 	return true
 }
 

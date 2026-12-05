@@ -4,16 +4,13 @@ import (
 	"slices"
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/style"
 )
 
 type Segment struct {
 	Text  string
-	Style lipgloss.Style
-	// Cell is Style as a style.Style, for drawing without lipgloss.
-	Cell style.Style
-	Lane uint64
+	Style style.Style
+	Lane  uint64
 	// Labels holds the jj template labels attached to the text when the
 	// output was produced with `--color=debug`.
 	Labels []string
@@ -34,7 +31,7 @@ type Searchable interface {
 }
 
 func (s Segment) String() string {
-	return s.Style.Render(s.Text)
+	return s.Style.Lipgloss().Render(s.Text)
 }
 
 // BreakNewLinesIter group segments into lines by breaking segments at new lines
@@ -51,7 +48,6 @@ func BreakNewLinesIter(rawSegments <-chan *Segment) <-chan []*Segment {
 					currentLine = append(currentLine, &Segment{
 						Text:   text,
 						Style:  rawSegment.Style,
-						Cell:   rawSegment.Cell,
 						Labels: rawSegment.Labels,
 					})
 				}

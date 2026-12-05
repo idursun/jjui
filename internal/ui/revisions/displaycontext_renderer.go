@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -45,28 +44,17 @@ type itemRenderer struct {
 
 // getSegmentStyleForLine returns the style for a segment, considering whether the line is highlightable.
 // Only lines with the Highlightable flag should get the selected style when the row is selected.
-func (ir *itemRenderer) getSegmentStyleForLine(segment screen.Segment, lineIsHighlightable bool) lipgloss.Style {
-	style := segment.Style
+func (ir *itemRenderer) getSegmentStyleForLine(segment *screen.Segment, lineIsHighlightable bool) style.Style {
 	if ir.isHighlighted && lineIsHighlightable {
-		style = style.Inherit(ir.renderer.selectedStyle.Lipgloss())
-	} else {
-		style = style.Inherit(ir.renderer.textStyle.Lipgloss())
+		return segment.Style.Inherit(ir.renderer.selectedStyle)
 	}
-	return style
-}
-
-// getSegmentCellForLine is getSegmentStyleForLine as a cell style.
-func (ir *itemRenderer) getSegmentCellForLine(segment *screen.Segment, lineIsHighlightable bool) style.Style {
-	if ir.isHighlighted && lineIsHighlightable {
-		return segment.Cell.Inherit(ir.renderer.selectedStyle)
-	}
-	return segment.Cell.Inherit(ir.renderer.textStyle)
+	return segment.Style.Inherit(ir.renderer.textStyle)
 }
 
 // renderSegmentForLine renders a segment considering whether the line is highlightable.
 // offset is the segment's byte position within the line that matches refer to.
 func (ir *itemRenderer) renderSegmentForLine(tb *render.TextBuilder, segment *screen.Segment, lineIsHighlightable bool, offset int, matches [][2]int) {
-	baseCell := ir.getSegmentCellForLine(segment, lineIsHighlightable)
+	baseCell := ir.getSegmentStyleForLine(segment, lineIsHighlightable)
 	if len(matches) == 0 {
 		tb.Styled(segment.Text, baseCell)
 		return
@@ -592,7 +580,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 	for _, segment := range line.Gutter.Segments {
 		columns = append(columns, segmentColumn{raw: rawX, screen: currentX})
 		rawX += render.StringWidth(segment.Text)
-		tb.Styled(segment.Text, segment.Cell.Inherit(ir.renderer.textStyle))
+		tb.Styled(segment.Text, segment.Style.Inherit(ir.renderer.textStyle))
 		currentX += render.StringWidth(segment.Text)
 	}
 
@@ -646,7 +634,7 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 		rawX += render.StringWidth(segment.Text)
 
 		if ir.segmentRenderer != nil {
-			style := ir.getSegmentStyleForLine(*segment, lineIsHighlightable)
+			style := ir.getSegmentStyleForLine(segment, lineIsHighlightable)
 			rendered := false
 			writeWith(func() { rendered = ir.segmentRenderer.RenderSegment(tb, style, segment, ir.row) })
 			if rendered {
@@ -671,10 +659,8 @@ func (ir *itemRenderer) renderLine(tb *render.TextBuilder, line *parser.GraphRow
 // renderGutter renders just the gutter portion (for embedded operations)
 func (r *DisplayContextRenderer) renderGutter(gutter parser.GraphGutter) string {
 	var result strings.Builder
-	text := r.textStyle.Lipgloss()
 	for _, segment := range gutter.Segments {
-		style := segment.Style.Inherit(text)
-		result.WriteString(style.Render(segment.Text))
+		result.WriteString(segment.Style.Inherit(r.textStyle).Lipgloss().Render(segment.Text))
 	}
 	return result.String()
 }

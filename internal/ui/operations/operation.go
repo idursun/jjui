@@ -2,10 +2,10 @@ package operations
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 )
@@ -45,5 +45,5 @@ type Operation interface {
 // SegmentRenderer rewrites a segment of a revision line; it reports false to
 // leave the segment as it is.
 type SegmentRenderer interface {
-	RenderSegment(tb *render.TextBuilder, style lipgloss.Style, segment *screen.Segment, row parser.Row) bool
+	RenderSegment(tb *render.TextBuilder, s style.Style, segment *screen.Segment, row parser.Row) bool
 }

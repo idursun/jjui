@@ -1,10 +1,10 @@
 package bookmark
 
 import (
+	"github.com/idursun/jjui/internal/style"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -132,9 +132,9 @@ func TestSetBookmarkModel_RenderSegmentReversesOnlyChosen(t *testing.T) {
 		Lines:  []*parser.GraphRowLine{{Segments: []*screen.Segment{near, {Text: " "}, far}}},
 	}
 
-	assert.True(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), lipgloss.NewStyle(), near, row), "chosen bookmark is reversed")
-	assert.False(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), lipgloss.NewStyle(), far, row), "other bookmarks keep their style")
+	assert.True(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), style.Style{}, near, row), "chosen bookmark is reversed")
+	assert.False(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), style.Style{}, far, row), "other bookmarks keep their style")
 
 	test.SimulateModel(op, test.Type("n"))
-	assert.False(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), lipgloss.NewStyle(), far, row), "non-matching bookmarks keep their style")
+	assert.False(t, op.RenderSegment(render.NewDisplayContext().Text(0, 0, 0), style.Style{}, far, row), "non-matching bookmarks keep their style")
 }

@@ -310,10 +310,10 @@ func (o *Operation) renderList(dl *render.DisplayContext, box layout.Box) {
 		for _, line := range row.Lines {
 			var content strings.Builder
 			for _, segment := range line.Gutter.Segments {
-				content.WriteString(segment.Style.Render(segment.Text))
+				content.WriteString(segment.Style.Lipgloss().Render(segment.Text))
 			}
 			for _, segment := range line.Segments {
-				style := segment.Style.Inherit(styleOverride)
+				style := segment.Style.Inherit(fill).Lipgloss()
 				content.WriteString(style.Render(segment.Text))
 			}
 			lineContent := lipgloss.PlaceHorizontal(itemRect.Dx(), 0, content.String(), lipgloss.WithWhitespaceStyle(styleOverride))

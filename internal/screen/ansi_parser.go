@@ -1,14 +1,16 @@
 package screen
 
 import (
-	"fmt"
+	"image/color"
 	"strconv"
 	"strings"
 
-	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 )
 
-func applyParamsToStyle(style lipgloss.Style, param string) lipgloss.Style {
+// applyParamsToCell applies the parameters of an SGR sequence to style.
+func applyParamsToCell(style uv.Style, param string) uv.Style {
 	if param == "" {
 		return style
 	}
@@ -23,110 +25,94 @@ func applyParamsToStyle(style lipgloss.Style, param string) lipgloss.Style {
 
 		switch {
 		case code == 0:
-			// Reset all
-			style = lipgloss.NewStyle()
+			style = uv.Style{}
 		case code == 1:
-			// Bold
-			style = style.Bold(true)
-		case code == 2:
-			// Dim
-			style = style.Faint(true)
+			style.Attrs |= uv.AttrBold
+		case code == 2, code == 8:
+			style.Attrs |= uv.AttrFaint
 		case code == 3:
-			// Italic
-			style = style.Italic(true)
+			style.Attrs |= uv.AttrItalic
 		case code == 4:
-			// Underline
-			style = style.Underline(true)
+			style.Underline = uv.UnderlineStyleSingle
 		case code == 5 || code == 6:
-			// Blink (slow or rapid)
-			style = style.Blink(true)
+			style.Attrs |= uv.AttrBlink
 		case code == 7:
-			// Reverse
-			style = style.Reverse(true)
-		case code == 8:
-			// Hidden
-			// Not directly supported in lipgloss, could use faint + background
-			style = style.Faint(true)
+			style.Attrs |= uv.AttrReverse
 		case code == 9:
-			// Strikethrough
-			style = style.Strikethrough(true)
+			style.Attrs |= uv.AttrStrikethrough
 		case code == 22:
-			// Disable bold/dim
-			style = style.UnsetBold().UnsetFaint()
+			style.Attrs &^= uv.AttrBold | uv.AttrFaint
 		case code == 23:
-			// Disable italic
-			style = style.UnsetItalic()
+			style.Attrs &^= uv.AttrItalic
 		case code == 24:
-			// Disable underline
-			style = style.UnsetUnderline()
+			style.Underline = uv.UnderlineStyleNone
 		case code == 25:
-			// Disable blink
-			style = style.UnsetBlink()
+			style.Attrs &^= uv.AttrBlink
 		case code == 27:
-			// Disable reverse
-			style = style.UnsetReverse()
+			style.Attrs &^= uv.AttrReverse
 		case code == 28:
-			// Disable hidden (not directly supported, but we can try to reset faint)
-			style = style.UnsetFaint()
+			style.Attrs &^= uv.AttrFaint
 		case code == 29:
-			// Disable strikethrough
-			style = style.UnsetStrikethrough()
+			style.Attrs &^= uv.AttrStrikethrough
 		case code >= 30 && code <= 37:
-			// Foreground color
-			style = style.Foreground(lipgloss.ANSIColor(code - 30))
+			style.Fg = ansi.IndexedColor(code - 30)
 		case code == 38 && i+2 < len(parts):
-			// Extended foreground color
-			if parts[i+1] == "5" && i+2 < len(parts) { // 8-bit color
-				colorIndex, err := strconv.Atoi(parts[i+2])
-				if err == nil {
-					style = style.Foreground(lipgloss.Color(strconv.Itoa(colorIndex)))
+			if c, n := extendedCellColor(parts[i+1:]); n > 0 {
+				if c != nil {
+					style.Fg = c
 				}
-				i += 2
-			} else if parts[i+1] == "2" && i+4 < len(parts) { // 24-bit color
-				r, errR := strconv.Atoi(parts[i+2])
-				g, errG := strconv.Atoi(parts[i+3])
-				b, errB := strconv.Atoi(parts[i+4])
-				if errR == nil && errG == nil && errB == nil {
-					hexColor := fmt.Sprintf("#%02x%02x%02x", r, g, b)
-					style = style.Foreground(lipgloss.Color(hexColor))
-				}
-				i += 4
+				i += n
 			}
 		case code == 39:
-			// Default foreground
-			style = style.UnsetForeground()
+			style.Fg = nil
 		case code >= 40 && code <= 47:
-			// Background color
-			style = style.Background(lipgloss.ANSIColor(code - 40))
+			style.Bg = ansi.IndexedColor(code - 40)
 		case code == 48 && i+2 < len(parts):
-			// Extended background color
-			if parts[i+1] == "5" && i+2 < len(parts) { // 8-bit color
-				colorIndex, err := strconv.Atoi(parts[i+2])
-				if err == nil {
-					style = style.Background(lipgloss.Color(strconv.Itoa(colorIndex)))
+			if c, n := extendedCellColor(parts[i+1:]); n > 0 {
+				if c != nil {
+					style.Bg = c
 				}
-				i += 2
-			} else if parts[i+1] == "2" && i+4 < len(parts) { // 24-bit color
-				r, errR := strconv.Atoi(parts[i+2])
-				g, errG := strconv.Atoi(parts[i+3])
-				b, errB := strconv.Atoi(parts[i+4])
-				if errR == nil && errG == nil && errB == nil {
-					hexColor := fmt.Sprintf("#%02x%02x%02x", r, g, b)
-					style = style.Background(lipgloss.Color(hexColor))
-				}
-				i += 4
+				i += n
 			}
 		case code == 49:
-			// Default background
-			style = style.UnsetBackground()
+			style.Bg = nil
 		case code >= 90 && code <= 97:
-			// Bright foreground color
-			style = style.Foreground(lipgloss.ANSIColor(code - 90 + 8))
+			style.Fg = ansi.IndexedColor(code - 90 + 8)
 		case code >= 100 && code <= 107:
-			// Bright background color
-			style = style.Background(lipgloss.ANSIColor(code - 100 + 8))
+			style.Bg = ansi.IndexedColor(code - 100 + 8)
 		}
 	}
 
 	return style
+}
+
+// extendedCellColor reads the colour after a 38 or 48 and how many parts it
+// used; a colour that doesn't parse is nil but still skips its parts.
+func extendedCellColor(parts []string) (color.Color, int) {
+	switch {
+	case parts[0] == "5":
+		index, err := strconv.Atoi(parts[1])
+		if err != nil {
+			return nil, 2
+		}
+		if index < 0 {
+			index = -index
+		}
+		switch {
+		case index < 16:
+			return ansi.BasicColor(index), 2
+		case index < 256:
+			return ansi.IndexedColor(index), 2
+		}
+		return color.RGBA{R: uint8(index >> 16), G: uint8(index >> 8), B: uint8(index), A: 0xff}, 2
+	case parts[0] == "2" && len(parts) > 3:
+		r, errR := strconv.Atoi(parts[1])
+		g, errG := strconv.Atoi(parts[2])
+		b, errB := strconv.Atoi(parts[3])
+		if errR != nil || errG != nil || errB != nil {
+			return nil, 4
+		}
+		return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: 0xff}, 4
+	}
+	return nil, 0
 }
