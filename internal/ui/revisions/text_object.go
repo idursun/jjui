@@ -110,7 +110,12 @@ func textObjectKind(segment *screen.Segment) string {
 }
 
 func textObjectsForRow(row parser.Row) []textObject {
-	var objects []textObject
+	return textObjectsForRowInto(nil, row)
+}
+
+// textObjectsForRowInto is textObjectsForRow reusing buf's memory.
+func textObjectsForRowInto(buf []textObject, row parser.Row) []textObject {
+	objects := buf[:0]
 	counts := map[string]int{}
 	last := func() *textObject {
 		if len(objects) == 0 {
@@ -131,67 +136,68 @@ func textObjectsForRow(row parser.Row) []textObject {
 	gap := false
 	for lineIndex, line := range row.Lines {
 		x := 0
-		segments := append(append([]*screen.Segment{}, line.Gutter.Segments...), line.Segments...)
-		for _, segment := range segments {
-			width := render.StringWidth(segment.Text)
-			kind := textObjectKind(segment)
-			text := strings.TrimSpace(segment.Text)
-			if kind == "" || text == "" {
-				gap = gap || segment.Text != ""
+		for _, segments := range [2][]*screen.Segment{line.Gutter.Segments, line.Segments} {
+			for _, segment := range segments {
+				width := render.StringWidth(segment.Text)
+				kind := textObjectKind(segment)
+				text := strings.TrimSpace(segment.Text)
+				if kind == "" || text == "" {
+					gap = gap || segment.Text != ""
+					x += width
+					continue
+				}
+				joinWithSpace := gap
+				gap = false
+				start := x + render.StringWidth(segment.Text[:strings.Index(segment.Text, text)])
 				x += width
-				continue
-			}
-			joinWithSpace := gap
-			gap = false
-			start := x + render.StringWidth(segment.Text[:strings.Index(segment.Text, text)])
-			x += width
 
-			// Workspaces sharing a working-copy commit render as "a@ b@" in one
-			// segment; the value is the name without the @.
-			if kind == textObjectWorkspace {
-				pos := start
-				for name := range strings.SplitSeq(text, " ") {
-					if name != "" {
-						add(kind, strings.TrimSuffix(name, "@"), lineIndex, pos)
-						objects[len(objects)-1].width = render.StringWidth(name)
+				// Workspaces sharing a working-copy commit render as "a@ b@" in one
+				// segment; the value is the name without the @.
+				if kind == textObjectWorkspace {
+					pos := start
+					for name := range strings.SplitSeq(text, " ") {
+						if name != "" {
+							add(kind, strings.TrimSuffix(name, "@"), lineIndex, pos)
+							objects[len(objects)-1].width = render.StringWidth(name)
+						}
+						pos += render.StringWidth(name) + 1
 					}
-					pos += render.StringWidth(name) + 1
+					continue
 				}
-				continue
-			}
 
-			// Bookmarks and tags render as a name followed by @remote and
-			// markers such as ?? or *.
-			if kind == textObjectBookmark || kind == textObjectTag {
-				prev := last()
-				switch {
-				case segment.HasLabel("name"):
-					add(kind, text, lineIndex, start)
-					objects[len(objects)-1].Value = jj.UnquoteRefName(text)
-				case prev == nil || prev.Kind != kind:
-				default:
+				// Bookmarks and tags render as a name followed by @remote and
+				// markers such as ?? or *.
+				if kind == textObjectBookmark || kind == textObjectTag {
+					prev := last()
+					switch {
+					case segment.HasLabel("name"):
+						add(kind, text, lineIndex, start)
+						objects[len(objects)-1].Value = jj.UnquoteRefName(text)
+					case prev == nil || prev.Kind != kind:
+					default:
+						extend(prev, lineIndex, start, text)
+						if segment.HasLabel("remote") {
+							prev.Remote = jj.UnquoteRefName(text)
+						} else if text == "??" {
+							prev.Conflicted = true
+						}
+					}
+					continue
+				}
+				// Consecutive spans of the same kind (e.g. the local part, @ and the
+				// domain of an email) form one object.
+				if prev := last(); prev != nil && prev.Kind == kind && kind != textObjectNode && (kind != textObjectElided || prev.line == lineIndex) {
+					if prev.line != lineIndex {
+						prev.Value += "\n"
+					} else if joinWithSpace {
+						prev.Value += " "
+					}
+					prev.Value += text
 					extend(prev, lineIndex, start, text)
-					if segment.HasLabel("remote") {
-						prev.Remote = jj.UnquoteRefName(text)
-					} else if text == "??" {
-						prev.Conflicted = true
-					}
+					continue
 				}
-				continue
+				add(kind, text, lineIndex, start)
 			}
-			// Consecutive spans of the same kind (e.g. the local part, @ and the
-			// domain of an email) form one object.
-			if prev := last(); prev != nil && prev.Kind == kind && kind != textObjectNode && (kind != textObjectElided || prev.line == lineIndex) {
-				if prev.line != lineIndex {
-					prev.Value += "\n"
-				} else if joinWithSpace {
-					prev.Value += " "
-				}
-				prev.Value += text
-				extend(prev, lineIndex, start, text)
-				continue
-			}
-			add(kind, text, lineIndex, start)
 		}
 	}
 	return objects

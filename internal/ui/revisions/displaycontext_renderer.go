@@ -28,6 +28,7 @@ type DisplayContextRenderer struct {
 	// focusedObject is drawn as the terminal cursor on the selected row.
 	focusedObject *textObject
 	checked       []checkedObject
+	objects       []textObject
 }
 
 // itemRenderer is a helper for rendering individual revision items
@@ -320,7 +321,8 @@ func (r *DisplayContextRenderer) renderItemToDisplayContext(
 
 	var objects []textObject
 	if item.Commit != nil {
-		objects = textObjectsForRow(item)
+		r.objects = textObjectsForRowInto(r.objects, item)
+		objects = r.objects
 	}
 
 	// Render main lines

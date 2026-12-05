@@ -16,7 +16,7 @@ type Segment struct {
 	Labels []string
 }
 
-func (s Segment) HasLabel(label string) bool {
+func (s *Segment) HasLabel(label string) bool {
 	return slices.Contains(s.Labels, label)
 }
 

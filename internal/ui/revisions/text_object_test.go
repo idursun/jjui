@@ -66,6 +66,16 @@ func TestTextObjectsForRow(t *testing.T) {
 	}, got)
 }
 
+func TestTextObjectsForRowInto_ReusedBufferMatchesAFreshCall(t *testing.T) {
+	rows := textObjectRows(t)
+	var buf []textObject
+	// The first row has more objects than the second, so a stale tail would show.
+	for _, row := range []parser.Row{rows[0], rows[1], rows[0]} {
+		buf = textObjectsForRowInto(buf, row)
+		assert.Equal(t, textObjectsForRow(row), buf)
+	}
+}
+
 func TestResolveTextObjectFallsBackToSameKindThenNode(t *testing.T) {
 	rows := textObjectRows(t)
 	first := textObjectsForRow(rows[0])
