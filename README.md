@@ -2,7 +2,9 @@
 
 # Jujutsu UI
 
-`jjui` is a terminal user interface for working with [Jujutsu version control system](https://github.com/jj-vcs/jj). I have built it according to my own needs and will keep adding new features as I need them. I am open to feature requests and contributions.
+`jjui` is a terminal user interface for the [Jujutsu version control system](https://github.com/jj-vcs/jj). It is a convenience layer on top of the `jj` command line: the built-in features of `jjui` get their data from `jj` commands and make their changes by running `jj` commands. When an action runs, `jjui` shows the `jj` command it used and its output.
+
+I have built it according to my own needs and will keep adding new features as I need them. I am open to feature requests and contributions.
 
 > [!NOTE]
 > `main` contains unreleased, breaking changes since **v0.10.14** (text objects,
@@ -12,80 +14,105 @@
 > expect your custom bindings and Lua scripts to need updating, and see the
 > commit history for details.
 
+## Overview
+
+### The log
+`jjui` shows the output of `jj log`, drawn with your own `jj` templates and colours. It treats the parts of each revision, such as the change id, author, description, bookmarks and tags, as objects you can select, similar to text objects in vim.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/log.gif)
+
+### Moving around
+`jjui` is keyboard centric. `j` / `k` move between revisions and `h` / `l` move between the objects of the selected revision. `i` followed by a letter jumps to an object kind, for example `ib` to a bookmark. You can also click on revisions and objects.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/pointing.gif)
+
+### Acting on the selection
+The available keys depend on what is selected and are listed in the status bar. `space` checks the selected item, so that the next action applies to all checked items.
+
+### Revset
+You can change the revset with `L`, with auto-complete and signature help.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/revset.gif)
+
+`*` adds the selected object to the revset, for example to see only the revisions of an author or a bookmark's branch.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/focus.gif)
+
 ## Features
 
-### Change revset with auto-complete
-You can change revset while enjoying auto-complete and signature help while typing.
-
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_revset.gif)
-
 ### Rebase
-You can rebase a revision or a branch onto another revision in the revision tree.
+You can rebase a revision, its branch or its descendants onto, before or after another revision.
 
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_rebase.gif)
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/rebase.gif)
 
 See [Rebase](https://idursun.github.io/jjui/revisions/rebase/) for detailed information.
 
 ### Squash
-You can squash revisions into one revision, by pressing `S`. The following revision will be automatically selected. However, you can change the selection using `j` and `k`.
+You can squash a revision into another by pressing `S`.
 
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_squash.gif)
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/squash.gif)
 
-### Show revision details
+### Revision details
+The changed files of a revision are listed under it. You can restore, split, squash and diff the selected files.
 
-Pressing `l` (as in going right into the details of a revision) will open the details view of the revision you selected.
-
-In this mode, you can:
-- Restore selected files using `r` (press `i` in the dialog for interactive chunk restore)
-- Split selected files using `s`
-- View diffs of the highlighted by pressing `d`
-
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_details.gif)
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/details.gif)
 
 For detailed information, see [Details](https://idursun.github.io/jjui/details/) page.
 
 ### Bookmarks
-You can move bookmarks to the revision you selected.
+You can set, rename, move, track, push and delete bookmarks. `b` shows the revisions with bookmarks, and can be narrowed down to a single remote.
 
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_bookmarks.gif)
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/bookmarks.gif)
 
+### Remotes
+`g` selects the remotes. You can fetch from and push to the selected remote.
 
-### Op Log
-You can switch to op log view by pressing `o`. Pressing `r` restores the selected operation. For more information, see [Op log](https://idursun.github.io/jjui/oplog/) page.
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/remotes.gif)
 
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_oplog.gif)
+### File view
+`ctrl+t` shows a file annotated with the revision and author of each line. You can step back and forth through the history of a line.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/file_view.gif)
+
+### Review
+`C` opens the changes of a revision for review. You can comment on lines and copy the comments to the clipboard.
+
+![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/annotation.gif)
+
+### Op log
+You can switch to the op log by pressing `o`, and restore or revert operations. For more information, see [Op log](https://idursun.github.io/jjui/oplog/) page.
+
+![Op log](https://raw.github.com/idursun/jjui/docs-next/public/images/v0.11/oplog.png)
 
 ### Preview
-You can open the preview window by pressing `p`. If the selected item is a revision, then the output of `jj show` command is displayed. Similarly, `jj diff` output is displayed for selected files,  and `jj op show` output is displayed for selected operations.
-
-While the preview window is showing, you can press; `ctrl+n` to scroll one line down, `ctrl+p` to scroll one line up, `ctrl+d` to scroll half a page down, `ctrl+u` to scroll half a page up.
-
-Additionally, you can press `d` to show the contents of preview in diff view.
+`p` opens the preview of the selected item. For example, the diff of a revision, the branch of a bookmark or the bookmarks of a remote.
 
 For detailed information, see [Preview](https://idursun.github.io/jjui/preview/) page.
 
-![GIF](https://raw.github.com/idursun/jjui/docs/public/gifs/jjui_preview.gif)
+### Other actions
+* Diff with `d`, or between two revisions with `alt+d`
+* Describe with `D`, or inline with `enter`
+* New revision with `n`, or between two revisions with `alt+n`
+* Split with `s`
+* Abandon with `a`
+* Absorb with `A`
+* Edit with `e`
+* Duplicate with `y`
+* Revert with `R`
+* Change parents with `M`
+* Set a tag with `T`
+* Workspaces with `w`
+* Evolog with `v`
+* Undo with `u`, redo with `U`
+* Run a `jj` command with `:`
+* Help with `f1`
 
-Additionally,
-* View the diff of a revision by pressing `d`.
-* Edit the description of a revision by pressing `D`
-* Create a _new_ revision by pressing `n`
-* Split a revision by pressing `s`.
-* Abandon a revision by pressing `a`.
-* Absorb a revision by pressing `A`.
-* _Edit_ a revision by pressing `e`
-* Git _push_/_fetch_ by pressing `g`
-* Undo the last change by pressing `u`
-* Redo the last change by pressing `U`
-* Show evolog of a revision by pressing `v`
-* Jump to a revision with ace jump by pressing `f`
+### Lua scripting
+You can add new actions or override the built-in ones with Lua scripts. See [Lua Scripting](https://idursun.github.io/jjui/customization/lua-scripting/) for the API.
 
 ## Configuration
 
 See [configuration](https://idursun.github.io/jjui/customization/config-toml/) section in the documentation.
-
-On Unix, use `kill -USR1 <jjui-pid>` to reload the active theme file without
-restarting jjui. This reloads theme files only, not `config.toml` or Lua scripts.
 
 ## Installation
 
