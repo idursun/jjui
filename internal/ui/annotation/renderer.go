@@ -437,13 +437,13 @@ func (r *annotationRenderer) renderPatchLine(
 		content = metadataStyle.Lipgloss().Render(content)
 	case lineAdded:
 		if line.PairContent != "" {
-			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord.Lipgloss())
+			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord)
 		} else {
 			content = r.highlighter.render(path, content)
 		}
 	case lineRemoved:
 		if line.PairContent != "" {
-			content = r.highlighter.renderChanged(path, content, line.PairContent, deletedWord.Lipgloss())
+			content = r.highlighter.renderChanged(path, content, line.PairContent, deletedWord)
 		} else {
 			content = r.highlighter.render(path, content)
 		}

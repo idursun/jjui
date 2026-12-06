@@ -1,12 +1,12 @@
 package annotation
 
 import (
-	"github.com/idursun/jjui/internal/style"
 	"strconv"
 	"testing"
 
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/stretchr/testify/assert"
@@ -15,7 +15,7 @@ import (
 
 func TestChangedWordBackgroundPreservesSyntaxForeground(t *testing.T) {
 	highlighter := newSourceHighlighter(true)
-	wordBackground := lipgloss.NewStyle().Background(lipgloss.Color("2"))
+	wordBackground := style.Style{}.Background(lipgloss.Color("2"))
 	rendered := highlighter.renderChanged("example.go", `return "new"`, `return "old"`, wordBackground)
 
 	buffer := uv.NewScreenBuffer(12, 1)
@@ -39,7 +39,7 @@ func TestChangedWordBackgroundPreservesSyntaxForeground(t *testing.T) {
 
 func TestChangedWordHighlightUsesCompleteLineContext(t *testing.T) {
 	highlighter := newSourceHighlighter(true)
-	wordBackground := lipgloss.NewStyle().Background(lipgloss.Color("2"))
+	wordBackground := style.Style{}.Background(lipgloss.Color("2"))
 	rendered := highlighter.renderChanged("example.go", `// changed`, `// original`, wordBackground)
 
 	buffer := uv.NewScreenBuffer(10, 1)
@@ -64,4 +64,23 @@ func TestHighlightCacheRetainsTheCurrentSource(t *testing.T) {
 
 	highlighter.resetSource()
 	assert.Empty(t, highlighter.cache)
+}
+
+func TestChangedWordHighlightSkipsUnderlinedStyles(t *testing.T) {
+	highlighter := newSourceHighlighter(true)
+	drawn := func(rendered string) uv.ScreenBuffer {
+		buffer := uv.NewScreenBuffer(12, 1)
+		uv.NewStyledString(rendered).Draw(buffer, buffer.Bounds())
+		return buffer
+	}
+	plain := drawn(highlighter.highlight("example.go", `return "new"`))
+	for _, s := range []style.Style{
+		style.Style{}.Background(lipgloss.Color("2")).Underline(true),
+		style.Style{}.Background(lipgloss.Color("2")).Strikethrough(true),
+	} {
+		changed := drawn(highlighter.renderChanged("example.go", `return "new"`, `return "old"`, s))
+		for x := range 12 {
+			assert.Equal(t, plain.CellAt(x, 0).Style, changed.CellAt(x, 0).Style, "cell %d", x)
+		}
+	}
 }

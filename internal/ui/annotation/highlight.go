@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"charm.land/lipgloss/v2"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/syntax"
 )
 
@@ -33,7 +33,7 @@ func (h *sourceHighlighter) render(path, source string) string {
 	return h.highlight(path, source)
 }
 
-func (h *sourceHighlighter) renderChanged(path, source, other string, wordStyle lipgloss.Style) string {
+func (h *sourceHighlighter) renderChanged(path, source, other string, wordStyle style.Style) string {
 	tokens, words := splitWordTokens(source)
 	_, otherWords := splitWordTokens(other)
 	changed, _ := changedWordPositions(words, otherWords)
@@ -144,13 +144,12 @@ func allChanged(length int) []bool {
 	return result
 }
 
-func renderChangedRuns(value string, changed []bool, style lipgloss.Style) string {
+func renderChangedRuns(value string, changed []bool, s style.Style) string {
 	var out strings.Builder
-	background := style.Render("\x00")
-	if index := strings.IndexByte(background, 0); index >= 0 {
-		background = background[:index]
-	} else {
-		background = ""
+	background := ""
+	// Underlined or struck-through styles were never applied: lipgloss styled no NUL under them.
+	if cell := s.UV(); !cell.IsZero() && !s.NeedsLipgloss() {
+		background = cell.String()
 	}
 	changedRun := false
 	visibleIndex := 0
