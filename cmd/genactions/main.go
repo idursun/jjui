@@ -1440,15 +1440,7 @@ func generateLuaTypesSource(actionIDs []string, argSchemas map[string]map[string
 		}
 
 		// Add action functions
-		hasCancel := false
-		hasClose := false
 		for _, action := range scope.actions {
-			if action.Token == "cancel" {
-				hasCancel = true
-			}
-			if action.Token == "close" {
-				hasClose = true
-			}
 			writeActionFunction(&b, action)
 		}
 		if scope.fullName == "revisions.inline_describe" {
@@ -1456,10 +1448,6 @@ func generateLuaTypesSource(actionIDs []string, argSchemas map[string]map[string
 		}
 		if scope.fullName == "ui.preview" {
 			b.WriteString("---@field size fun(): number|nil\n")
-		}
-		// Mirror the runtime "close" alias for "cancel"
-		if hasCancel && !hasClose {
-			b.WriteString("---@field close fun()\n")
 		}
 		b.WriteString("\n")
 	}

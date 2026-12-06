@@ -165,8 +165,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("command_history.cancel"):
 			return intents.CommandHistoryClose{}, true
-		case keybindings.Action("command_history.close"):
-			return intents.CommandHistoryClose{}, true
 		case keybindings.Action("command_history.delete_selected"):
 			return intents.CommandHistoryDeleteSelected{}, true
 		case keybindings.Action("command_history.move_down"):
@@ -212,8 +210,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeFileView:
 		switch action {
 		case keybindings.Action("file_view.cancel"):
-			return intents.FileViewClose{}, true
-		case keybindings.Action("file_view.close"):
 			return intents.FileViewClose{}, true
 		case keybindings.Action("file_view.edit_path"):
 			return intents.FileViewEditPath{}, true
@@ -314,8 +310,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeOplog:
 		switch action {
 		case keybindings.Action("oplog.cancel"):
-			return intents.OpLogClose{}, true
-		case keybindings.Action("oplog.close"):
 			return intents.OpLogClose{}, true
 		case keybindings.Action("oplog.diff"):
 			return intents.OpLogShowDiff{}, true

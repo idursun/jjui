@@ -16,7 +16,6 @@ type OpLogOpen struct{}
 
 func (OpLogOpen) isIntent() {}
 
-//jjui:bind scope=oplog action=close
 //jjui:bind scope=oplog action=cancel
 type OpLogClose struct{}
 

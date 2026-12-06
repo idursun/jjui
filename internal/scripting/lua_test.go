@@ -600,3 +600,17 @@ func TestNavigateIntent_DropsTheOldSpellings(t *testing.T) {
 	assert.Nil(t, intent.EnsureView)
 	assert.Nil(t, intent.AllowStream)
 }
+
+func TestGeneratedActions_CancelHasNoCloseAlias(t *testing.T) {
+	ctx := &uicontext.MainContext{}
+
+	vals := runScriptAndGetGlobals(t, ctx, `
+		undo_cancel = type(jjui.undo.cancel)
+		undo_close = type(jjui.undo.close)
+		help_close = type(jjui.help.close)
+	`, "undo_cancel", "undo_close", "help_close")
+
+	assert.Equal(t, "function", vals[0].String())
+	assert.Equal(t, "nil", vals[1].String())
+	assert.Equal(t, "function", vals[2].String(), "help.close is its own action")
+}

@@ -529,9 +529,6 @@ func registerGeneratedActionAPI(L *lua.LState, root *lua.LTable, builtIn bool) {
 				continue
 			}
 			scopeTable.RawSetString(token, generatedActionFn(L, actionID, builtIn))
-			if token == "cancel" && scopeTable.RawGetString("close") == lua.LNil {
-				scopeTable.RawSetString("close", generatedActionFn(L, actionID, builtIn))
-			}
 		}
 	}
 }

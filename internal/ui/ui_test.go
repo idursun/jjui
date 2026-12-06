@@ -519,7 +519,7 @@ func Test_HandleDispatchedAction_UsesFlashScopeWhenVisible(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scope)
 
-	cmd, handled := dispatchAction(model, keybindings.Action("command_history.close"), nil)
+	cmd, handled := dispatchAction(model, keybindings.Action("command_history.cancel"), nil)
 	assert.True(t, handled)
 	require.NotNil(t, cmd)
 	closeMsg, ok := cmd().(common.CloseViewMsg)
@@ -1666,7 +1666,7 @@ func Test_Update_LuaDetailsCloseJumpParentOpenDetailsSequencesActions(t *testing
 	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
 
 	cmd := model.Update(common.RunLuaScriptMsg{Script: `
-		revisions.details.close()
+		revisions.details.cancel()
 		revisions.jump_to_parent()
 		selection_after_jump = context.change_id()
 		revisions.open_details()

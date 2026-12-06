@@ -91,7 +91,6 @@ func (FileViewEditPath) isIntent() {}
 
 // FileViewClose clears the search first, when there is one.
 //
-//jjui:bind scope=file_view action=close
 //jjui:bind scope=file_view action=cancel
 type FileViewClose struct{}
 

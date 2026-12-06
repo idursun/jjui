@@ -417,7 +417,7 @@ bindings = [
     # command history
     { key = ["up", "k"], action = "command_history.move_up", scope = "command_history", desc = "up" },
     { key = ["down", "j"], action = "command_history.move_down", scope = "command_history", desc = "down" },
-    { key = "shift+w", action = "command_history.close", scope = "command_history", desc = "close" },
+    { key = "shift+w", action = "command_history.cancel", scope = "command_history", desc = "close" },
     { key = "d", action = "command_history.delete_selected", scope = "command_history", desc = "delete" },
 
     # input
