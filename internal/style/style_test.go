@@ -159,3 +159,32 @@ func drawn(style lipgloss.Style) uv.Style {
 	uv.NewStyledString(style.Render("x")).Draw(buf, buf.Bounds())
 	return buf.CellAt(0, 0).Style
 }
+
+func TestRender_RendersAsLipgloss(t *testing.T) {
+	texts := []string{
+		"", "word", "two words", "  lead and trail  ", "tab\there", "a\nlonger line\n", "crlf\r\nline",
+		"\x1b[1;31mred\x1b[0m and plain", "日本 語", " ", "nbsp here", "x\n\n  y",
+	}
+	styles := []Style{
+		{},
+		Style{}.Bold(false),
+		Style{}.Foreground(lipgloss.NoColor{}),
+		Style{}.Bold(true).Italic(true).Faint(true).Blink(true),
+		Style{}.Foreground(ansi.Red).Background(lipgloss.Color("#203040")),
+		Style{}.Reverse(true).Foreground(ansi.IndexedColor(200)).Background(ansi.Blue),
+		Style{}.Underline(true).Foreground(ansi.Green).Background(ansi.Black),
+		Style{}.Strikethrough(true).Bold(true).Background(ansi.Yellow),
+		Style{}.Underline(true).UnderlineColor(lipgloss.Color("#ff8800")).Reverse(true),
+		Style{}.Underline(true).Strikethrough(true).Italic(true),
+	}
+	for _, l := range append(parsed, themes...) {
+		styles = append(styles, fromLipgloss(l))
+	}
+	for i, s := range styles {
+		for j, text := range texts {
+			t.Run(fmt.Sprint(i, "/", j), func(t *testing.T) {
+				assert.Equal(t, s.Lipgloss().Render(text), s.Render(text))
+			})
+		}
+	}
+}

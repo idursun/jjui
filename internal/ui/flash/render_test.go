@@ -92,3 +92,17 @@ func TestReplayTerminalOutput(t *testing.T) {
 		trimLinePadding(ansi.Strip(replayTerminalOutput(output))),
 	)
 }
+
+func TestRenderMark_PadsAsLipglossWidth(t *testing.T) {
+	for _, s := range []style.Style{
+		{},
+		style.Style{}.Foreground(ansi.Green),
+		style.Style{}.Foreground(ansi.Red).Background(ansi.Blue).Bold(true),
+		style.Style{}.Reverse(true).Foreground(ansi.Yellow),
+		style.Style{}.Underline(true).UnderlineColor(ansi.Magenta),
+	} {
+		for _, mark := range []string{"✓ ", "⣾ ", "", "abc"} {
+			assert.Equal(t, s.Lipgloss().Width(commandMarkWidth).Render(mark), renderMark(mark, s))
+		}
+	}
+}

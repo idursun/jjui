@@ -4,7 +4,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
@@ -41,7 +40,7 @@ type placedLine struct {
 }
 
 // placedRun is text written with Styled, kept apart from placedLine so
-// lipgloss text doesn't carry a cell style.
+// rendered text doesn't carry a cell style.
 type placedRun struct {
 	x, y, width int
 	text        string
@@ -64,16 +63,16 @@ func (dl *DisplayContext) Text(x, y, z int) *TextBuilder {
 }
 
 func (tb *TextBuilder) Write(text string) *TextBuilder {
-	return tb.add(text, lipgloss.Style{}, nil)
+	return tb.add(text, style.Style{}, nil)
 }
 
 func (tb *TextBuilder) NewLine() *TextBuilder {
-	return tb.add("\n", lipgloss.Style{}, nil)
+	return tb.add("\n", style.Style{}, nil)
 }
 
 // Styled writes text in s straight into cells. Tabs become four spaces, as
-// lipgloss renders them. Text with escape sequences of its own is drawn as
-// lipgloss renders it in s.
+// style.Render writes them. Text with escape sequences of its own is drawn as
+// s.Render writes it.
 func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
 	return tb.cells(text, s, nil)
 }
@@ -85,7 +84,7 @@ func (tb *TextBuilder) Clickable(text string, s style.Style, onClick tea.Msg) *T
 
 // WriteClickable writes text as Write does and sends onClick when it is clicked.
 func (tb *TextBuilder) WriteClickable(text string, onClick tea.Msg) *TextBuilder {
-	return tb.add(text, lipgloss.Style{}, onClick)
+	return tb.add(text, style.Style{}, onClick)
 }
 
 // OnClick makes what is written next send msg when it is clicked, until
@@ -100,7 +99,7 @@ func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextB
 		onClick = tb.onClick
 	}
 	if s.NeedsLipgloss() || strings.Contains(text, "\x1b") {
-		return tb.add(text, s.Lipgloss(), onClick)
+		return tb.add(text, s, onClick)
 	}
 	cell := s.UV()
 	for i, line := range strings.Split(text, "\n") {
@@ -121,7 +120,7 @@ func (tb *TextBuilder) cells(text string, s style.Style, onClick tea.Msg) *TextB
 	return tb
 }
 
-func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *TextBuilder {
+func (tb *TextBuilder) add(text string, s style.Style, onClick tea.Msg) *TextBuilder {
 	if onClick == nil {
 		onClick = tb.onClick
 	}
@@ -133,7 +132,7 @@ func (tb *TextBuilder) add(text string, style lipgloss.Style, onClick tea.Msg) *
 		if line == "" {
 			continue
 		}
-		rendered := style.Render(line)
+		rendered := s.Render(line)
 		width := StringWidth(rendered)
 		if width == 0 {
 			continue

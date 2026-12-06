@@ -5,6 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
@@ -79,7 +80,7 @@ func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidt
 		}
 		if bodyText != "" {
 			bodyText = replayTerminalOutput(bodyText)
-			parts = append(parts, withoutBackground(statusStyle).Lipgloss().Render(bodyText))
+			parts = append(parts, withoutBackground(statusStyle).Render(bodyText))
 		}
 	}
 
@@ -114,16 +115,16 @@ func (r CardRenderer) renderCommandLine(command string, commandErr error, runnin
 	if command == "" {
 		return ""
 	}
-	successStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "success", false)).Lipgloss()
-	errorStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "error", false)).Lipgloss()
-	textStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "text", false)).Lipgloss()
-	matchedStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "matched", false)).Lipgloss()
+	successStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "success", false))
+	errorStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "error", false))
+	textStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "text", false))
+	matchedStyle := withoutBackground(theme.DefaultPalette.Get("flash", "", "matched", false))
 
-	mark := successStyle.Width(commandMarkWidth).Render("✓ ")
+	mark := renderMark("✓ ", successStyle)
 	if running {
-		mark = textStyle.Width(commandMarkWidth).Render(indicator + " ")
+		mark = renderMark(indicator+" ", textStyle)
 	} else if commandErr != nil {
-		mark = errorStyle.Width(commandMarkWidth).Render("✗ ")
+		mark = renderMark("✗ ", errorStyle)
 	}
 	return mark + colorizeCommand(command, textStyle, matchedStyle)
 }
@@ -151,7 +152,20 @@ func replayTerminalOutput(content string) string {
 	return buf.Render()
 }
 
-func colorizeCommand(cmd string, textStyle, matchedStyle lipgloss.Style) string {
+// renderMark is mark in s padded to commandMarkWidth, as lipgloss pads: the
+// padding takes only the background, or the foreground too when reversed.
+func renderMark(mark string, s style.Style) string {
+	pad := style.Style{}.Background(s.GetBackground()).UnderlineColor(s.GetUnderlineColor())
+	if s.GetReverse() {
+		pad = pad.Reverse(true).Foreground(s.GetForeground())
+	}
+	if short := commandMarkWidth - ansi.StringWidth(mark); short > 0 {
+		return s.Render(mark) + pad.Render(strings.Repeat(" ", short))
+	}
+	return s.Render(mark)
+}
+
+func colorizeCommand(cmd string, textStyle, matchedStyle style.Style) string {
 	tokens := strings.Split(strings.ReplaceAll(cmd, "\n", "⏎"), " ")
 	var b strings.Builder
 	for i, token := range tokens {

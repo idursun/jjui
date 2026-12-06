@@ -118,6 +118,10 @@ func (s Style) GetForeground() color.Color { return orNoColor(s.cell.Fg) }
 // returns it.
 func (s Style) GetBackground() color.Color { return orNoColor(s.cell.Bg) }
 
+// GetUnderlineColor is the underline colour, or lipgloss.NoColor, as lipgloss
+// returns it.
+func (s Style) GetUnderlineColor() color.Color { return orNoColor(s.cell.UnderlineColor) }
+
 func (s Style) GetBold() bool          { return s.cell.Attrs&uv.AttrBold != 0 }
 func (s Style) GetFaint() bool         { return s.cell.Attrs&uv.AttrFaint != 0 }
 func (s Style) GetItalic() bool        { return s.cell.Attrs&uv.AttrItalic != 0 }

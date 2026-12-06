@@ -31,7 +31,7 @@ type Searchable interface {
 }
 
 func (s Segment) String() string {
-	return s.Style.Lipgloss().Render(s.Text)
+	return s.Style.Render(s.Text)
 }
 
 // BreakNewLinesIter group segments into lines by breaking segments at new lines

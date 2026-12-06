@@ -291,7 +291,7 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	}
 	if state.document.err != nil {
 		style := theme.DefaultPalette.Get("annotation", "", "error", false)
-		return []displayLine{{Content: style.Lipgloss().Render(state.document.err.Error()), SourceIndex: -1}}, -1
+		return []displayLine{{Content: style.Render(state.document.err.Error()), SourceIndex: -1}}, -1
 	}
 	file := state.document.currentFile()
 	if file == nil {
@@ -300,7 +300,7 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	if state.document.presentation == filePresentation {
 		if file.ContentErr != nil {
 			style := theme.DefaultPalette.Get("annotation", "", "error", false)
-			return []displayLine{{Content: style.Lipgloss().Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
+			return []displayLine{{Content: style.Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
 		}
 		if !file.ContentLoaded {
 			return []displayLine{{Content: "Loading complete file...", SourceIndex: -1}}, -1
@@ -432,9 +432,9 @@ func (r *annotationRenderer) renderPatchLine(
 	content := line.Content
 	switch line.Kind {
 	case lineHunk:
-		content = hunkStyle.Lipgloss().Render(content)
+		content = hunkStyle.Render(content)
 	case lineMetadata:
-		content = metadataStyle.Lipgloss().Render(content)
+		content = metadataStyle.Render(content)
 	case lineAdded:
 		if line.PairContent != "" {
 			content = r.highlighter.renderChanged(path, content, line.PairContent, addedWord)
@@ -460,8 +460,8 @@ func (r *annotationRenderer) renderPatchLine(
 			numberPrefix = fmt.Sprintf("%4s %4s ", oldNumber, newNumber)
 		}
 		lines = append(lines, displayLine{
-			Prefix:      lineNumber.Lipgloss().Render(numberPrefix),
-			Gutter:      gutterStyle.Lipgloss().Render("│"),
+			Prefix:      lineNumber.Render(numberPrefix),
+			Gutter:      gutterStyle.Render("│"),
 			GutterX:     contentColumn - 2,
 			Content:     segment,
 			ContentX:    contentColumn,
@@ -531,7 +531,7 @@ func (r *annotationRenderer) renderAnnotation(
 		if index > 0 {
 			label = "         "
 		}
-		text := style.Lipgloss().Render(label + line)
+		text := style.Render(label + line)
 		available := max(width-contentColumn, 1)
 		textWidth := ansi.StringWidth(text)
 		if textWidth == 0 {
