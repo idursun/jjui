@@ -89,12 +89,12 @@ func (r CardRenderer) renderCard(command, text string, commandErr error, maxWidt
 // wrapCard wraps content wider than maxWidth to it. The border takes the
 // foreground of borderStyle, or of the flash text without one.
 func (r CardRenderer) wrapCard(content string, maxWidth int, borderStyle ...style.Style) card {
-	width := render.BlockWidth(content)
+	width := blockWidth(content)
 	content = strings.ReplaceAll(content, "\t", "    ")
 	if width > maxWidth && maxWidth > 0 {
-		content, width = render.Wrap(content, maxWidth), maxWidth
+		content, width = wrap(content, maxWidth), maxWidth
 	} else {
-		width = render.BlockWidth(content)
+		width = blockWidth(content)
 	}
 	border := theme.DefaultPalette.Get("flash", "", "text", false)
 	if len(borderStyle) > 0 && borderStyle[0].UV().Fg != nil {
