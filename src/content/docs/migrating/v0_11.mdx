@@ -21,6 +21,7 @@ This guide lists what a v0.10 user has to change.
 - If you set `limit`, `[preview] width_percentage` or `width_increment_percentage`, see [Removed config keys](#removed-config-keys).
 - If you bind `revisions.details.filter_apply`, `filter_cancel` or `revisions.squash.use_destination_msg`, see [Renamed](#renamed).
 - If you bind `accept`, `close`, `exit`, `dismiss` or per-view `quit` actions, see [Renamed](#renamed) and [Removed](#removed).
+- If you bind `move_up`, `move_down`, `move_top`, `move_bottom`, `annotation.parent_revision` or `annotation.child_revision`, see [Renamed](#renamed).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -114,6 +115,9 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `revset.bookmarks.exit`, `revset.workspaces.exit` | `revset.bookmarks.cancel`, `revset.workspaces.cancel` |
 | `ui.overlay.dismiss` | `ui.overlay.cancel` |
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
+| `<scope>.move_up`, `<scope>.move_down` in every scope, e.g. `revisions.move_down` | `<scope>.prev`, `<scope>.next`, e.g. `revisions.next` |
+| `annotation.move_top`, `annotation.move_bottom`, and the same in `diff`, `file_view` and `help` | `go_to_top`, `go_to_bottom` in the same scope |
+| `annotation.parent_revision`, `annotation.child_revision` | `annotation.jump_to_parent`, `annotation.jump_to_children` |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
 
 `<op>` is one of `rebase`, `squash`, `duplicate`, `abandon`, `absorb`, `set_parents` (and `ace_jump` also on `bookmark_target`).
@@ -155,7 +159,7 @@ Navigation keys (`j`/`k`, `pgup`/`pgdown`, `home`/`end`, `@`, `f` ace jump) now 
 
 ```toml
 [[bindings]]
-action = "revisions.move_down"
+action = "revisions.next"
 key = "ctrl+n"
 scope = "revisions.nav"
 ```
@@ -176,6 +180,7 @@ scope = "revisions.nav"
 | `revisions.details.quit()`, `revisions.evolog.quit()`, `oplog.quit()` | `ui.quit()` |
 | `revset.bookmarks.exit()`, `revset.workspaces.exit()`, `ui.overlay.dismiss()` | `cancel()` in the same scope |
 | `inline_describe.accept()`, `inline_describe.force_accept()` | `inline_describe.apply()`, `inline_describe.force_apply()` |
+| `move_up()`, `move_down()`, `move_top()`, `move_bottom()` in every scope, `annotation.parent_revision()`, `annotation.child_revision()` | `prev()`, `next()`, `go_to_top()`, `go_to_bottom()`, `annotation.jump_to_parent()`, `annotation.jump_to_children()` |
 
 `context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `value`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
 
@@ -250,3 +255,6 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor!: drop close where it duplicates cancel` | [Removed](#removed), [Lua](#lua) |
 | `refactor!: drop exit and dismiss in favour of cancel` | [Renamed](#renamed), [Lua](#lua) |
 | `refactor!: leave quit to ui.quit` | [Removed](#removed), [Lua](#lua) |
+| `refactor!: rename move_top and move_bottom to go_to_top and go_to_bottom` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor(annotation)!: rename parent_revision and child_revision to jump_to_parent and jump_to_children` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor!: rename move_up and move_down to prev and next` | [Renamed](#renamed), [Lua](#lua) |

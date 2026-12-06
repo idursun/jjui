@@ -206,9 +206,9 @@ You can replace a built-in action's behavior entirely by defining an action with
 
 ```toml
 [[actions]]
-name = "revisions.move_down"
+name = "revisions.next"
 lua = '''
-jjui.builtin.revisions.move_down()
+jjui.builtin.revisions.next()
 flash("Moved down to: " .. context.change_id())
 '''
 ```
@@ -217,14 +217,14 @@ flash("Moved down to: " .. context.change_id())
 
 ```lua
 function setup(config)
-  config.action("revisions.move_down", function()
-    jjui.builtin.revisions.move_down()
+  config.action("revisions.next", function()
+    jjui.builtin.revisions.next()
     flash("Moved down to: " .. context.change_id())
   end)
 end
 ```
 
-Both examples override `move_down` to show a flash message with the change ID after each move, while still performing the original navigation via `jjui.builtin.revisions.move_down()`.
+Both examples override `next` to show a flash message with the change ID after each move, while still performing the original navigation via `jjui.builtin.revisions.next()`.
 
 By default, `space` checks the focused object (not just revisions) and moves on: down one row for a revision, or to the next object of the same kind otherwise. To restore the previous behavior of jumping to the parent after selecting, override `revisions.toggle_select`:
 

@@ -227,7 +227,7 @@ revset.set({ value = "trunk()" })
 | `revisions.force_apply()` | |
 | `revisions.toggle_select()` | |
 | `revisions.refresh()` | |
-| `revisions.move_up()` / `move_down()` | |
+| `revisions.prev()` / `next()` | |
 | `revisions.page_up()` / `page_down()` | |
 | `revisions.jump_to_parent()` | |
 | `revisions.jump_to_children()` | |
@@ -365,7 +365,7 @@ revset.set({ value = "trunk()" })
 | `revisions.details.refresh()` | |
 | `revisions.details.add_to_revset()` | Add `files(...)` for the focused file to the revset |
 | `revisions.details.leave()` | Go back to the change ID |
-| `revisions.details.move_up()` / `move_down()` | |
+| `revisions.details.prev()` / `next()` | |
 | `revisions.details.page_up()` / `page_down()` | |
 | `revisions.details.cancel()` | |
 | `revisions.details.filter_input.apply()` / `filter_input.cancel()` | Apply or clear the file filter |
@@ -389,7 +389,7 @@ Shown when a details operation (e.g. squash) affects multiple revisions and need
 | `revisions.evolog.restore()` |
 | `revisions.evolog.apply({ force? })` |
 | `revisions.evolog.diff()` |
-| `revisions.evolog.move_up()` / `move_down()` |
+| `revisions.evolog.prev()` / `next()` |
 | `revisions.evolog.page_up()` / `page_down()` |
 | `revisions.evolog.cancel()` |
 
@@ -406,7 +406,7 @@ Shared target picker used by rebase, squash, duplicate, revert, and diff range.
 
 | Function |
 |----------|
-| `revisions.target_picker.move_up()` / `move_down()` |
+| `revisions.target_picker.prev()` / `next()` |
 | `revisions.target_picker.apply({ force? })` |
 | `revisions.target_picker.force_apply()` |
 | `revisions.target_picker.cancel()` |
@@ -449,7 +449,7 @@ Actions on the focused bookmark or workspace that open an input or a confirmatio
 | `revset.apply()` | |
 | `revset.cancel()` | |
 | `revset.autocomplete()` / `autocomplete_back()` | Cycle completion suggestions |
-| `revset.move_up()` / `revset.move_down()` | Navigate completion list |
+| `revset.prev()` / `revset.next()` | Navigate completion list |
 | `revset.show_bookmarks()` | Show the bookmarks view |
 | `revset.show_remotes()` | Show the bookmarks view with the cursor on the remotes line |
 | `revset.show_workspaces()` | Show the workspaces view |
@@ -516,7 +516,7 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.oplog.revert()` |
 | `jjui.oplog.diff()` |
 | `jjui.oplog.open_quick_search()` |
-| `jjui.oplog.move_up()` / `jjui.oplog.move_down()` |
+| `jjui.oplog.prev()` / `jjui.oplog.next()` |
 | `jjui.oplog.page_up()` / `jjui.oplog.page_down()` |
 | `jjui.oplog.cancel()` |
 
@@ -526,15 +526,15 @@ These actions are available in the experimental Annotation View.
 
 | Function |
 |----------|
-| `jjui.annotation.move_up()` / `move_down()` |
+| `jjui.annotation.prev()` / `next()` |
 | `jjui.annotation.select_up()` / `select_down()` |
 | `jjui.annotation.page_up()` / `page_down()` |
 | `jjui.annotation.half_page_up()` / `half_page_down()` |
-| `jjui.annotation.move_top()` / `move_bottom()` |
+| `jjui.annotation.go_to_top()` / `go_to_bottom()` |
 | `jjui.annotation.left()` / `right()` |
 | `jjui.annotation.prev_file()` / `next_file()` |
 | `jjui.annotation.target_picker()` / `comment_picker()` |
-| `jjui.annotation.parent_revision()` / `child_revision()` |
+| `jjui.annotation.jump_to_parent()` / `jump_to_children()` |
 | `jjui.annotation.toggle_presentation()` / `toggle_wrap()` |
 | `jjui.annotation.add()` / `delete()` / `clear()` / `copy()` |
 | `jjui.annotation.editor.save()` / `jjui.annotation.editor.cancel()` |
@@ -548,7 +548,7 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 | `jjui.diff.scroll_up()` / `jjui.diff.scroll_down()` | |
 | `jjui.diff.page_up()` / `jjui.diff.page_down()` | |
 | `jjui.diff.half_page_up()` / `jjui.diff.half_page_down()` | |
-| `jjui.diff.move_top()` / `jjui.diff.move_bottom()` | |
+| `jjui.diff.go_to_top()` / `jjui.diff.go_to_bottom()` | |
 | `jjui.diff.left()` / `jjui.diff.right()` | |
 | `jjui.diff.show(content)` | Required string (positional) — display content in the diff view |
 | `jjui.diff.toggle_wrap()` | |
@@ -570,7 +570,7 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 |----------|
 | `jjui.choose.apply()` |
 | `jjui.choose.cancel()` |
-| `jjui.choose.move_up()` / `jjui.choose.move_down()` |
+| `jjui.choose.prev()` / `jjui.choose.next()` |
 
 ### jjui.input.*
 
@@ -583,7 +583,7 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 
 | Function |
 |----------|
-| `jjui.command_history.move_up()` / `jjui.command_history.move_down()` |
+| `jjui.command_history.prev()` / `jjui.command_history.next()` |
 | `jjui.command_history.cancel()` |
 | `jjui.command_history.delete_selected()` |
 
