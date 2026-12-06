@@ -354,6 +354,7 @@ func TestDisplayContextRenderer_RenameWorkspaceCursorFollowsTheNamesBeforeIt(t *
 	require.NotNil(t, cursor)
 	assert.Equal(t, 5+len("|a@ dev"), cursor.Position.X)
 	assert.Equal(t, 3, cursor.Position.Y)
+	assert.True(t, cursor.Blink, "the editor cursor still blinks")
 
 	buf := render.NewScreenBuffer(45, 5)
 	dl.Render(buf)

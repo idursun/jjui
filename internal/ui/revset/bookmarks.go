@@ -461,7 +461,7 @@ func (m *Model) viewBookmarks(dl *render.DisplayContext, box layout.Box) {
 				style = style.Inherit(theme.DefaultPalette.Get("revisions", "", "object", true))
 				cursor = tea.NewCursor(0, 0)
 				cursor.Shape = tea.CursorBlock
-				cursor.Blink = true
+				cursor.Blink = false
 			}
 		}
 		tb.OnClick(selectRemoteMsg{index: i}).Styled(" ", style).Cursor(cursor).Styled(remote+" ", style).OnClick(nil)

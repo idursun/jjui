@@ -217,7 +217,7 @@ func (d *DetailsList) RenderFileList(dl *render.DisplayContext, viewRect layout.
 		if isSelected {
 			cursor := tea.NewCursor(0, 0)
 			cursor.Shape = tea.CursorBlock
-			cursor.Blink = true
+			cursor.Blink = false
 			dl.SetPassiveCursorAt(cursor, rect.Min.X, rect.Min.Y, 0)
 		}
 

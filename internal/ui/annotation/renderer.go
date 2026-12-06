@@ -200,7 +200,9 @@ func (r *annotationRenderer) Render(
 		editorStart < result.scrollY+bodyBox.R.Dy() {
 		dl.SetCursorAt(state.editor.Cursor(), bodyBox.R.Min.X+contentColumn, bodyBox.R.Min.Y+editorStart-result.scrollY, 0)
 	} else if cursorY >= 0 {
-		dl.SetCursorAt(tea.NewCursor(cursorX, 0), bodyBox.R.Min.X, bodyBox.R.Min.Y+cursorY, 0)
+		cursor := tea.NewCursor(cursorX, 0)
+		cursor.Blink = false
+		dl.SetCursorAt(cursor, bodyBox.R.Min.X, bodyBox.R.Min.Y+cursorY, 0)
 	}
 	return result
 }

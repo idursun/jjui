@@ -1356,3 +1356,18 @@ func TestModel_TagRemotesComeFromTheTagListing(t *testing.T) {
 	}
 	assert.Equal(t, []jj.BookmarkRemote{{Remote: "origin", Tracked: true}}, model.Selection().CheckedObjects[0].ObjectRemotes)
 }
+
+func TestModel_TextObjectCursorIsSteady(t *testing.T) {
+	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
+	model.updateGraphRows(textObjectRows(t), "", true)
+	model.cursor = 0
+	model.focusedObjectKind = textObjectBookmark
+
+	dl := render.NewDisplayContext()
+	model.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 120, 10)))
+
+	cursor := dl.Cursor()
+	require.NotNil(t, cursor)
+	assert.Equal(t, tea.CursorBlock, cursor.Shape)
+	assert.False(t, cursor.Blink)
+}

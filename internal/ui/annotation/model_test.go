@@ -954,6 +954,7 @@ func TestWrappedLinesAndAnnotationsPositionCursorAndScroll(t *testing.T) {
 	cursor := display.Cursor()
 	require.NotNil(t, cursor)
 	assert.Equal(t, 2, cursor.Position.Y)
+	assert.False(t, cursor.Blink)
 
 	message, handled := display.ProcessMouseEvent(tea.MouseClickMsg{
 		X:      15,

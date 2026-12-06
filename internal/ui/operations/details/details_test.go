@@ -97,6 +97,7 @@ func TestOperation_DrawsTheCursorAtTheStartOfTheFocusedFile(t *testing.T) {
 	require.NotNil(t, dl.Cursor())
 	assert.Equal(t, 3, dl.Cursor().Position.X)
 	assert.Equal(t, 6, dl.Cursor().Position.Y)
+	assert.False(t, dl.Cursor().Blink)
 
 	operation.LeaveFiles()
 	dl = render.NewDisplayContext()

@@ -241,6 +241,7 @@ func TestBookmarks_FocusedRemoteHoldsTheCursor(t *testing.T) {
 	require.NotNil(t, dl.Cursor())
 	assert.Equal(t, 1, dl.Cursor().Y)
 	assert.Equal(t, strings.Index("remote:  all  local  origin ", "origin"), dl.Cursor().X)
+	assert.False(t, dl.Cursor().Blink)
 
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesLeave{}))
 	assert.False(t, model.bookmarks.focused)

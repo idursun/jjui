@@ -228,6 +228,6 @@ func resolveTextObject(objects []textObject, kind string, index int) *textObject
 func textObjectCursor() *tea.Cursor {
 	cursor := tea.NewCursor(0, 0)
 	cursor.Shape = tea.CursorBlock
-	cursor.Blink = true
+	cursor.Blink = false
 	return cursor
 }
