@@ -23,11 +23,11 @@ to keep editing.
 
 ## Custom bindings
 
-Inline describe exposes separate actions for accepting the description and inserting a new line, so you can choose the editing style you prefer. For example, this makes `enter` accept and `shift+enter` insert a line break:
+Inline describe exposes separate actions for applying the description and inserting a new line, so you can choose the editing style you prefer. For example, this makes `enter` apply and `shift+enter` insert a line break:
 
 ```toml
 [[bindings]]
-action = "revisions.inline_describe.accept"
+action = "revisions.inline_describe.apply"
 key = "enter"
 scope = "revisions.inline_describe"
 
@@ -37,7 +37,7 @@ key = "shift+enter"
 scope = "revisions.inline_describe"
 ```
 
-The accept action also supports a `force` argument. This can be used from Lua to share an "ignore immutable" toggle with other operations:
+The apply action also supports a `force` argument. This can be used from Lua to share an "ignore immutable" toggle with other operations:
 
 ```lua
 local ignore_immutable = false
@@ -51,8 +51,8 @@ function setup(config)
     scope = "revisions",
   })
 
-  config.action("revisions.inline_describe.accept", function()
-    jjui.builtin.revisions.inline_describe.accept({ force = ignore_immutable })
+  config.action("revisions.inline_describe.apply", function()
+    jjui.builtin.revisions.inline_describe.apply({ force = ignore_immutable })
   end)
 end
 ```

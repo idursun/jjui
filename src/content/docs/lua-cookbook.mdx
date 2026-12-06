@@ -151,7 +151,7 @@ When the details view is open, pressing `shift+j` closes it, moves down one revi
 -- ~/.config/jjui/config.lua
 function setup(config)
   config.action("shift details down", function()
-    revisions.details.close()
+    revisions.details.cancel()
     revisions.navigate({ by = 1 })
     revisions.open_details()
   end, {
@@ -161,7 +161,7 @@ function setup(config)
 end
 ```
 
-`revisions.details.close()` closes the details view before `revisions.navigate()` changes the selection in the underlying revision list.
+`revisions.details.cancel()` closes the details view before `revisions.navigate()` changes the selection in the underlying revision list.
 
 ---
 

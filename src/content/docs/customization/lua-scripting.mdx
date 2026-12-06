@@ -199,7 +199,7 @@ These pause the script until a matching UI event arrives.
 
 Every built-in action is exposed as a Lua function via `jjui.<scope>.<action>()`. These dispatch the action into the UI and yield until it is handled, so they compose naturally with other async steps.
 
-In every scope that has a `cancel()` action, `close()` is available as an alias — e.g. `jjui.undo.close()` is the same as `jjui.undo.cancel()`.
+`help.close()` closes the help view directly, whereas `help.cancel()` clears the filter first. Every other scope only has `cancel()`.
 
 Actions that take a single required string arg accept it positionally:
 
@@ -341,8 +341,8 @@ revset.set({ value = "trunk()" })
 
 | Function | Notes |
 |----------|-------|
-| `revisions.inline_describe.accept({ force? })` | Apply the description |
-| `revisions.inline_describe.force_accept()` | Apply the description with force |
+| `revisions.inline_describe.apply({ force? })` | Apply the description |
+| `revisions.inline_describe.force_apply()` | Apply the description with force |
 | `revisions.inline_describe.new_line()` | Insert a line break |
 | `revisions.inline_describe.clear()` | Clear the editor and save the previous text for `ctrl+y` |
 | `revisions.inline_describe.content()` | Return the editor's current draft, or `nil` when the editor is unavailable |
@@ -367,9 +367,8 @@ revset.set({ value = "trunk()" })
 | `revisions.details.leave()` | Go back to the change ID |
 | `revisions.details.move_up()` / `move_down()` | |
 | `revisions.details.page_up()` / `page_down()` | |
-| `revisions.details.cancel()` / `close()` | `close()` is an alias for `cancel()` |
-| `revisions.details.quit()` | |
-| `revisions.details.filter_input.apply()` / `filter_input.cancel()` | Accept or clear the file filter |
+| `revisions.details.cancel()` | |
+| `revisions.details.filter_input.apply()` / `filter_input.cancel()` | Apply or clear the file filter |
 
 ### revisions.details.confirmation.*
 
@@ -392,7 +391,7 @@ Shown when a details operation (e.g. squash) affects multiple revisions and need
 | `revisions.evolog.diff()` |
 | `revisions.evolog.move_up()` / `move_down()` |
 | `revisions.evolog.page_up()` / `page_down()` |
-| `revisions.evolog.cancel()` / `revisions.evolog.quit()` |
+| `revisions.evolog.cancel()` |
 
 ### revisions.ace_jump.*
 
@@ -462,8 +461,8 @@ Available while the bookmarks view is shown.
 | Function | Notes |
 |----------|-------|
 | `revset.bookmarks.edit_filter()` | Filter bookmarks by name |
-| `revset.bookmarks.filter.accept()` / `cancel()` | |
-| `revset.bookmarks.exit()` | Leave the bookmarks view and restore the previous revset |
+| `revset.bookmarks.filter_input.apply()` / `filter_input.cancel()` | |
+| `revset.bookmarks.cancel()` | Leave the bookmarks view and restore the previous revset |
 | `revset.bookmarks.focus_remotes()` | Move to the remotes line |
 | `revset.bookmarks.next_remote()` / `prev_remote()` | |
 
@@ -496,7 +495,7 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.ui.open_redo()` | |
 | `jjui.ui.open_revset()` | |
 | `jjui.ui.open_command_history()` | |
-| `jjui.ui.overlay.dismiss()` | Dismiss flash messages and help |
+| `jjui.ui.overlay.cancel()` | Dismiss flash messages and help |
 | `jjui.ui.expand_status()` | |
 | `jjui.ui.preview.toggle()` | |
 | `jjui.ui.preview.toggle_bottom()` | |
@@ -519,7 +518,7 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.oplog.open_quick_search()` |
 | `jjui.oplog.move_up()` / `jjui.oplog.move_down()` |
 | `jjui.oplog.page_up()` / `jjui.oplog.page_down()` |
-| `jjui.oplog.close()` / `jjui.oplog.quit()` |
+| `jjui.oplog.cancel()` |
 
 ### jjui.annotation.*
 
@@ -585,7 +584,7 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 | Function |
 |----------|
 | `jjui.command_history.move_up()` / `jjui.command_history.move_down()` |
-| `jjui.command_history.close()` |
+| `jjui.command_history.cancel()` |
 | `jjui.command_history.delete_selected()` |
 
 ### jjui.file_search.*

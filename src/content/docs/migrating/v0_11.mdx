@@ -20,6 +20,7 @@ This guide lists what a v0.10 user has to change.
 - If you bind actions named `ui.preview_*`, `ui.quick_search` or `ui.file_search_toggle`, see [Renamed](#renamed).
 - If you set `limit`, `[preview] width_percentage` or `width_increment_percentage`, see [Removed config keys](#removed-config-keys).
 - If you bind `revisions.details.filter_apply`, `filter_cancel` or `revisions.squash.use_destination_msg`, see [Renamed](#renamed).
+- If you bind `accept`, `close`, `exit`, `dismiss` or per-view `quit` actions, see [Renamed](#renamed) and [Removed](#removed).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -107,6 +108,11 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `revisions.details.filter_apply` | `revisions.details.filter_input.apply` |
 | `revisions.squash.use_destination_msg` | `revisions.squash.use_destination_message` |
 | scopes `help.filter`, `choose.filter`, `revisions.details.filter` | `help.filter_input`, `choose.filter_input`, `revisions.details.filter_input` |
+| `revisions.inline_describe.accept`, `revisions.inline_describe.force_accept` | `revisions.inline_describe.apply`, `revisions.inline_describe.force_apply`. The help labels read "apply" and "force apply" |
+| `file_view.path.accept` | `file_view.path.apply` |
+| `revset.bookmarks.filter_input.accept` | `revset.bookmarks.filter_input.apply` |
+| `revset.bookmarks.exit`, `revset.workspaces.exit` | `revset.bookmarks.cancel`, `revset.workspaces.cancel` |
+| `ui.overlay.dismiss` | `ui.overlay.cancel` |
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
 
@@ -128,7 +134,7 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `bookmark_pane.cycle_remotes`, `bookmarks.cycle_remotes`, `git.cycle_remotes` | `revset.bookmarks.next_remote` |
 | `bookmark_pane.cycle_remotes_back`, `bookmarks.cycle_remotes_back`, `git.cycle_remotes_back` | `revset.bookmarks.prev_remote` |
 
-New scopes and actions you may want to bind: `revisions.object_next`, `revisions.object_prev`, `revisions.object_node`, `revisions.object_cycle` (with `args.kind`), `revisions.object_focus`, `revisions.add_to_revset`, `revisions.details.leave`, `revisions.open_set_tag`, `revisions.open_add_workspace`, `revset.bookmarks.*`, `ui.overlay.dismiss`. See `internal/config/default/bindings.toml` for the defaults.
+New scopes and actions you may want to bind: `revisions.object_next`, `revisions.object_prev`, `revisions.object_node`, `revisions.object_cycle` (with `args.kind`), `revisions.object_focus`, `revisions.add_to_revset`, `revisions.details.leave`, `revisions.open_set_tag`, `revisions.open_add_workspace`, `revset.bookmarks.*`, `ui.overlay.cancel`. See `internal/config/default/bindings.toml` for the defaults.
 
 ### Removed
 
@@ -139,6 +145,8 @@ New scopes and actions you may want to bind: `revisions.object_next`, `revisions
 | `ui.focus_next_pane` | Only the bookmark pane used it |
 | `bookmark_pane.*` (the rest: cursor movement, confirmation, filter dialogs, `toggle_expand`, `toggle_select`, `apply`, `cancel`, `edit`) | Use the bookmarks view |
 | `bookmarks.*` (the rest: `apply`, `cancel`, `quit`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the bookmarks view |
+| `oplog.close`, `file_view.close`, `command_history.close` | Use `.cancel`. The default `shift+w` binding in command history now uses `command_history.cancel` |
+| `revisions.details.quit`, `revisions.evolog.quit`, `oplog.quit` | Use `ui.quit`, which works in these views |
 | `git.*` (the rest: `apply`, `cancel`, `quit`, `filter`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the remotes line |
 
 ### Navigation scope
@@ -164,6 +172,10 @@ scope = "revisions.nav"
 | `context.checked_change_ids()` | `context.checked_objects()` and read `change_id` |
 | `context.checked_commit_ids()` | `context.checked_objects()` and read `commit_id` |
 | `context.checked_files()` | `context.checked_objects()` and read `value` of the objects with `kind == "file"` |
+| `close()` as an alias of `cancel()` in every scope, e.g. `revisions.details.close()` | `cancel()`, e.g. `revisions.details.cancel()`. Only `help.close()` remains, because it closes help directly while `help.cancel()` clears the filter first |
+| `revisions.details.quit()`, `revisions.evolog.quit()`, `oplog.quit()` | `ui.quit()` |
+| `revset.bookmarks.exit()`, `revset.workspaces.exit()`, `ui.overlay.dismiss()` | `cancel()` in the same scope |
+| `inline_describe.accept()`, `inline_describe.force_accept()` | `inline_describe.apply()`, `inline_describe.force_apply()` |
 
 `context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `value`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
 
@@ -234,3 +246,7 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(lua)!: snake_case navigate options and a single working_copy target` | [Lua](#lua) |
 | `refactor(details)!: one way to apply and cancel the file filter` | [Renamed](#renamed), [Removed](#removed) |
 | `refactor(squash)!: rename use_destination_msg to use_destination_message` | [Renamed](#renamed) |
+| `refactor!: rename accept actions to apply` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor!: drop close where it duplicates cancel` | [Removed](#removed), [Lua](#lua) |
+| `refactor!: drop exit and dismiss in favour of cancel` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor!: leave quit to ui.quit` | [Removed](#removed), [Lua](#lua) |
