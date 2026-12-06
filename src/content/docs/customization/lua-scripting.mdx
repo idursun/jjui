@@ -134,7 +134,7 @@ Many of the default object actions (`revisions.bookmark.push`, `revisions.tag.de
 | `revisions.current()` | string | `change_id` of the highlighted revision |
 | `revisions.checked()` | string[] | `change_id` of every checked revision |
 | `revisions.refresh({ keep_selections?, selected_revision? })` | — | Yields until the revision list finishes loading |
-| `revisions.navigate({ by?, page?, target?, to?, fallback?, ensureView?, allowStream? })` | — | `target`: `"parent"`, `"child"`, or `"working"` |
+| `revisions.navigate({ by?, page?, target?, to?, fallback?, ensure_view?, allow_stream? })` | — | `target`: `"parent"`, `"child"`, or `"working_copy"` |
 
 ---
 
@@ -275,7 +275,7 @@ revset.set({ value = "trunk()" })
 |----------|------|
 | `revisions.squash.interactive()` | Toggle |
 | `revisions.squash.keep_emptied()` | Toggle |
-| `revisions.squash.use_destination_msg()` | Toggle |
+| `revisions.squash.use_destination_message()` | Toggle |
 | `revisions.squash.apply({ force? })` | |
 | `revisions.squash.force_apply()` | |
 | `revisions.squash.cancel()` | |
@@ -369,6 +369,7 @@ revset.set({ value = "trunk()" })
 | `revisions.details.page_up()` / `page_down()` | |
 | `revisions.details.cancel()` / `close()` | `close()` is an alias for `cancel()` |
 | `revisions.details.quit()` | |
+| `revisions.details.filter_input.apply()` / `filter_input.cancel()` | Accept or clear the file filter |
 
 ### revisions.details.confirmation.*
 

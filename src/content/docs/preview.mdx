@@ -70,13 +70,15 @@ desc = "Toggle preview full size"
 [preview]
 position = "auto"      # auto | right | bottom
 show_at_start = false
-width_percentage = 50.0
-width_increment_percentage = 5.0
+size = 50.0 # percent of the width, or of the height when at the bottom
+size_step = 5.0
 ```
 
 - `auto` (default): uses bottom in tall terminals, right in wide terminals
 - `right`: always on the right
 - `bottom`: always at the bottom
+
+`size` is a percentage of the width, or of the height when the preview is at the bottom. `size_step` is how much it changes when you expand or shrink the preview.
 
 ## Customizing preview commands
 

@@ -18,6 +18,8 @@ This guide lists what a v0.10 user has to change.
 - If you bind keys in operation scopes (`revisions.rebase`, `revisions.squash`, ...) for navigation, bind them in [`revisions.nav`](#navigation-scope).
 - If you use `ctrl+t` to search files, it now opens the [File View](#key-changes).
 - If you bind actions named `ui.preview_*`, `ui.quick_search` or `ui.file_search_toggle`, see [Renamed](#renamed).
+- If you set `limit`, `[preview] width_percentage` or `width_increment_percentage`, see [Removed config keys](#removed-config-keys).
+- If you bind `revisions.details.filter_apply`, `filter_cancel` or `revisions.squash.use_destination_msg`, see [Renamed](#renamed).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -63,6 +65,9 @@ Bookmarks can be checked individually with `space`: delete, forget, advance, mov
 | `[preview] evolog_command` | `[preview.object.evolog] command` |
 | `[preview] oplog_command` | `[preview.object.operation] command` |
 | `[preview] file_command` | `[preview.object.file] command` |
+| top-level `limit` | `[revisions] limit`. The old key prints a warning at startup and is ignored. The `--limit` flag is unchanged |
+| `[preview] width_percentage` | `[preview] size`: a percentage of the width, or of the height when the preview is at the bottom. The old key prints a warning and is ignored |
+| `[preview] width_increment_percentage` | `[preview] size_step`. The old key prints a warning and is ignored |
 | `[revisions] log_batching` | Removed; the log always loads in batches of `log_batch_size`. When the selected revision disappears, the cursor stays on its row |
 
 The preview now follows the focused object. Kinds without an entry fall back to `node`.
@@ -87,7 +92,7 @@ New in this release: `[revisions.workspace] path_prefix = "../"` prefills the pa
 
 ## Removed and renamed actions
 
-Rebind any `[[bindings]]` that reference an action below.
+Rebind any `[[bindings]]` that reference an action below. A binding that uses a removed or renamed action fails config loading with "unknown built-in action".
 
 ### Renamed
 
@@ -99,6 +104,8 @@ Rebind any `[[bindings]]` that reference an action below.
 | `ui.preview_toggle`, `ui.preview_toggle_bottom`, `ui.preview_expand`, `ui.preview_shrink`, `ui.preview_scroll_up`, `ui.preview_scroll_down`, `ui.preview_half_page_up`, `ui.preview_half_page_down` | `ui.preview.toggle`, `ui.preview.toggle_bottom`, ... (scope `ui.preview`) |
 | `ui.quick_search` | `revisions.open_quick_search`, `oplog.open_quick_search` |
 | `ui.file_search_toggle` | `revisions.open_file_view` |
+| `revisions.details.filter_apply` | `revisions.details.filter_input.apply` |
+| `revisions.squash.use_destination_msg` | `revisions.squash.use_destination_message` |
 | scopes `help.filter`, `choose.filter`, `revisions.details.filter` | `help.filter_input`, `choose.filter_input`, `revisions.details.filter_input` |
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
@@ -127,6 +134,7 @@ New scopes and actions you may want to bind: `revisions.object_next`, `revisions
 
 | Removed | Notes |
 |---------|-------|
+| `revisions.details.filter_cancel` | Use `revisions.details.filter_input.cancel` |
 | `ui.toggle_bookmark_pane` | The bookmark pane is gone |
 | `ui.focus_next_pane` | Only the bookmark pane used it |
 | `bookmark_pane.*` (the rest: cursor movement, confirmation, filter dialogs, `toggle_expand`, `toggle_select`, `apply`, `cancel`, `edit`) | Use the bookmarks view |
@@ -166,6 +174,8 @@ for _, obj in ipairs(context.checked_objects()) do
   end
 end
 ```
+
+`revisions.navigate` options are now snake case: `ensureView` is `ensure_view` and `allowStream` is `allow_stream`. Its `target` accepts `"working_copy"`, `"parent"` and `"child"`/`"children"`; the synonyms `"working"` and `"work"` are gone.
 
 Also new: `exact(name)` quotes a name as a jj exact pattern (`exact:"main"`), and scripts started while another one runs are queued.
 
@@ -219,3 +229,8 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `feat(revisions)!: always stream the revisions log` | [Removed config keys](#removed-config-keys) |
 | `feat(revisions)!: list workspaces with w` | [Key changes](#key-changes) |
 | `refactor(operations)!: draw operations into the display context` | No change needed; clicking the log in evolog restore mode now selects the revision |
+| `refactor(config)!: move limit to [revisions]` | [Removed config keys](#removed-config-keys) |
+| `refactor(config)!: rename preview width settings to size and size_step` | [Removed config keys](#removed-config-keys) |
+| `refactor(lua)!: snake_case navigate options and a single working_copy target` | [Lua](#lua) |
+| `refactor(details)!: one way to apply and cancel the file filter` | [Renamed](#renamed), [Removed](#removed) |
+| `refactor(squash)!: rename use_destination_msg to use_destination_message` | [Renamed](#renamed) |

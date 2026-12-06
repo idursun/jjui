@@ -67,9 +67,11 @@ Override the default log template or revset:
 template = "builtin_log_compact"
 revset = ""
 log_batch_size = 50
+limit = 0
 ```
 
 - `log_batch_size`: number of revisions loaded at a time; the log loads more as you scroll (default: `50`)
+- `limit`: maximum number of revisions to load; `0` means no limit (default: `0`). The `--limit` command-line flag overrides it
 
 ### Abandon
 
@@ -95,8 +97,8 @@ path_prefix = "../"
 [preview]
 position = "auto"          # auto | right | bottom
 show_at_start = false
-width_percentage = 50.0
-width_increment_percentage = 5.0
+size = 50.0 # percent of the width, or of the height when at the bottom
+size_step = 5.0
 ```
 
 The command that runs for each kind of object is set in `[preview.object.<kind>]` tables. See [Preview](/jjui/preview#customizing-preview-commands).
