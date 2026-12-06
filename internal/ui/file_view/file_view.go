@@ -623,9 +623,8 @@ func (m *Model) renderMatches(dl *render.DisplayContext, box layout.Box) {
 			if index == m.matchCursor {
 				style, matchStyle = selectedStyle, matchedStyle.Inherit(selectedStyle)
 			}
-			entry := fuzzy_search.HighlightMatched(m.paths[match.Index], match, style.Lipgloss(), matchStyle.Lipgloss())
 			dl.AddFill(r, ' ', style, 0)
-			dl.Text(r.Min.X, r.Min.Y, 0).Clip(r).Write(entry).Done()
+			fuzzy_search.HighlightMatched(dl.Text(r.Min.X, r.Min.Y, 0).Clip(r), m.paths[match.Index], match, style, matchStyle).Done()
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return rowClickedMsg{index: index} },
 	)

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/common"
 
 	"charm.land/bubbles/v2/textinput"
@@ -174,7 +175,6 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	background := theme.DefaultPalette.Get("status", "", "text", false)
 	titleStyle := theme.DefaultPalette.Get("status", "", "title", false)
-	titleLipgloss := titleStyle.Lipgloss()
 	dimmedStyle := theme.DefaultPalette.Get("status", "", "dimmed", false)
 	dimmedMatchStyle := theme.DefaultPalette.Get("status", "", "shortcut", false)
 	selectedStyle := theme.DefaultPalette.GetBlended("", "", "", true)
@@ -205,8 +205,10 @@ func (fzf *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			if index == fzf.cursor {
 				marker, lineStyle, matchStyle = "◆", selectedStyle, titleStyle
 			}
-			entry := fuzzy_search.HighlightMatched(fzf.String(match.Index), match, lineStyle.Lipgloss(), matchStyle.Lipgloss())
-			dl.AddDraw(r, titleLipgloss.Render(marker)+" "+entry, common.ZFuzzyOverlay)
+			// Blank the row as drawing a string over it did.
+			dl.AddFill(r, ' ', style.Style{}, common.ZFuzzyOverlay)
+			tb := dl.Text(r.Min.X, r.Min.Y, common.ZFuzzyOverlay).Clip(r).Styled(marker, titleStyle).Write(" ")
+			fuzzy_search.HighlightMatched(tb, fzf.String(match.Index), match, lineStyle, matchStyle).Done()
 		},
 		func(row int, _ tea.Mouse) tea.Msg { return ItemClickedMsg{Index: n - 1 - row} },
 	)

@@ -5,7 +5,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -232,21 +231,20 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 			}
 			pillStyle := getStyle("picker", "", "dimmed", isSelected)
 			lineStyle := bookmarkPillStyle
-			matchStyle := getStyle("picker", "", "matched", isSelected).Lipgloss()
+			matchStyle := getStyle("picker", "", "matched", isSelected)
 			if isSelected {
 				lineStyle = selectedTextStyle
 				dl.AddFill(rect, ' ', selectedStyle, common.ZMenuContent-1)
 			} else {
-				matchStyle = matchStyle.Inherit(lineStyle.Lipgloss())
+				matchStyle = matchStyle.Inherit(lineStyle)
 			}
 			dl.Text(rect.Min.X, y, common.ZMenuContent).Sized(pillLabel(item.Kind), pillStyle, pillWidth, render.AlignRight).Done()
 
-			nameContent := fuzzy_search.HighlightMatched(item.Name, match, lineStyle.Lipgloss(), matchStyle)
 			nameX := rect.Min.X + pillWidth + 1
-			nameWidth := min(lipgloss.Width(nameContent), rect.Dx()-pillWidth-1)
+			nameWidth := min(render.StringWidth(item.Name), rect.Dx()-pillWidth-1)
 			if nameWidth > 0 {
 				nameRect := layout.Rect(nameX, y, nameWidth, 1)
-				dl.AddDraw(nameRect, nameContent, common.ZMenuContent)
+				fuzzy_search.HighlightMatched(dl.Text(nameX, y, common.ZMenuContent).Clip(nameRect), item.Name, match, lineStyle, matchStyle).Done()
 			}
 		},
 		func(index int, _ tea.Mouse) tea.Msg { return itemClickedMsg{index: index} },

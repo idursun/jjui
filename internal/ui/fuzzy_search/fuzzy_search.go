@@ -4,7 +4,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"charm.land/lipgloss/v2"
+	"github.com/idursun/jjui/internal/style"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/sahilm/fuzzy"
 )
 
@@ -59,31 +60,31 @@ func (fzf *RefinedSource) String(i int) string {
 	return fzf.Source.String(match.Index)
 }
 
-// Adapted from gum/filter.go
-func HighlightMatched(line string, match fuzzy.Match, lineStyle lipgloss.Style, matchStyle lipgloss.Style) string {
+// HighlightMatched writes line in lineStyle with its matched runes in
+// matchStyle. Adapted from gum/filter.go.
+func HighlightMatched(tb *render.TextBuilder, line string, match fuzzy.Match, lineStyle, matchStyle style.Style) *render.TextBuilder {
 	if len(match.MatchedIndexes) == 0 {
-		return lineStyle.Render(line)
+		return tb.Styled(line, lineStyle)
 	}
 
-	var b strings.Builder
 	last := 0
 	for _, rng := range matchedRanges(match.MatchedIndexes) {
 		start := min(rng[0], len(line))
 		if start > last {
-			b.WriteString(lineStyle.Render(line[last:start]))
+			tb.Styled(line[last:start], lineStyle)
 		}
 
 		_, size := utf8.DecodeRuneInString(line[start:])
 		end := min(rng[1]+size, len(line))
 		if end > start {
-			b.WriteString(matchStyle.Render(line[start:end]))
+			tb.Styled(line[start:end], matchStyle)
 		}
 		last = end
 	}
 	if last < len(line) {
-		b.WriteString(lineStyle.Render(line[last:]))
+		tb.Styled(line[last:], lineStyle)
 	}
-	return b.String()
+	return tb
 }
 
 func matchedRanges(in []int) [][2]int {

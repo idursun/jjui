@@ -3,7 +3,10 @@ package fuzzy_search
 import (
 	"testing"
 
-	"charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/style"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/sahilm/fuzzy"
 	"github.com/stretchr/testify/assert"
 )
@@ -39,11 +42,22 @@ func TestRefinedSourceSearch_RefinesAcrossTokens(t *testing.T) {
 	assert.Empty(t, matches, "second token should filter previous matches, leaving none")
 }
 
-func TestHighlightMatched_AppliesStylesWithoutChangingWidth(t *testing.T) {
-	line := "hello"
-	match := fuzzy.Match{Str: line, MatchedIndexes: []int{1, 2}}
+func TestHighlightMatched_StylesOnlyTheMatchedRunes(t *testing.T) {
+	line := "héllo"
+	match := fuzzy.Match{Str: line, MatchedIndexes: []int{1, 3}}
+	matched := style.Style{}.Foreground(ansi.Red).Bold(true)
 
-	rendered := HighlightMatched(line, match, lipgloss.NewStyle(), lipgloss.NewStyle().Foreground(lipgloss.Color("1")).Bold(true))
+	dl := render.NewDisplayContext()
+	HighlightMatched(dl.Text(0, 0, 0), line, match, style.Style{}, matched).Done()
+	buf := render.NewScreenBuffer(5, 1)
+	dl.Render(buf)
 
-	assert.Equal(t, lipgloss.Width(line), lipgloss.Width(rendered))
+	assert.Equal(t, line, ansi.Strip(buf.Render()))
+	for x := range 5 {
+		want := uv.Style{}
+		if x == 1 || x == 2 {
+			want = matched.UV()
+		}
+		assert.Equal(t, want, buf.CellAt(x, 0).Style, "cell %d", x)
+	}
 }
