@@ -20,10 +20,7 @@ type ExecShell struct{}
 
 func (ExecShell) isIntent() {}
 
-//jjui:bind scope=revisions.evolog action=quit
-//jjui:bind scope=revisions.details action=quit
 //jjui:bind scope=ui action=quit
-//jjui:bind scope=oplog action=quit
 type Quit struct{}
 
 func (Quit) isIntent() {}

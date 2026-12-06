@@ -241,7 +241,6 @@ function wait_refresh() end
 ---@field open_quick_search fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field quit fun()
 ---@field restore fun()
 ---@field revert fun()
 
@@ -386,7 +385,6 @@ function wait_refresh() end
 ---@field move_up fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field quit fun()
 ---@field refresh fun()
 ---@field restore fun()
 ---@field select_file fun(value?: string|{file: string})
@@ -427,7 +425,6 @@ function wait_refresh() end
 ---@field move_up fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field quit fun()
 ---@field restore fun()
 
 ---@class jjui.revisions.inline_describe

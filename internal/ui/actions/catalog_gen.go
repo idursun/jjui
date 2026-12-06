@@ -323,8 +323,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpLogNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("oplog.page_up"):
 			return intents.OpLogNavigate{Delta: -1, IsPage: true}, true
-		case keybindings.Action("oplog.quit"):
-			return intents.Quit{}, true
 		case keybindings.Action("oplog.restore"):
 			return intents.OpLogRestore{}, true
 		case keybindings.Action("oplog.revert"):
@@ -545,8 +543,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.DetailsNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("revisions.details.page_up"):
 			return intents.DetailsNavigate{Delta: -1, IsPage: true}, true
-		case keybindings.Action("revisions.details.quit"):
-			return intents.Quit{}, true
 		case keybindings.Action("revisions.details.refresh"):
 			return intents.Refresh{}, true
 		case keybindings.Action("revisions.details.restore"):
@@ -622,8 +618,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.EvologNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("revisions.evolog.page_up"):
 			return intents.EvologNavigate{Delta: -1, IsPage: true}, true
-		case keybindings.Action("revisions.evolog.quit"):
-			return intents.Quit{}, true
 		case keybindings.Action("revisions.evolog.restore"):
 			return intents.EvologRestore{}, true
 		}
