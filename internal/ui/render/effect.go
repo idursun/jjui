@@ -3,7 +3,6 @@ package render
 import (
 	"image/color"
 
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
@@ -48,8 +47,8 @@ type highlightEffect struct {
 }
 
 func (e highlightEffect) Apply(buf uv.Screen) {
-	background := e.Style.GetBackground()
-	if _, isNoColor := background.(lipgloss.NoColor); isNoColor {
+	background := e.Style.UV().Bg
+	if background == nil {
 		return
 	}
 

@@ -3,7 +3,6 @@ package render
 import (
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -33,7 +32,56 @@ func BlockWidth(s string) int {
 // than width, at spaces where it can. Each line carries the styles that
 // were open where it starts.
 func Wrap(text string, width int) string {
-	return lipgloss.Wrap(text, width, "")
+	text = ansi.Wrap(text, width, "")
+	var (
+		b     strings.Builder
+		style uv.Style
+		link  uv.Link
+	)
+	p := ansi.GetParser()
+	defer ansi.PutParser(p)
+	p.SetHandler(ansi.Handler{
+		HandleCsi: func(cmd ansi.Cmd, params ansi.Params) {
+			if cmd == 'm' {
+				uv.ReadStyle(params, &style)
+			}
+		},
+		HandleOsc: func(cmd int, data []byte) {
+			if cmd == 8 {
+				uv.ReadLink(data, &link)
+			}
+		},
+	})
+	b.Grow(len(text) + len(text)/8)
+	start := 0
+	for i := range len(text) {
+		p.Advance(text[i])
+		if text[i] != '\n' {
+			continue
+		}
+		b.WriteString(text[start:i])
+		closeStyles(&b, style, link)
+		b.WriteByte('\n')
+		start = i + 1
+		if !link.IsZero() {
+			b.WriteString(ansi.SetHyperlink(link.URL, link.Params))
+		}
+		if !style.IsZero() {
+			b.WriteString(style.String())
+		}
+	}
+	b.WriteString(text[start:])
+	closeStyles(&b, style, link)
+	return b.String()
+}
+
+func closeStyles(b *strings.Builder, style uv.Style, link uv.Link) {
+	if !style.IsZero() {
+		b.WriteString(ansi.ResetStyle)
+	}
+	if !link.IsZero() {
+		b.WriteString(ansi.ResetHyperlink())
+	}
 }
 
 // NewScreenBuffer creates a screen buffer using the current width method.
