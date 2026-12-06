@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/jj"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/common/autocompletion"
@@ -382,6 +383,12 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	return nil, false
 }
 
+// drawHint writes text in s on a blanked row below the input.
+func (m *Model) drawHint(dl *render.DisplayContext, rect layout.Rectangle, text string, s style.Style) {
+	dl.AddFill(rect, ' ', style.Style{}, common.ZRevsetOverlay)
+	dl.Text(rect.Min.X, rect.Min.Y, common.ZRevsetOverlay).Clip(rect).Styled(text, s).Done()
+}
+
 func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 
 	titleStyle := theme.DefaultPalette.Get("revset", "", "title", false)
@@ -414,7 +421,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if len(location) > 0 {
 		width := render.StringWidth(string(location))
 		dimmed := theme.DefaultPalette.Get("revset", "", "dimmed", false)
-		dl.AddDraw(layout.Rect(locationRect.Max.X-width, locationRect.Min.Y, width, 1), dimmed.Lipgloss().Render(string(location)), common.ZFuzzyInput)
+		dl.Text(locationRect.Max.X-width, locationRect.Min.Y, common.ZFuzzyInput).Styled(string(location), dimmed).Done()
 	}
 
 	if !m.editing {
@@ -431,18 +438,14 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if len(items) == 0 && signatureHelp == "" {
 		// Show "No suggestions" when there's input but no matches
 		if m.autoComplete.Value() != "" {
-			noSuggestionsRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
-			noSuggestionsText := completionDimmed.Lipgloss().Render("No suggestions")
-			dl.AddDraw(noSuggestionsRect, noSuggestionsText, common.ZRevsetOverlay)
+			m.drawHint(dl, layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1), "No suggestions", completionDimmed)
 		}
 		return
 	}
 
 	// If no items but we have signature help, show it
 	if len(items) == 0 && signatureHelp != "" {
-		sigRect := layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1)
-		sigText := completionDimmed.Lipgloss().Render(signatureHelp)
-		dl.AddDraw(sigRect, sigText, common.ZRevsetOverlay)
+		m.drawHint(dl, layout.Rect(box.R.Min.X, box.R.Max.Y, box.R.Dx(), 1), signatureHelp, completionDimmed)
 		return
 	}
 
