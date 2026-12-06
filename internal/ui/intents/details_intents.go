@@ -26,12 +26,11 @@ type DetailsOpenFilter struct{}
 
 func (DetailsOpenFilter) isIntent() {}
 
-//jjui:bind scope=revisions.details action=filter_apply
+//jjui:bind scope=revisions.details.filter_input action=apply
 type DetailsApplyFilter struct{}
 
 func (DetailsApplyFilter) isIntent() {}
 
-//jjui:bind scope=revisions.details action=filter_cancel
 //jjui:bind scope=revisions.details.filter_input action=cancel
 type DetailsCancelFilter struct{}
 

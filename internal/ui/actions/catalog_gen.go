@@ -539,10 +539,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.DetailsDiff{}, true
 		case keybindings.Action("revisions.details.filter"):
 			return intents.DetailsOpenFilter{}, true
-		case keybindings.Action("revisions.details.filter_apply"):
-			return intents.DetailsApplyFilter{}, true
-		case keybindings.Action("revisions.details.filter_cancel"):
-			return intents.DetailsCancelFilter{}, true
 		case keybindings.Action("revisions.details.invert_selection"):
 			return intents.DetailsInvertSelection{}, true
 		case keybindings.Action("revisions.details.leave"):
@@ -587,6 +583,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeDetailsFilterInput:
 		switch action {
+		case keybindings.Action("revisions.details.filter_input.apply"):
+			return intents.DetailsApplyFilter{}, true
 		case keybindings.Action("revisions.details.filter_input.cancel"):
 			return intents.DetailsCancelFilter{}, true
 		}

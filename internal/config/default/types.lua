@@ -403,8 +403,6 @@ function wait_refresh() end
 ---@field cancel fun()
 ---@field diff fun()
 ---@field filter fun()
----@field filter_apply fun()
----@field filter_cancel fun()
 ---@field invert_selection fun()
 ---@field leave fun()
 ---@field move_down fun()
@@ -430,6 +428,7 @@ function wait_refresh() end
 ---@field close fun()
 
 ---@class jjui.revisions.details.filter_input
+---@field apply fun()
 ---@field cancel fun()
 ---@field close fun()
 
