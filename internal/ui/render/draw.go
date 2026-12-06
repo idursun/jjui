@@ -12,7 +12,7 @@ import (
 // DrawOps are rendered first, sorted by Z-index (lower values render first).
 type drawCmd struct {
 	Rect    layout.Rectangle // The area to draw in
-	Content string           // Rendered ANSI string (from lipgloss, etc.)
+	Content string           // ANSI string, such as command output
 	Z       int              // Z-index for layering (lower = back, higher = front)
 	Options drawOptions
 	// Plain marks Content as text without escape sequences, written straight
@@ -37,8 +37,8 @@ func PreserveBackground() DrawOption {
 }
 
 // drawCells writes text, which has no escape sequences or newlines, into the
-// first line of area with style: the cells uv.StyledString draws for
-// style.StyledLipgloss(text) when area is as wide as text. cell is scratch space, so
+// first line of area with style: the cells uv.StyledString draws for text
+// in style when area is as wide as text. cell is scratch space, so
 // the cells handed to buf don't each escape to the heap.
 func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Style, cell *uv.Cell, preserveBackground bool) {
 	method := ansi.WcWidth

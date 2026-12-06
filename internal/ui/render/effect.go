@@ -126,7 +126,7 @@ func toAnsiColor(c color.Color) ansi.Color {
 	switch c := c.(type) {
 	case ansi.BasicColor:
 		return c
-	case ansi.IndexedColor: // = lipgloss.ANSIColor
+	case ansi.IndexedColor:
 		return c
 	default:
 		if ac, ok := c.(ansi.Color); ok {
