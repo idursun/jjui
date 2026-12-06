@@ -3,7 +3,6 @@ package flash
 import (
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/style"
@@ -98,11 +97,8 @@ func (r CardRenderer) wrapCard(content string, maxWidth int, borderStyle ...styl
 		width = render.BlockWidth(content)
 	}
 	border := theme.DefaultPalette.Get("flash", "", "text", false)
-	// An unset foreground is NoColor, never nil.
-	if len(borderStyle) > 0 {
-		if _, unset := borderStyle[0].GetForeground().(lipgloss.NoColor); !unset {
-			border = borderStyle[0]
-		}
+	if len(borderStyle) > 0 && borderStyle[0].UV().Fg != nil {
+		border = borderStyle[0]
 	}
 	return card{
 		lines:  strings.Split(content, "\n"),
