@@ -401,10 +401,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.RevisionsObjectFocusKind{Kind: actionargs.StringArg(args, "kind", "")}, true
 		case keybindings.Action("revisions.object_next"):
 			return intents.RevisionsObjectFocus{Delta: 1}, true
-		case keybindings.Action("revisions.object_node"):
-			return intents.RevisionsObjectNode{}, true
 		case keybindings.Action("revisions.object_prev"):
 			return intents.RevisionsObjectFocus{Delta: -1}, true
+		case keybindings.Action("revisions.object_revision"):
+			return intents.RevisionsObjectNode{}, true
 		case keybindings.Action("revisions.open_abandon"):
 			return intents.OpenAbandon{}, true
 		case keybindings.Action("revisions.open_absorb"):

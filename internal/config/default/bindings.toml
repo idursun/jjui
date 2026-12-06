@@ -96,7 +96,7 @@ bindings = [
     { key = ":", action = "ui.exec_jj", scope = "revisions", desc = "exec jj" },
     { key = "$", action = "ui.exec_shell", scope = "revisions", desc = "exec shell" },
     { key = "shift+w", action = "ui.open_command_history", scope = "revisions", desc = "command history" },
-    { key = "0", action = "revisions.object_node", scope = "revisions", desc = "back to revision" },
+    { key = "0", action = "revisions.object_revision", scope = "revisions", desc = "back to revision" },
 
     # revisions.nav
     { key = ["up", "k"], action = "revisions.prev", scope = "revisions.nav", desc = "up" },
