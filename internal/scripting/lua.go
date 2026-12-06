@@ -428,6 +428,11 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 	root.RawSetString("revisions", revisionsTable)
 	root.RawSetString("revset", revsetTable)
 	root.RawSetString("context", contextTable)
+	builtinRoot := L.NewTable()
+	root.RawSetString("builtin", builtinRoot)
+	registerGeneratedActionAPI(L, root, false)
+	registerGeneratedActionAPI(L, builtinRoot, true)
+	// After the generated scopes, so jjui.choose and jjui.input stay functions.
 	root.RawSetString("jj_async", jjAsyncFn)
 	root.RawSetString("jj_interactive", jjInteractiveFn)
 	root.RawSetString("jj", jjFn)
@@ -442,10 +447,6 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 	root.RawSetString("wait_close", waitCloseFn)
 	root.RawSetString("wait_refresh", waitRefreshFn)
 	root.RawSetString("change_workspace", changeWsFn)
-	builtinRoot := L.NewTable()
-	root.RawSetString("builtin", builtinRoot)
-	registerGeneratedActionAPI(L, root, false)
-	registerGeneratedActionAPI(L, builtinRoot, true)
 	ensureScopeTable(L, root, "revisions.inline_describe").RawSetString("content", L.NewFunction(func(L *lua.LState) int {
 		value, ok := ctx.QueryState("revisions.inline_describe.content")
 		return pushQueriedState(L, value, ok)

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1473,6 +1474,10 @@ func generateLuaTypesSource(actionIDs []string, argSchemas map[string]map[string
 	for _, name := range topLevel {
 		// Skip revisions, revset, context — already declared above with hand-written types
 		if name == "revisions" || name == "revset" || name == "context" {
+			continue
+		}
+		// A hand-written function of the same name takes this field.
+		if slices.ContainsFunc(luaHandWrittenFunctions, func(fn luaFunctionSpec) bool { return fn.FieldName == name }) {
 			continue
 		}
 		b.WriteString(fmt.Sprintf("---@field %s jjui.%s\n", name, name))

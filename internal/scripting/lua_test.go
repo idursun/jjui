@@ -561,3 +561,19 @@ func TestExact_QuotesNamesAsExactPatterns(t *testing.T) {
 	`, "plain", "special")
 	assert.Equal(t, []lua.LValue{lua.LString(`exact:"main"`), lua.LString(`exact:"fix \"quoted\"\\branch"`)}, got)
 }
+
+func TestDialogHelpers_AccessViaJjuiNamespace(t *testing.T) {
+	ctx := &uicontext.MainContext{}
+
+	vals := runScriptAndGetGlobals(t, ctx, `
+		ns_choose = type(jjui.choose)
+		ns_input = type(jjui.input)
+		builtin_choose = type(jjui.builtin.choose.apply)
+		builtin_input = type(jjui.builtin.input.apply)
+	`, "ns_choose", "ns_input", "builtin_choose", "builtin_input")
+
+	assert.Equal(t, "function", vals[0].String())
+	assert.Equal(t, "function", vals[1].String())
+	assert.Equal(t, "function", vals[2].String())
+	assert.Equal(t, "function", vals[3].String())
+}
