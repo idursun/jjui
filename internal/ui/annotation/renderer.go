@@ -316,7 +316,7 @@ func (r *annotationRenderer) buildDiffLines(
 	width int,
 ) ([]displayLine, int) {
 	if file.Patch == nil || len(file.Patch.Lines) == 0 {
-		text := theme.DefaultPalette.Get("annotation", "", "dimmed", false).Lipgloss().
+		text := theme.DefaultPalette.Get("annotation", "", "dimmed", false).
 			Render("(unchanged file; press v to view the complete file)")
 		return []displayLine{{Content: text, SourceIndex: -1}}, -1
 	}
