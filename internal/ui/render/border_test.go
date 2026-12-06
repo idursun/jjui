@@ -20,11 +20,11 @@ func TestAddBorder_DrawsWhatLipglossDrawsForABorderedBlock(t *testing.T) {
 	got := NewDisplayContext()
 	got.AddBorder(layout.Rect(1, 1, 6, 4), RoundedBorder, s, 0)
 
-	assert.Equal(t, want.RenderToString(8, 6), got.RenderToString(8, 6))
+	assert.Equal(t, renderString(want, 8, 6), renderString(got, 8, 6))
 }
 
 func TestAddBorder_DrawsNothingInARectTooSmallForIt(t *testing.T) {
 	dl := NewDisplayContext()
 	dl.AddBorder(layout.Rect(0, 0, 1, 3), NormalBorder, style.Style{}, 0)
-	assert.Equal(t, " \n \n ", dl.RenderToString(1, 3))
+	assert.Equal(t, " \n \n ", renderString(dl, 1, 3))
 }

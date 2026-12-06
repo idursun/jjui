@@ -62,7 +62,7 @@ func TestViewRect_DrawsLabelAndInputAboveStatusRow(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	m.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 40, 3)))
-	rendered := dl.RenderToString(40, 3)
+	rendered := test.RenderDisplay(dl, 40, 3)
 
 	assert.Contains(t, rendered, "search")
 	assert.Contains(t, rendered, "> ")

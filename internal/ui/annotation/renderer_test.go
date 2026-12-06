@@ -9,6 +9,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -79,8 +80,8 @@ func TestThemeChangeInvalidatesRenderedData(t *testing.T) {
 	model.ViewRect(after, box)
 	assert.NotSame(t, oldHighlighter, model.renderer.highlighter)
 	assert.Equal(t, 1, model.renderer.highlighter.highlightMisses)
-	assert.NotEqual(t, before.RenderToString(40, 3), after.RenderToString(40, 3))
-	assert.Contains(t, after.RenderToString(40, 3), "38;2;171;205;239")
+	assert.NotEqual(t, test.RenderDisplay(before, 40, 3), test.RenderDisplay(after, 40, 3))
+	assert.Contains(t, test.RenderDisplay(after, 40, 3), "38;2;171;205;239")
 }
 
 func BenchmarkCachedLargeDiffCursorRender(b *testing.B) {

@@ -138,18 +138,6 @@ func TestEffectOp_EffectAfterDraw(t *testing.T) {
 	}
 }
 
-func TestRenderToString(t *testing.T) {
-	dl := NewDisplayContext()
-
-	dl.AddDraw(layout.Rect(0, 0, 5, 1), "Quick", 0)
-
-	output := dl.RenderToString(10, 1)
-
-	if !strings.Contains(output, "Quick") {
-		t.Errorf("RenderToString: expected 'Quick', got: %s", output)
-	}
-}
-
 func TestIterateCells_BoundsChecking(t *testing.T) {
 	dl := NewDisplayContext()
 
@@ -319,12 +307,12 @@ func TestDisplayContext_ResetForgetsTheLastFrame(t *testing.T) {
 	dl.AddFill(layout.Rect(0, 1, 5, 1), '#', style.Style{}, 0)
 	dl.AddInteraction(layout.Rect(0, 0, 5, 2), "clicked", InteractionClick, 0)
 	dl.SetCursorAt(tea.NewCursor(0, 0), 1, 1, 0)
-	assert.Contains(t, dl.RenderToString(5, 2), "Old")
+	assert.Contains(t, renderString(dl, 5, 2), "Old")
 
 	dl.Reset()
 	dl.AddDraw(layout.Rect(0, 0, 5, 1), "New", 0)
 
-	assert.Equal(t, "New  \n     ", ansi.Strip(dl.RenderToString(5, 2)))
+	assert.Equal(t, "New  \n     ", ansi.Strip(renderString(dl, 5, 2)))
 	_, handled := dl.ProcessMouseEvent(tea.MouseClickMsg{X: 1, Y: 0})
 	assert.False(t, handled)
 	assert.Nil(t, dl.Cursor())
@@ -340,7 +328,7 @@ func TestAddBuffer_DrawsCellsFromAnOffsetAndClearsTheRest(t *testing.T) {
 	dl.AddFill(layout.Rect(0, 0, 5, 4), '.', style.Style{}, -1)
 	dl.AddBuffer(layout.Rect(1, 0, 3, 3), src, image.Pt(1, 1), 0)
 
-	assert.Equal(t, ".ef .\n.   .\n.   .\n.....", dl.RenderToString(5, 4))
+	assert.Equal(t, ".ef .\n.   .\n.   .\n.....", renderString(dl, 5, 4))
 }
 
 func TestAddBuffer_PreserveBackgroundKeepsTheBackgroundUnderBlankCells(t *testing.T) {
@@ -371,18 +359,18 @@ func TestAddChild_BlanksWideCellsCutByTheEdges(t *testing.T) {
 	dl.AddChild(child, layout.Rect(1, 0, 3, 1), image.Pt(2, 0), 0)
 
 	// Columns stay where they are: the halves of 界 at both edges are blank.
-	assert.Equal(t, ". b ..", dl.RenderToString(6, 1))
+	assert.Equal(t, ". b ..", renderString(dl, 6, 1))
 }
 
 func TestAddChild_MovesInteractionsAndCursorWithTheChild(t *testing.T) {
 	child := NewDisplayContext()
-	child.Text(0, 0, 0).Clickable("ab", style.Style{}, testClickMsg{ID: 1}).NewLine().
-		Clickable("cd", style.Style{}, testClickMsg{ID: 2}).Cursor(&tea.Cursor{}).Done()
+	child.Text(0, 0, 0).OnClick(testClickMsg{ID: 1}).Styled("ab", style.Style{}).OnClick(nil).NewLine().
+		OnClick(testClickMsg{ID: 2}).Styled("cd", style.Style{}).OnClick(nil).Cursor(&tea.Cursor{}).Done()
 
 	dl := NewDisplayContext()
 	dl.AddChild(child, layout.Rect(3, 5, 4, 1), image.Pt(0, 1), 0)
 
-	assert.Equal(t, "cd", strings.TrimSpace(strings.Split(dl.RenderToString(8, 6), "\n")[5]))
+	assert.Equal(t, "cd", strings.TrimSpace(strings.Split(renderString(dl, 8, 6), "\n")[5]))
 	if assert.Len(t, dl.interactions, 1) {
 		assert.Equal(t, layout.Rect(3, 5, 2, 1), dl.interactions[0].Rect)
 		assert.Equal(t, testClickMsg{ID: 2}, dl.interactions[0].Msg)
@@ -413,5 +401,5 @@ func TestAddTransform_ReplacesCellsAfterWhatIsBelowIt(t *testing.T) {
 	}, 1)
 	dl.Text(0, 0, 0).Write("abcb界").Done()
 
-	assert.Equal(t, "aBcB界", dl.RenderToString(6, 1))
+	assert.Equal(t, "aBcB界", renderString(dl, 6, 1))
 }

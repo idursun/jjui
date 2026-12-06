@@ -12,6 +12,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/help"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -97,7 +98,7 @@ func TestModel_ViewRectShowsMode(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	m.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 40, 1)))
-	rendered := dl.RenderToString(40, 1)
+	rendered := test.RenderDisplay(dl, 40, 1)
 
 	assert.Contains(t, rendered, "diff")
 }
@@ -112,7 +113,7 @@ func TestModel_PromptScopesHideMode(t *testing.T) {
 		m.setHelp([]help.Entry{{Label: "esc", Desc: "cancel"}})
 		dl := render.NewDisplayContext()
 		m.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 40, 1)))
-		assert.True(t, strings.HasPrefix(dl.RenderToString(40, 1), " esc cancel"), scope)
+		assert.True(t, strings.HasPrefix(test.RenderDisplay(dl, 40, 1), " esc cancel"), scope)
 	}
 }
 
@@ -128,7 +129,7 @@ func TestModel_ViewRectExpandedHelpLeavesMainViewVisible(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	m.ViewRect(dl, layout.NewBox(layout.Rect(0, 4, 20, 1)))
-	rendered := dl.RenderToString(20, 5)
+	rendered := test.RenderDisplay(dl, 20, 5)
 	lines := strings.Split(rendered, "\n")
 
 	assert.NotContains(t, lines[0], "entry")

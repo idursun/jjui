@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/idursun/jjui/internal/ui/common"
+	"github.com/idursun/jjui/test"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -46,7 +47,7 @@ func TestCommandHistory_ViewOnlyShowsSelectedOutput(t *testing.T) {
 	dl := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 60, 12))
 	history.ViewRect(dl, box)
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 	assert.Contains(t, rendered, "jj older")
 	assert.Contains(t, rendered, "older-output")
 	assert.Contains(t, rendered, "jj newer")
@@ -65,7 +66,7 @@ func TestCommandHistory_ViewKeepsSelectedEntryVisibleWhenItExpands(t *testing.T)
 	dl := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 60, 12))
 	history.ViewRect(dl, box)
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 
 	assert.Contains(t, rendered, "jj expanded")
 	assert.Contains(t, rendered, "expanded line")
@@ -82,7 +83,7 @@ func TestCommandHistory_ViewUsesAvailableHeightInsteadOfFixedWindow(t *testing.T
 	dl := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 60, 60))
 	history.ViewRect(dl, box)
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 
 	assert.Contains(t, rendered, "jj cmd 0")
 	assert.Contains(t, rendered, "jj cmd 11")
@@ -105,7 +106,7 @@ func TestCommandHistory_ViewDoesNotClipTopBorderOnExactFitBelowStatusBar(t *test
 	dl := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 60, totalHeight+1))
 	history.ViewRect(dl, box)
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 
 	firstLine, _, _ := strings.Cut(rendered, "\n")
 	assert.Contains(t, firstLine, "┌")

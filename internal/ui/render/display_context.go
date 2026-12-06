@@ -267,14 +267,6 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 	}
 }
 
-// RenderToString is a convenience method that renders to a new buffer
-// and returns the final string output.
-func (dl *DisplayContext) RenderToString(width, height int) string {
-	buf := NewScreenBuffer(width, height)
-	dl.Render(buf)
-	return buf.Render()
-}
-
 type drawOp struct {
 	drawCmd
 	order int

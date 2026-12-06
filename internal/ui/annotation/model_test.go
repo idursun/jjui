@@ -915,7 +915,7 @@ func TestWrappedPatchLinePaintsVisibleRowsDirectly(t *testing.T) {
 
 	display := render.NewDisplayContext()
 	model.ViewRect(display, layout.NewBox(layout.Rect(0, 0, 17, 3)))
-	rendered := display.RenderToString(17, 3)
+	rendered := test.RenderDisplay(display, 17, 3)
 	rows := strings.Split(ansi.Strip(rendered), "\n")
 	require.Len(t, rows, 3)
 	assert.Equal(t, "          │ fghij", strings.TrimRight(rows[1], " "))

@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -58,9 +59,9 @@ func TestSplitRendererFullSizeGivesSecondaryTheWholeBox(t *testing.T) {
 func TestSplitRendererDrawsTheSeparatorAcrossTheSplit(t *testing.T) {
 	dl := render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 20, 4)), &fakeContent{}, &fakeContent{}, false)
-	assert.Equal(t, strings.Repeat("         │          \n", 3)+"         │          ", dl.RenderToString(20, 4))
+	assert.Equal(t, strings.Repeat("         │          \n", 3)+"         │          ", test.RenderDisplay(dl, 20, 4))
 
 	dl = render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 6, 5)), &fakeContent{}, &fakeContent{}, true)
-	assert.Equal(t, "      \n      \n──────\n      \n      ", dl.RenderToString(6, 5))
+	assert.Equal(t, "      \n      \n──────\n      \n      ", test.RenderDisplay(dl, 6, 5))
 }

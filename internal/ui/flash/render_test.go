@@ -9,6 +9,7 @@ import (
 	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -69,7 +70,7 @@ func drawn(c card) string {
 	w, h := c.Size()
 	dl := render.NewDisplayContext()
 	c.draw(dl, layout.Rect(0, 0, w, h), style.Style{}, 0)
-	return trimLinePadding(ansi.Strip(dl.RenderToString(w, h)))
+	return trimLinePadding(ansi.Strip(test.RenderDisplay(dl, w, h)))
 }
 
 func trimLinePadding(s string) string {

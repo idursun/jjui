@@ -50,3 +50,10 @@ func RenderBlock[C, S any](op interface {
 	dl.Render(buf)
 	return Stripped(buf.Render())
 }
+
+// RenderDisplay renders dl into a width by height buffer.
+func RenderDisplay(dl *render.DisplayContext, width, height int) string {
+	buf := render.NewScreenBuffer(width, height)
+	dl.Render(buf)
+	return buf.Render()
+}

@@ -74,6 +74,6 @@ func TestUndo_ZIndex_RendersAbovePreview(t *testing.T) {
 	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 	assert.Contains(t, rendered, "undo", "undo confirmation should remain visible above preview content")
 }

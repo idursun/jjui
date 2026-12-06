@@ -131,7 +131,7 @@ func TestRenderBlock_ClipsLinesToTheBox(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	operation.RenderBlock(dl, revision, operations.SlotAfter, layout.Rect(0, 0, 10, 1))
-	out := ansi.Strip(dl.RenderToString(20, 1))
+	out := ansi.Strip(test.RenderDisplay(dl, 20, 1))
 
 	assert.Equal(t, "○  abcdefg", strings.TrimRight(out, " "))
 }

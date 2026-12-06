@@ -64,7 +64,7 @@ func TestListRendererRenderClipsTopOfTallItem(t *testing.T) {
 		},
 	)
 
-	out := dl.RenderToString(8, 2)
+	out := renderString(dl, 8, 2)
 	assert.Contains(t, out, "line 4")
 	assert.Contains(t, out, "line 5")
 	assert.NotContains(t, out, "line 1")
@@ -94,7 +94,7 @@ func TestListRendererRenderClipsBottomOfTallItem(t *testing.T) {
 		},
 	)
 
-	out := dl.RenderToString(8, 3)
+	out := renderString(dl, 8, 3)
 	assert.Contains(t, out, "line 1")
 	assert.Contains(t, out, "line 2")
 	assert.Contains(t, out, "line 3")

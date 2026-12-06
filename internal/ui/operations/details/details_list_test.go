@@ -10,6 +10,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/theme"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -37,7 +38,7 @@ func TestDetailsList_RenderFileListShowsCheckedAndUncheckedHints(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	list.RenderFileList(dl, layout.NewBox(layout.Rect(0, 0, 80, 2)))
-	lines := strings.Split(dl.RenderToString(80, 2), "\n")
+	lines := strings.Split(test.RenderDisplay(dl, 80, 2), "\n")
 
 	assert.Contains(t, lines[0], "checked.txt")
 	assert.Contains(t, lines[0], "stays as is")

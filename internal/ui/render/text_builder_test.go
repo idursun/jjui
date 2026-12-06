@@ -60,11 +60,11 @@ func TestTextBuilder_WriteKeepsRenderedText(t *testing.T) {
 	}
 }
 
-func TestTextBuilder_Clickable(t *testing.T) {
+func TestTextBuilder_OnClick(t *testing.T) {
 	dl := NewDisplayContext()
 
 	dl.Text(0, 0, 0).
-		Clickable("Click", style.Style{}, testClickMsg{ID: 1}).
+		OnClick(testClickMsg{ID: 1}).Styled("Click", style.Style{}).OnClick(nil).
 		Done()
 
 	draws := make([]drawCmd, len(dl.draws))
@@ -101,7 +101,7 @@ func TestTextBuilder_MultipleSegments(t *testing.T) {
 
 	dl.Text(0, 0, 0).
 		Write("A").
-		Clickable("B", style.Style{}, testClickMsg{ID: 1}).
+		OnClick(testClickMsg{ID: 1}).Styled("B", style.Style{}).OnClick(nil).
 		Write("C").
 		Done()
 
@@ -137,7 +137,7 @@ func TestTextBuilder_BackdropSwallowsClick(t *testing.T) {
 	dl.AddBackdrop(backdropRect, 10)
 
 	dl.Text(5, 5, 20).
-		Clickable("Click", style.Style{}, testClickMsg{ID: 1}).
+		OnClick(testClickMsg{ID: 1}).Styled("Click", style.Style{}).OnClick(nil).
 		Done()
 
 	hitMsg := tea.MouseClickMsg{X: 5, Y: 5, Button: tea.MouseLeft}
@@ -323,7 +323,7 @@ func TestTextBuilder_StyledDrawsWhatLipglossDraws(t *testing.T) {
 				assert.Equal(t, fmt.Sprint(str.Measure()), fmt.Sprint(cells.Measure()), "%q", text)
 				cells.Done()
 				str.Done()
-				assert.Equal(t, viaString.RenderToString(40, 4), viaCells.RenderToString(40, 4), "method %v, style %v, %q", method, s, text)
+				assert.Equal(t, renderString(viaString, 40, 4), renderString(viaCells, 40, 4), "method %v, style %v, %q", method, s, text)
 			}
 		}
 	}
@@ -350,12 +350,12 @@ func TestTextBuilder_ClipLeavesOutWhatFallsOutside(t *testing.T) {
 	dl := NewDisplayContext()
 	dl.Text(0, 0, 0).Clip(layout.Rect(2, 0, 4, 1)).
 		Styled("a", style.Style{}).
-		Clickable("bcd", style.Style{}, testClickMsg{ID: 1}).
+		OnClick(testClickMsg{ID: 1}).Styled("bcd", style.Style{}).OnClick(nil).
 		Styled("e界", style.Style{}).
 		Styled("gh", style.Style{}).
 		Done()
 
-	assert.Equal(t, "  cde   ", dl.RenderToString(8, 1))
+	assert.Equal(t, "  cde   ", renderString(dl, 8, 1))
 	if assert.Len(t, dl.interactions, 1) {
 		assert.Equal(t, layout.Rect(2, 0, 2, 1), dl.interactions[0].Rect)
 	}
@@ -366,7 +366,7 @@ func TestTextBuilder_ClipCutsTextThatStartsBeforeIt(t *testing.T) {
 	dl.Text(0, 0, 0).Clip(layout.Rect(1, 0, 2, 1)).
 		Write(lipgloss.NewStyle().Bold(true).Render("abcd")).
 		Done()
-	assert.Equal(t, " bc ", ansi.Strip(dl.RenderToString(4, 1)))
+	assert.Equal(t, " bc ", ansi.Strip(renderString(dl, 4, 1)))
 }
 
 func TestTextBuilder_SizedDrawsWhatLipglossDrawsForAWidth(t *testing.T) {
@@ -380,7 +380,7 @@ func TestTextBuilder_SizedDrawsWhatLipglossDrawsForAWidth(t *testing.T) {
 					want, got := NewDisplayContext(), NewDisplayContext()
 					want.Text(1, 0, 0).Write(s.Lipgloss().Width(width).Align(position).Render(text)).Done()
 					got.Text(1, 0, 0).Sized(text, s, width, align).Done()
-					assert.Equal(t, want.RenderToString(10, 1), got.RenderToString(10, 1), "%v %v %q %d", s, align, text, width)
+					assert.Equal(t, renderString(want, 10, 1), renderString(got, 10, 1), "%v %v %q %d", s, align, text, width)
 				}
 			}
 		}
@@ -395,14 +395,14 @@ func TestTextBuilder_PadDrawsWhatLipglossDrawsForPadding(t *testing.T) {
 		want, got := NewDisplayContext(), NewDisplayContext()
 		want.Text(0, 0, 0).Write(s.Lipgloss().PaddingLeft(2).PaddingRight(1).Render("ab")).Done()
 		got.Text(0, 0, 0).Pad(2, s).Styled("ab", s).Pad(1, s).Done()
-		assert.Equal(t, want.RenderToString(6, 1), got.RenderToString(6, 1))
+		assert.Equal(t, renderString(want, 6, 1), renderString(got, 6, 1))
 	}
 }
 
 func TestTextBuilder_SizedCutsTextWiderThanTheWidth(t *testing.T) {
 	dl := NewDisplayContext()
 	dl.Text(0, 0, 0).Sized("abcdef", style.Style{}, 4, AlignRight).Write("|").Done()
-	assert.Equal(t, "abcd|", dl.RenderToString(5, 1))
+	assert.Equal(t, "abcd|", renderString(dl, 5, 1))
 }
 
 func TestTextBuilder_PreserveBackgroundKeepsTheBackgroundUnderText(t *testing.T) {
@@ -421,8 +421,8 @@ func TestTextBuilder_PreserveBackgroundKeepsTheBackgroundUnderText(t *testing.T)
 	}
 	want := NewDisplayContext()
 	want.Text(0, 0, 0).Styled("ab", surface).Styled("cd", fg.Inherit(surface)).Styled("ef", own).Done()
-	assert.Equal(t, want.RenderToString(6, 1), draw(true).RenderToString(6, 1))
-	assert.NotEqual(t, want.RenderToString(6, 1), draw(false).RenderToString(6, 1))
+	assert.Equal(t, renderString(want, 6, 1), renderString(draw(true), 6, 1))
+	assert.NotEqual(t, renderString(want, 6, 1), renderString(draw(false), 6, 1))
 }
 
 func TestTextBuilder_OnClickCoversEverythingWrittenUntilCleared(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -71,7 +72,7 @@ func TestView_StacksFromBottomRight(t *testing.T) {
 	dl := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 30, 12))
 	m.ViewRect(dl, box)
-	rendered := strings.Split(dl.RenderToString(box.R.Dx(), box.R.Dy()), "\n")
+	rendered := strings.Split(test.RenderDisplay(dl, box.R.Dx(), box.R.Dy()), "\n")
 
 	abcY := -1
 	deY := -1

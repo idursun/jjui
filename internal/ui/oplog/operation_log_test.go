@@ -14,6 +14,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -106,7 +107,7 @@ func TestViewRect_ClipsLinesToTheBox(t *testing.T) {
 
 	dl := render.NewDisplayContext()
 	m.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 10, 1)))
-	out := ansi.Strip(dl.RenderToString(20, 1))
+	out := ansi.Strip(test.RenderDisplay(dl, 20, 1))
 
 	assert.Equal(t, "abcdefghij", strings.TrimRight(out, " "))
 }

@@ -77,16 +77,6 @@ func (tb *TextBuilder) Styled(text string, s style.Style) *TextBuilder {
 	return tb.cells(text, s, nil)
 }
 
-// Clickable writes text as Styled does and sends onClick when it is clicked.
-func (tb *TextBuilder) Clickable(text string, s style.Style, onClick tea.Msg) *TextBuilder {
-	return tb.cells(text, s, onClick)
-}
-
-// WriteClickable writes text as Write does and sends onClick when it is clicked.
-func (tb *TextBuilder) WriteClickable(text string, onClick tea.Msg) *TextBuilder {
-	return tb.add(text, style.Style{}, onClick)
-}
-
 // OnClick makes what is written next send msg when it is clicked, until
 // OnClick(nil).
 func (tb *TextBuilder) OnClick(msg tea.Msg) *TextBuilder {
@@ -155,7 +145,7 @@ const (
 )
 
 // Pad writes columns blank columns in the background of s, reversed when s
-// is, as lipgloss draws padding.
+// is.
 func (tb *TextBuilder) Pad(columns int, s style.Style) *TextBuilder {
 	if columns <= 0 {
 		return tb

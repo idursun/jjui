@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/idursun/jjui/internal/ui/common"
+	"github.com/idursun/jjui/test"
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
@@ -153,7 +154,7 @@ func TestViewRect_DefaultRendersAtZBase(t *testing.T) {
 	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 	assert.NotContains(t, rendered, "Test message",
 		"default confirmation should render below preview content")
 }
@@ -166,7 +167,7 @@ func TestWithZIndex_RendersAtSpecifiedZIndex(t *testing.T) {
 	dl.AddDraw(box.R, strings.Repeat("x", box.R.Dx()*box.R.Dy()), common.ZPreview)
 	model.ViewRect(dl, box)
 
-	rendered := dl.RenderToString(box.R.Dx(), box.R.Dy())
+	rendered := test.RenderDisplay(dl, box.R.Dx(), box.R.Dy())
 	assert.Contains(t, rendered, "Test message",
 		"confirmation with WithZIndex(ZDialogs) should render above preview")
 }
@@ -193,7 +194,7 @@ func TestSizeIsTheAreaViewRectDraws(t *testing.T) {
 		model.Styles.Padding = padding
 		dl := render.NewDisplayContext()
 		model.ViewRect(dl, layout.NewBox(layout.Rect(0, 0, 60, 20)))
-		lines := strings.Split(dl.RenderToString(60, 20), "\n")
+		lines := strings.Split(test.RenderDisplay(dl, 60, 20), "\n")
 		height, width := 0, 0
 		for i, line := range lines {
 			if trimmed := strings.TrimRight(ansi.Strip(line), " "); trimmed != "" {
