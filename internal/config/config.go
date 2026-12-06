@@ -25,7 +25,6 @@ type Config struct {
 	Revisions       RevisionsConfig `toml:"revisions"`
 	Preview         PreviewConfig   `toml:"preview"`
 	OpLog           OpLogConfig     `toml:"oplog"`
-	Limit           int             `toml:"limit"`
 	Git             GitConfig       `toml:"git"`
 	Askpass         AskpassConfig   `toml:"askpass"`
 }
@@ -232,6 +231,7 @@ func (m *WindowTitleMode) UnmarshalTOML(data any) error {
 }
 
 type RevisionsConfig struct {
+	Limit        int             `toml:"limit"`
 	LogBatchSize int             `toml:"log_batch_size"`
 	Template     string          `toml:"template"`
 	Revset       string          `toml:"revset"`

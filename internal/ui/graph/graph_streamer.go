@@ -33,7 +33,7 @@ type GraphStreamer struct {
 func NewGraphStreamer(parentCtx context.Context, runner appContext.CommandRunner, revset string, jjTemplate string) (*GraphStreamer, error) {
 	ctx, cancel := context.WithCancel(parentCtx)
 
-	command, err := runner.RunCommandStreaming(ctx, jj.Log(revset, config.Current.Limit, jjTemplate))
+	command, err := runner.RunCommandStreaming(ctx, jj.Log(revset, config.Current.Revisions.Limit, jjTemplate))
 	if err != nil {
 		cancel()
 		return nil, err

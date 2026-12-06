@@ -197,7 +197,7 @@ func newModelWithRevision(t *testing.T, commandRunner *test.CommandRunner) (*app
 	t.Helper()
 
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -295,7 +295,7 @@ func TestWrapperView_ForwardsCursorFromRenderedFrame(t *testing.T) {
 func TestWrapperView_ClearsCursorWhenInlineDescribeCloses(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -638,7 +638,7 @@ func Test_Update_GlobalBindingsFromConfigOverrideLegacyGlobalKeys(t *testing.T) 
 func Test_Update_RevisionsEscClearsCheckedSelections_WithDefaultBindings(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -1580,7 +1580,7 @@ func Test_Update_ChangeIdKeysWorkTheFileList(t *testing.T) {
 
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -1618,7 +1618,7 @@ func Test_Update_RefreshReloadsTheFilesUnderTheChangeId(t *testing.T) {
 
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -1645,7 +1645,7 @@ func Test_Update_LuaDetailsCloseJumpParentOpenDetailsSequencesActions(t *testing
 
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(logOutput))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())
@@ -2388,7 +2388,7 @@ func TestFileView_JumpToChangeSelectsItInTheLog(t *testing.T) {
 	ctx := test.NewTestContext(runner)
 	const log = "<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::abc>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::def>><<log commit mutable::>>\n" +
 		"<<log commit node mutable::○>>  <<log commit mutable change_id shortest prefix::xyz>><<log commit mutable:: >><<log commit mutable commit_id shortest prefix::fed>><<log commit mutable::>>\n"
-	runner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(log))
+	runner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(log))
 	runner.Expect(jj.BookmarkListAll())
 	runner.Expect(jj.TagListAll())
 	runner.Expect(jj.GitRemoteList())
@@ -2481,7 +2481,7 @@ func Test_Update_DispatchedOpenSquashHasMovedToParentWhenActionCompletes(t *test
 
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(twoRows))
+	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(twoRows))
 	commandRunner.Expect(jj.BookmarkListAll())
 	commandRunner.Expect(jj.TagListAll())
 	commandRunner.Expect(jj.GitRemoteList())

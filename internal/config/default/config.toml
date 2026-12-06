@@ -1,5 +1,3 @@
-limit = 0
-
 bindings_profile = ":builtin"
 
 [ui]
@@ -22,6 +20,7 @@ bindings_profile = ":builtin"
     mode = "off"
 
 [revisions]
+  limit = 0
   log_batch_size = 50
   # template = 'builtin_log_compact' # overrides jj's templates.log
   # revset = "zzzzzzz"               # overrides jj's revsets.log

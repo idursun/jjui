@@ -21,7 +21,7 @@ func loadModel(t *testing.T, log string) (*Model, *test.CommandRunner) {
 
 // reload streams output the way refresh does and drains the resulting messages.
 func reload(model *Model, runner *test.CommandRunner, state revisionReloadState, output string, err error) []tea.Msg {
-	runner.Expect(jj.Log(model.context.CurrentRevset, config.Current.Limit, model.context.JJConfig.Templates.Log)).
+	runner.Expect(jj.Log(model.context.CurrentRevset, config.Current.Revisions.Limit, model.context.JJConfig.Templates.Log)).
 		SetOutput([]byte(output)).SetError(err)
 	tag := model.tag.Add(1)
 	state.tag = tag

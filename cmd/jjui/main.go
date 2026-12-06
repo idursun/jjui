@@ -225,7 +225,7 @@ func run() int {
 		config.Current.UI.AutoRefreshInterval = period
 	}
 	if limit > 0 {
-		config.Current.Limit = limit
+		config.Current.Revisions.Limit = limit
 	}
 	if revset != "" {
 		appContext.DefaultRevset = revset

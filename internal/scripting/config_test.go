@@ -198,7 +198,7 @@ func TestRunSetupUpdatesConfigAndPreservesExplicitFalse(t *testing.T) {
 
 	source := `
 function setup(config)
-  config.limit = 5
+  config.revisions.limit = 5
   config.ui.colors.selected = { bg = "0", underline = false }
 end
 `
@@ -206,7 +206,7 @@ end
 	err := RunSetup(ctx, &cfg, source)
 	require.NoError(t, err)
 
-	assert.Equal(t, 5, cfg.Limit)
+	assert.Equal(t, 5, cfg.Revisions.Limit)
 	selected, ok := cfg.UI.Colors["selected"]
 	require.True(t, ok)
 	assert.Equal(t, "0", selected.Bg)
@@ -246,14 +246,14 @@ func TestRunSetupAppliesActionsAndBindingsAssignments(t *testing.T) {
 function setup(config)
   config.actions = { { name = "replaced", lua = "flash('ok')" } }
   config.bindings = { { action = "replaced", scope = "revisions", key = {"x"} } }
-  config.limit = 7
+  config.revisions.limit = 7
 end
 `
 
 	err := RunSetup(ctx, &cfg, source)
 	require.NoError(t, err)
 
-	assert.Equal(t, 7, cfg.Limit)
+	assert.Equal(t, 7, cfg.Revisions.Limit)
 	require.Len(t, cfg.Actions, 1)
 	assert.Equal(t, "replaced", cfg.Actions[0].Name)
 	require.Len(t, cfg.Bindings, 1)
@@ -267,13 +267,13 @@ func TestRunSetupReportsConfigTypeErrors(t *testing.T) {
 
 	source := `
 function setup(config)
-  config.limit = "oops"
+  config.revisions.limit = "oops"
 end
 `
 
 	err := RunSetup(ctx, &cfg, source)
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "config.limit: expected integer, got string")
+	assert.Contains(t, err.Error(), "config.revisions.limit: expected integer, got string")
 }
 
 func TestRunSetupValidatesResultingBindings(t *testing.T) {

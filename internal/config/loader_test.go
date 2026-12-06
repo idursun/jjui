@@ -416,7 +416,7 @@ func TestEnvConfigDir_InvalidFallsBackToStandardConfig(t *testing.T) {
 	configHome := t.TempDir()
 	standardConfigDir := filepath.Join(configHome, "jjui")
 	require.NoError(t, os.MkdirAll(standardConfigDir, 0o700))
-	require.NoError(t, os.WriteFile(filepath.Join(standardConfigDir, "config.toml"), []byte("limit = 10\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(standardConfigDir, "config.toml"), []byte("[revisions]\nlimit = 10\n"), 0o600))
 
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", configHome)
@@ -435,6 +435,7 @@ func TestConfigLayering(t *testing.T) {
 
 	// Global: sets all three fields
 	globalConfig := `
+[revisions]
 limit = 10
 [ui]
 auto_refresh_interval = 5
@@ -443,6 +444,7 @@ flash_message_display_seconds = 7
 
 	// Repo-local: overrides limit, leaves the others
 	repoConfig := `
+[revisions]
 limit = 99
 `
 
@@ -465,7 +467,7 @@ auto_refresh_interval = 30
 	// auto_refresh_interval comes from env config
 	assert.Equal(t, 30, cfg.UI.AutoRefreshInterval)
 	// global and repo values are absent — env replaced everything
-	assert.Equal(t, 0, cfg.Limit)
+	assert.Equal(t, 0, cfg.Revisions.Limit)
 	assert.Equal(t, 0, cfg.UI.FlashMessageDisplaySeconds)
 
 	// Now simulate without JJUI_CONFIG_DIR: global then repo-local
@@ -477,7 +479,7 @@ auto_refresh_interval = 30
 	// flash_message_display_seconds: only in global, survives
 	assert.Equal(t, 7, cfg2.UI.FlashMessageDisplaySeconds)
 	// limit: global=10, overridden by repo=99
-	assert.Equal(t, 99, cfg2.Limit)
+	assert.Equal(t, 99, cfg2.Revisions.Limit)
 	// auto_refresh_interval: only in global, survives
 	assert.Equal(t, 5, cfg2.UI.AutoRefreshInterval)
 }
