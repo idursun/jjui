@@ -22,7 +22,7 @@ bindings = [
     { key = "enter", action = "revset.apply", scope = "revset", desc = "apply" },
     { key = "tab", action = "revset.autocomplete", scope = "revset", desc = "autocomplete" },
     { key = "shift+tab", action = "revset.autocomplete_back", scope = "revset", desc = "autocomplete back" },
-    { key = ["up", "ctrl+p"], action = "revset.move_up", scope = "revset", desc = "up" },
+    { key = ["up", "ctrl+p"], action = "revset.prev", scope = "revset", desc = "up" },
     { key = "tab", action = "revset.bookmarks.next_remote", scope = "revset.bookmarks", desc = "next remote" },
     { key = "shift+tab", action = "revset.bookmarks.prev_remote", scope = "revset.bookmarks", desc = "prev remote" },
     { key = "/", action = "revset.bookmarks.edit_filter", scope = "revset.bookmarks", desc = "filter" },
@@ -43,7 +43,7 @@ bindings = [
     { key = ["right", "l"], action = "revset.bookmarks.remotes.confirmation.next", scope = "revset.bookmarks.remotes.confirmation", desc = "next" },
     { key = "enter", action = "revset.bookmarks.remotes.confirmation.apply", scope = "revset.bookmarks.remotes.confirmation", desc = "apply" },
     { key = "enter", action = "revset.bookmarks.filter_input.apply", scope = "revset.bookmarks.filter_input", desc = "done" },
-    { key = ["down", "ctrl+n"], action = "revset.move_down", scope = "revset", desc = "down" },
+    { key = ["down", "ctrl+n"], action = "revset.next", scope = "revset", desc = "down" },
 
     # preview
     { key = "p", action = "ui.preview.toggle", scope = "ui.preview", desc = "preview" },
@@ -99,8 +99,8 @@ bindings = [
     { key = "0", action = "revisions.object_node", scope = "revisions", desc = "back to revision" },
 
     # revisions.nav
-    { key = ["up", "k"], action = "revisions.move_up", scope = "revisions.nav", desc = "up" },
-    { key = ["down", "j"], action = "revisions.move_down", scope = "revisions.nav", desc = "down" },
+    { key = ["up", "k"], action = "revisions.prev", scope = "revisions.nav", desc = "up" },
+    { key = ["down", "j"], action = "revisions.next", scope = "revisions.nav", desc = "down" },
     { key = "@", action = "revisions.jump_to_working_copy", scope = "revisions.nav", desc = "jump to working copy" },
     { key = "f", action = "revisions.ace_jump", scope = "revisions.nav", desc = "ace jump" },
     { key = "pgup", action = "revisions.page_up", scope = "revisions.nav", desc = "pgup" },
@@ -134,8 +134,8 @@ bindings = [
     { key = "shift+x", action = "revisions.bookmark.forget", scope = "revisions.bookmark", desc = "forget" },
     { key = "shift+g", action = "revisions.change_id.push", scope = "revisions.change_id", desc = "push" },
     { key = "alt+w", action = "revisions.change_id.force_rewrite", scope = "revisions.change_id", desc = "force rewrite" },
-    { key = ["down", "j"], action = "revisions.details.move_down", scope = "revisions.change_id", desc = "files" },
-    { key = ["up", "k"], action = "revisions.details.move_up", scope = "revisions.change_id", desc = "up" },
+    { key = ["down", "j"], action = "revisions.details.next", scope = "revisions.change_id", desc = "files" },
+    { key = ["up", "k"], action = "revisions.details.prev", scope = "revisions.change_id", desc = "up" },
     { key = "pgdown", action = "revisions.details.page_down", scope = "revisions.change_id", desc = "pgdown" },
     { key = "pgup", action = "revisions.details.page_up", scope = "revisions.change_id", desc = "pgup" },
     { key = "/", action = "revisions.details.filter", scope = "revisions.change_id", desc = "filter files" },
@@ -202,8 +202,8 @@ bindings = [
     { key = "alt+enter", action = "revisions.duplicate.apply", scope = "revisions.duplicate", desc = "force apply", args = { force = true } },
 
     # revisions.details
-    { key = ["up", "k"], action = "revisions.details.move_up", scope = "revisions.details", desc = "up" },
-    { key = ["down", "j"], action = "revisions.details.move_down", scope = "revisions.details", desc = "down" },
+    { key = ["up", "k"], action = "revisions.details.prev", scope = "revisions.details", desc = "up" },
+    { key = ["down", "j"], action = "revisions.details.next", scope = "revisions.details", desc = "down" },
     { key = "pgup", action = "revisions.details.page_up", scope = "revisions.details", desc = "pgup" },
     { key = "pgdown", action = "revisions.details.page_down", scope = "revisions.details", desc = "pgdown" },
     { key = "/", action = "revisions.details.filter", scope = "revisions.details", desc = "filter" },
@@ -226,8 +226,8 @@ bindings = [
     { key = "alt+enter", action = "revisions.details.confirmation.apply", scope = "revisions.details.confirmation", desc = "force apply", args = { force = true } },
 
     # revisions.evolog
-    { key = ["up", "k"], action = "revisions.evolog.move_up", scope = "revisions.evolog", desc = "up" },
-    { key = ["down", "j"], action = "revisions.evolog.move_down", scope = "revisions.evolog", desc = "down" },
+    { key = ["up", "k"], action = "revisions.evolog.prev", scope = "revisions.evolog", desc = "up" },
+    { key = ["down", "j"], action = "revisions.evolog.next", scope = "revisions.evolog", desc = "down" },
     { key = "pgup", action = "revisions.evolog.page_up", scope = "revisions.evolog", desc = "pgup" },
     { key = "pgdown", action = "revisions.evolog.page_down", scope = "revisions.evolog", desc = "pgdown" },
     { key = "enter", action = "revisions.evolog.apply", scope = "revisions.evolog", desc = "apply" },
@@ -293,8 +293,8 @@ bindings = [
     # revisions.target_picker
     { key = "enter", action = "revisions.target_picker.apply", scope = "revisions.target_picker", desc = "apply" },
     { key = "alt+enter", action = "revisions.target_picker.apply", scope = "revisions.target_picker", desc = "force apply", args = { force = true } },
-    { key = ["up", "ctrl+p"], action = "revisions.target_picker.move_up", scope = "revisions.target_picker", desc = "up" },
-    { key = ["down", "ctrl+n"], action = "revisions.target_picker.move_down", scope = "revisions.target_picker", desc = "down" },
+    { key = ["up", "ctrl+p"], action = "revisions.target_picker.prev", scope = "revisions.target_picker", desc = "up" },
+    { key = ["down", "ctrl+n"], action = "revisions.target_picker.next", scope = "revisions.target_picker", desc = "down" },
     { key = "tab", action = "revisions.target_picker.autocomplete", scope = "revisions.target_picker", desc = "autocomplete" },
     { key = "shift+tab", action = "revisions.target_picker.autocomplete_back", scope = "revisions.target_picker", desc = "autocomplete back" },
 
@@ -305,14 +305,14 @@ bindings = [
     # status.input
     { key = "enter", action = "status.input.apply", scope = "status.input", desc = "apply" },
     { key = "ctrl+r", action = "status.input.autocomplete", scope = "status.input", desc = "autocomplete" },
-    { key = ["up", "ctrl+p"], action = "status.input.move_up", scope = "status.input", desc = "up" },
-    { key = ["down", "ctrl+n"], action = "status.input.move_down", scope = "status.input", desc = "down" },
+    { key = ["up", "ctrl+p"], action = "status.input.prev", scope = "status.input", desc = "up" },
+    { key = ["down", "ctrl+n"], action = "status.input.next", scope = "status.input", desc = "down" },
     { key = ["ctrl+u", "pgup"], action = "status.input.page_up", scope = "status.input", desc = "pgup" },
     { key = ["ctrl+d", "pgdown"], action = "status.input.page_down", scope = "status.input", desc = "pgdown" },
 
     # file_view
-    { key = ["up", "k"], action = "file_view.move_up", scope = "file_view", desc = "up" },
-    { key = ["down", "j"], action = "file_view.move_down", scope = "file_view", desc = "down" },
+    { key = ["up", "k"], action = "file_view.prev", scope = "file_view", desc = "up" },
+    { key = ["down", "j"], action = "file_view.next", scope = "file_view", desc = "down" },
     { key = ["pgup", "b"], action = "file_view.page_up", scope = "file_view", desc = "pgup" },
     { key = ["pgdown", "f", "space"], action = "file_view.page_down", scope = "file_view", desc = "pgdown" },
     { key = ["u", "ctrl+u"], action = "file_view.half_page_up", scope = "file_view", desc = "half page up" },
@@ -338,13 +338,13 @@ bindings = [
 
     # file_view.path
     { key = "enter", action = "file_view.path.apply", scope = "file_view.path", desc = "open" },
-    { key = ["up", "ctrl+p"], action = "file_view.path.move_up", scope = "file_view.path", desc = "up" },
-    { key = ["down", "ctrl+n"], action = "file_view.path.move_down", scope = "file_view.path", desc = "down" },
+    { key = ["up", "ctrl+p"], action = "file_view.path.prev", scope = "file_view.path", desc = "up" },
+    { key = ["down", "ctrl+n"], action = "file_view.path.next", scope = "file_view.path", desc = "down" },
 
 
     # oplog
-    { key = ["up", "k"], action = "oplog.move_up", scope = "oplog", desc = "up" },
-    { key = ["down", "j"], action = "oplog.move_down", scope = "oplog", desc = "down" },
+    { key = ["up", "k"], action = "oplog.prev", scope = "oplog", desc = "up" },
+    { key = ["down", "j"], action = "oplog.next", scope = "oplog", desc = "down" },
     { key = "pgup", action = "oplog.page_up", scope = "oplog", desc = "pgup" },
     { key = "pgdown", action = "oplog.page_down", scope = "oplog", desc = "pgdown" },
     { key = "d", action = "oplog.diff", scope = "oplog", desc = "diff" },
@@ -381,8 +381,8 @@ bindings = [
     { key = "]", action = "diff.next_file", scope = "diff", desc = "next file" },
 
     # annotation
-    { key = ["up", "k"], action = "annotation.move_up", scope = "annotation", desc = "up" },
-    { key = ["down", "j"], action = "annotation.move_down", scope = "annotation", desc = "down" },
+    { key = ["up", "k"], action = "annotation.prev", scope = "annotation", desc = "up" },
+    { key = ["down", "j"], action = "annotation.next", scope = "annotation", desc = "down" },
     { key = "shift+k", action = "annotation.select_up", scope = "annotation", desc = "select up" },
     { key = "shift+j", action = "annotation.select_down", scope = "annotation", desc = "select down" },
     { key = ["pgup", "b"], action = "annotation.page_up", scope = "annotation", desc = "pgup" },
@@ -415,8 +415,8 @@ bindings = [
     { key = ["alt+enter", "ctrl+s"], action = "annotation.editor.save", scope = "annotation.editor", desc = "save" },
 
     # command history
-    { key = ["up", "k"], action = "command_history.move_up", scope = "command_history", desc = "up" },
-    { key = ["down", "j"], action = "command_history.move_down", scope = "command_history", desc = "down" },
+    { key = ["up", "k"], action = "command_history.prev", scope = "command_history", desc = "up" },
+    { key = ["down", "j"], action = "command_history.next", scope = "command_history", desc = "down" },
     { key = "shift+w", action = "command_history.cancel", scope = "command_history", desc = "close" },
     { key = "d", action = "command_history.delete_selected", scope = "command_history", desc = "delete" },
 
@@ -429,10 +429,10 @@ bindings = [
 
     # choose
     { key = "/", action = "choose.filter", scope = "choose", desc = "filter" },
-    { key = ["up", "k"], action = "choose.move_up", scope = "choose", desc = "up" },
-    { key = ["down", "j"], action = "choose.move_down", scope = "choose", desc = "down" },
+    { key = ["up", "k"], action = "choose.prev", scope = "choose", desc = "up" },
+    { key = ["down", "j"], action = "choose.next", scope = "choose", desc = "down" },
     { key = "enter", action = "choose.apply", scope = "choose", desc = "apply" },
-    { key = "up", action = "choose.move_up", scope = "choose.filter_input", desc = "up" },
-    { key = "down", action = "choose.move_down", scope = "choose.filter_input", desc = "down" },
+    { key = "up", action = "choose.prev", scope = "choose.filter_input", desc = "up" },
+    { key = "down", action = "choose.next", scope = "choose.filter_input", desc = "down" },
     { key = "enter", action = "choose.apply", scope = "choose.filter_input", desc = "apply" },
 ]

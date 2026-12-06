@@ -5,16 +5,16 @@ type FileViewOpen struct{}
 
 func (FileViewOpen) isIntent() {}
 
-//jjui:bind scope=file_view action=move_up set=Delta:-1
-//jjui:bind scope=file_view action=move_down set=Delta:1
+//jjui:bind scope=file_view action=prev set=Delta:-1
+//jjui:bind scope=file_view action=next set=Delta:1
 //jjui:bind scope=file_view action=page_up set=Delta:-1,IsPage:true
 //jjui:bind scope=file_view action=page_down set=Delta:1,IsPage:true
 //jjui:bind scope=file_view action=half_page_up set=Delta:-1,IsHalfPage:true
 //jjui:bind scope=file_view action=half_page_down set=Delta:1,IsHalfPage:true
 //jjui:bind scope=file_view action=go_to_top set=Delta:-1,ToEnd:true
 //jjui:bind scope=file_view action=go_to_bottom set=Delta:1,ToEnd:true
-//jjui:bind scope=file_view.path action=move_up set=Delta:-1
-//jjui:bind scope=file_view.path action=move_down set=Delta:1
+//jjui:bind scope=file_view.path action=prev set=Delta:-1
+//jjui:bind scope=file_view.path action=next set=Delta:1
 type FileViewNavigate struct {
 	Delta      int
 	IsPage     bool

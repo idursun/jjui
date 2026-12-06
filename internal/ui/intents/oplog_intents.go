@@ -1,7 +1,7 @@
 package intents
 
-//jjui:bind scope=oplog action=move_up set=Delta:-1
-//jjui:bind scope=oplog action=move_down set=Delta:1
+//jjui:bind scope=oplog action=prev set=Delta:-1
+//jjui:bind scope=oplog action=next set=Delta:1
 //jjui:bind scope=oplog action=page_up set=Delta:-1,IsPage:true
 //jjui:bind scope=oplog action=page_down set=Delta:1,IsPage:true
 type OpLogNavigate struct {

@@ -101,8 +101,8 @@ type GoToBottom struct{}
 
 func (GoToBottom) isIntent() {}
 
-//jjui:bind scope=revisions action=move_up set=Delta:-1
-//jjui:bind scope=revisions action=move_down set=Delta:1
+//jjui:bind scope=revisions action=prev set=Delta:-1
+//jjui:bind scope=revisions action=next set=Delta:1
 //jjui:bind scope=revisions action=page_up set=Delta:-1,IsPage:true
 //jjui:bind scope=revisions action=page_down set=Delta:1,IsPage:true
 //jjui:bind scope=revisions action=jump_to_parent set=Target:TargetParent when="revisions.has_selection && revisions.has_parent"

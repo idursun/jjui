@@ -474,8 +474,8 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 	}()
 	config.Current.Bindings = []config.BindingConfig{
 		{Action: "ui.show_command_history", Scope: "ui", Key: config.StringList{"W"}},
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j"}},
-		{Action: "command_history.move_down", Scope: "command_history", Key: config.StringList{"j"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
+		{Action: "command_history.next", Scope: "command_history", Key: config.StringList{"j"}},
 		{Action: "command_history.delete_selected", Scope: "command_history", Key: config.StringList{"d"}},
 	}
 
@@ -490,7 +490,7 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 	entries := help.FlatEntries(model.status.Help())
 	require.Len(t, entries, 3)
 	assert.Equal(t, "j", entries[0].Label)
-	assert.Equal(t, "move down", entries[0].Desc)
+	assert.Equal(t, "next", entries[0].Desc)
 	assert.Equal(t, "d", entries[1].Label)
 	assert.Equal(t, "delete selected", entries[1].Desc)
 	assert.Equal(t, "W", entries[2].Label)
@@ -661,8 +661,8 @@ func Test_UpdateStatus_UsesBindingDeclarationOrderForRevisions(t *testing.T) {
 		config.Current.Bindings = origBindings
 	}()
 	config.Current.Bindings = []config.BindingConfig{
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j"}},
-		{Action: "revisions.move_up", Scope: "revisions", Key: config.StringList{"k"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
+		{Action: "revisions.prev", Scope: "revisions", Key: config.StringList{"k"}},
 		{Action: "revisions.refresh", Scope: "revisions", Key: config.StringList{"r"}},
 		{Action: "ui.cancel", Scope: "ui", Key: config.StringList{"esc"}},
 	}
@@ -686,7 +686,7 @@ func Test_UpdateStatus_IncludesAlwaysOnUiBindings(t *testing.T) {
 		config.Current.Bindings = origBindings
 	}()
 	config.Current.Bindings = []config.BindingConfig{
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
 		{Action: "ui.show_command_history", Scope: "ui", Key: config.StringList{"W"}, Desc: "command history"},
 	}
 
@@ -862,7 +862,7 @@ func Test_HandleDispatchedAction_UsesStackedScope(t *testing.T) {
 	stacked := &scopeOnlyStackedModel{scope: actions.ScopeChoose}
 	pushDialog(model, stacked)
 
-	cmd, handled := dispatchAction(model, keybindings.Action("choose.move_down"), nil)
+	cmd, handled := dispatchAction(model, keybindings.Action("choose.next"), nil)
 	assert.True(t, handled)
 	assert.Nil(t, cmd)
 
@@ -915,7 +915,7 @@ func Test_HandleDispatchedAction_RevisionsScopedActionInRebaseMode(t *testing.T)
 	model.Update(intents.OpenRebase{Source: intents.RebaseSourceRevision, Target: intents.ModeTargetDestination})
 	assert.False(t, model.revisions.InNormalMode(), "model should be in rebase mode")
 
-	_, handled := dispatchAction(model, "revisions.move_down", nil)
+	_, handled := dispatchAction(model, "revisions.next", nil)
 	assert.True(t, handled, "revisions navigation actions should remain handled in rebase scope")
 }
 
@@ -929,7 +929,7 @@ func Test_HandleDispatchedAction_RevisionsScopedActionInSetParentsMode(t *testin
 	model.Update(intents.OpenSetParents{})
 	assert.False(t, model.revisions.InNormalMode(), "model should be in set parents mode")
 
-	_, handled := dispatchAction(model, "revisions.move_down", nil)
+	_, handled := dispatchAction(model, "revisions.next", nil)
 	assert.True(t, handled, "revisions navigation actions should remain handled in set parents scope")
 }
 
@@ -1695,8 +1695,8 @@ func Test_Update_ExecHistoryUpDownNavigationInStatusInputScope(t *testing.T) {
 		{Action: "status.input.cancel", Scope: "status.input", Key: config.StringList{"esc"}},
 		{Action: "status.input.apply", Scope: "status.input", Key: config.StringList{"enter"}},
 		{Action: "status.input.autocomplete", Scope: "status.input", Key: config.StringList{"ctrl+r"}},
-		{Action: "status.input.move_up", Scope: "status.input", Key: config.StringList{"up", "ctrl+p"}},
-		{Action: "status.input.move_down", Scope: "status.input", Key: config.StringList{"down", "ctrl+n"}},
+		{Action: "status.input.prev", Scope: "status.input", Key: config.StringList{"up", "ctrl+p"}},
+		{Action: "status.input.next", Scope: "status.input", Key: config.StringList{"down", "ctrl+n"}},
 	}
 
 	commandRunner := test.NewTestCommandRunner(t)

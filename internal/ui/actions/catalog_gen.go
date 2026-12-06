@@ -100,16 +100,16 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.AnnotationNavigateParent{}, true
 		case keybindings.Action("annotation.left"):
 			return intents.AnnotationScrollHorizontal{Delta: -1}, true
-		case keybindings.Action("annotation.move_down"):
+		case keybindings.Action("annotation.next"):
 			return intents.AnnotationMove{Delta: 1}, true
-		case keybindings.Action("annotation.move_up"):
-			return intents.AnnotationMove{Delta: -1}, true
 		case keybindings.Action("annotation.next_file"):
 			return intents.AnnotationFileNavigate{Delta: 1}, true
 		case keybindings.Action("annotation.page_down"):
 			return intents.AnnotationMove{Delta: 1, Page: true}, true
 		case keybindings.Action("annotation.page_up"):
 			return intents.AnnotationMove{Delta: -1, Page: true}, true
+		case keybindings.Action("annotation.prev"):
+			return intents.AnnotationMove{Delta: -1}, true
 		case keybindings.Action("annotation.prev_file"):
 			return intents.AnnotationFileNavigate{Delta: -1}, true
 		case keybindings.Action("annotation.right"):
@@ -151,9 +151,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.ChooseCancel{}, true
 		case keybindings.Action("choose.filter"):
 			return intents.ChooseOpenFilter{}, true
-		case keybindings.Action("choose.move_down"):
+		case keybindings.Action("choose.next"):
 			return intents.ChooseNavigate{Delta: 1}, true
-		case keybindings.Action("choose.move_up"):
+		case keybindings.Action("choose.prev"):
 			return intents.ChooseNavigate{Delta: -1}, true
 		}
 	case ScopeChooseFilterInput:
@@ -167,9 +167,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.CommandHistoryClose{}, true
 		case keybindings.Action("command_history.delete_selected"):
 			return intents.CommandHistoryDeleteSelected{}, true
-		case keybindings.Action("command_history.move_down"):
+		case keybindings.Action("command_history.next"):
 			return intents.CommandHistoryNavigate{Delta: 1}, true
-		case keybindings.Action("command_history.move_up"):
+		case keybindings.Action("command_history.prev"):
 			return intents.CommandHistoryNavigate{Delta: -1}, true
 		}
 	case ScopeDiff:
@@ -227,12 +227,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.FileViewJumpToChange{}, true
 		case keybindings.Action("file_view.left"):
 			return intents.FileViewScrollHorizontal{Delta: -1}, true
-		case keybindings.Action("file_view.move_down"):
-			return intents.FileViewNavigate{Delta: 1}, true
-		case keybindings.Action("file_view.move_up"):
-			return intents.FileViewNavigate{Delta: -1}, true
 		case keybindings.Action("file_view.newer"):
 			return intents.FileViewNewer{}, true
+		case keybindings.Action("file_view.next"):
+			return intents.FileViewNavigate{Delta: 1}, true
 		case keybindings.Action("file_view.next_change"):
 			return intents.FileViewMoveChange{Delta: 1}, true
 		case keybindings.Action("file_view.next_match"):
@@ -243,6 +241,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.FileViewNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("file_view.page_up"):
 			return intents.FileViewNavigate{Delta: -1, IsPage: true}, true
+		case keybindings.Action("file_view.prev"):
+			return intents.FileViewNavigate{Delta: -1}, true
 		case keybindings.Action("file_view.prev_change"):
 			return intents.FileViewMoveChange{Delta: -1}, true
 		case keybindings.Action("file_view.prev_match"):
@@ -260,9 +260,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.FileViewPathAccept{}, true
 		case keybindings.Action("file_view.path.cancel"):
 			return intents.FileViewPathCancel{}, true
-		case keybindings.Action("file_view.path.move_down"):
+		case keybindings.Action("file_view.path.next"):
 			return intents.FileViewNavigate{Delta: 1}, true
-		case keybindings.Action("file_view.path.move_up"):
+		case keybindings.Action("file_view.path.prev"):
 			return intents.FileViewNavigate{Delta: -1}, true
 		}
 	case ScopeFileViewSearchInput:
@@ -313,16 +313,16 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpLogClose{}, true
 		case keybindings.Action("oplog.diff"):
 			return intents.OpLogShowDiff{}, true
-		case keybindings.Action("oplog.move_down"):
+		case keybindings.Action("oplog.next"):
 			return intents.OpLogNavigate{Delta: 1}, true
-		case keybindings.Action("oplog.move_up"):
-			return intents.OpLogNavigate{Delta: -1}, true
 		case keybindings.Action("oplog.open_quick_search"):
 			return intents.QuickSearch{}, true
 		case keybindings.Action("oplog.page_down"):
 			return intents.OpLogNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("oplog.page_up"):
 			return intents.OpLogNavigate{Delta: -1, IsPage: true}, true
+		case keybindings.Action("oplog.prev"):
+			return intents.OpLogNavigate{Delta: -1}, true
 		case keybindings.Action("oplog.restore"):
 			return intents.OpLogRestore{}, true
 		case keybindings.Action("oplog.revert"):
@@ -391,12 +391,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Navigate{Target: intents.TargetParent}, true
 		case keybindings.Action("revisions.jump_to_working_copy"):
 			return intents.Navigate{Target: intents.TargetWorkingCopy}, true
-		case keybindings.Action("revisions.move_down"):
-			return intents.Navigate{Delta: 1}, true
-		case keybindings.Action("revisions.move_up"):
-			return intents.Navigate{Delta: -1}, true
 		case keybindings.Action("revisions.new"):
 			return intents.StartNew{}, true
+		case keybindings.Action("revisions.next"):
+			return intents.Navigate{Delta: 1}, true
 		case keybindings.Action("revisions.object_cycle"):
 			return intents.RevisionsObjectCycleKind{Kind: actionargs.StringArg(args, "kind", "")}, true
 		case keybindings.Action("revisions.object_focus"):
@@ -447,6 +445,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Navigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("revisions.page_up"):
 			return intents.Navigate{Delta: -1, IsPage: true}, true
+		case keybindings.Action("revisions.prev"):
+			return intents.Navigate{Delta: -1}, true
 		case keybindings.Action("revisions.refresh"):
 			return intents.Refresh{}, true
 		case keybindings.Action("revisions.split"):
@@ -535,14 +535,14 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.DetailsInvertSelection{}, true
 		case keybindings.Action("revisions.details.leave"):
 			return intents.DetailsLeave{}, true
-		case keybindings.Action("revisions.details.move_down"):
+		case keybindings.Action("revisions.details.next"):
 			return intents.DetailsNavigate{Delta: 1}, true
-		case keybindings.Action("revisions.details.move_up"):
-			return intents.DetailsNavigate{Delta: -1}, true
 		case keybindings.Action("revisions.details.page_down"):
 			return intents.DetailsNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("revisions.details.page_up"):
 			return intents.DetailsNavigate{Delta: -1, IsPage: true}, true
+		case keybindings.Action("revisions.details.prev"):
+			return intents.DetailsNavigate{Delta: -1}, true
 		case keybindings.Action("revisions.details.refresh"):
 			return intents.Refresh{}, true
 		case keybindings.Action("revisions.details.restore"):
@@ -610,14 +610,14 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Cancel{}, true
 		case keybindings.Action("revisions.evolog.diff"):
 			return intents.EvologDiff{}, true
-		case keybindings.Action("revisions.evolog.move_down"):
+		case keybindings.Action("revisions.evolog.next"):
 			return intents.EvologNavigate{Delta: 1}, true
-		case keybindings.Action("revisions.evolog.move_up"):
-			return intents.EvologNavigate{Delta: -1}, true
 		case keybindings.Action("revisions.evolog.page_down"):
 			return intents.EvologNavigate{Delta: 1, IsPage: true}, true
 		case keybindings.Action("revisions.evolog.page_up"):
 			return intents.EvologNavigate{Delta: -1, IsPage: true}, true
+		case keybindings.Action("revisions.evolog.prev"):
+			return intents.EvologNavigate{Delta: -1}, true
 		case keybindings.Action("revisions.evolog.restore"):
 			return intents.EvologRestore{}, true
 		}
@@ -792,9 +792,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.TargetPickerCancel{}, true
 		case keybindings.Action("revisions.target_picker.force_apply"):
 			return intents.TargetPickerApply{Force: true}, true
-		case keybindings.Action("revisions.target_picker.move_down"):
+		case keybindings.Action("revisions.target_picker.next"):
 			return intents.TargetPickerNavigate{Delta: 1}, true
-		case keybindings.Action("revisions.target_picker.move_up"):
+		case keybindings.Action("revisions.target_picker.prev"):
 			return intents.TargetPickerNavigate{Delta: -1}, true
 		}
 	case ScopeWorkspace:
@@ -816,9 +816,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Cancel{}, true
 		case keybindings.Action("revset.edit"):
 			return intents.Edit{Clear: actionargs.BoolArg(args, "clear", false)}, true
-		case keybindings.Action("revset.move_down"):
+		case keybindings.Action("revset.next"):
 			return intents.CompletionMove{Delta: 1}, true
-		case keybindings.Action("revset.move_up"):
+		case keybindings.Action("revset.prev"):
 			return intents.CompletionMove{Delta: -1}, true
 		case keybindings.Action("revset.reset"):
 			return intents.Reset{}, true
@@ -907,13 +907,13 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.SuggestCycle{}, true
 		case keybindings.Action("status.input.cancel"):
 			return intents.Cancel{}, true
-		case keybindings.Action("status.input.move_down"):
+		case keybindings.Action("status.input.next"):
 			return intents.SuggestNavigate{Delta: -1}, true
-		case keybindings.Action("status.input.move_up"):
-			return intents.SuggestNavigate{Delta: 1}, true
 		case keybindings.Action("status.input.page_down"):
 			return intents.SuggestNavigate{Delta: -1}, true
 		case keybindings.Action("status.input.page_up"):
+			return intents.SuggestNavigate{Delta: 1}, true
+		case keybindings.Action("status.input.prev"):
 			return intents.SuggestNavigate{Delta: 1}, true
 		}
 	case ScopeUi:

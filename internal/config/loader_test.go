@@ -228,7 +228,7 @@ lua = "return 2"
 func TestLoad_MergesBindingsByShadowRules(t *testing.T) {
 	cfg := &Config{
 		Bindings: []BindingConfig{
-			{Scope: "revisions", Action: "revisions.move_up", Key: StringList{"k", "up"}},
+			{Scope: "revisions", Action: "revisions.prev", Key: StringList{"k", "up"}},
 			{Scope: "revisions", Action: "ui.open_oplog", Seq: StringList{"g", "g"}},
 			{Scope: "ui", Action: "ui.quit", Key: StringList{"q"}},
 		},
@@ -256,7 +256,7 @@ key = "esc"
 	// original bindings remain in the slice (shadowing happens at runtime)
 	assert.Contains(t, cfg.Bindings, BindingConfig{
 		Scope:  "revisions",
-		Action: "revisions.move_up",
+		Action: "revisions.prev",
 		Key:    StringList{"k", "up"},
 	})
 	assert.Contains(t, cfg.Bindings, BindingConfig{
@@ -365,7 +365,7 @@ func TestLoadFromDir_BindingsProfileRelativeToBaseDir(t *testing.T) {
 	profileContent := `
 [[bindings]]
 scope = "revisions"
-action = "revisions.move_up"
+action = "revisions.prev"
 key = "j"
 `
 	err := os.WriteFile(filepath.Join(dir, "my-profile.toml"), []byte(profileContent), 0o600)
@@ -379,7 +379,7 @@ key = "j"
 
 	assert.Contains(t, cfg.Bindings, BindingConfig{
 		Scope:  "revisions",
-		Action: "revisions.move_up",
+		Action: "revisions.prev",
 		Key:    StringList{"j"},
 	})
 }
@@ -390,7 +390,7 @@ func TestLoadFromDir_BindingsProfileAbsPathIgnoresBaseDir(t *testing.T) {
 	profileContent := `
 [[bindings]]
 scope = "revisions"
-action = "revisions.move_down"
+action = "revisions.next"
 key = "k"
 `
 	profilePath := filepath.Join(dir, "abs-profile.toml")
@@ -406,7 +406,7 @@ key = "k"
 
 	assert.Contains(t, cfg.Bindings, BindingConfig{
 		Scope:  "revisions",
-		Action: "revisions.move_down",
+		Action: "revisions.next",
 		Key:    StringList{"k"},
 	})
 }

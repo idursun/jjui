@@ -17,8 +17,8 @@ type AnnotationShow struct {
 
 func (AnnotationShow) isIntent() {}
 
-//jjui:bind scope=annotation action=move_up set=Delta:-1
-//jjui:bind scope=annotation action=move_down set=Delta:1
+//jjui:bind scope=annotation action=prev set=Delta:-1
+//jjui:bind scope=annotation action=next set=Delta:1
 //jjui:bind scope=annotation action=select_up set=Delta:-1,Select:true
 //jjui:bind scope=annotation action=select_down set=Delta:1,Select:true
 //jjui:bind scope=annotation action=page_up set=Delta:-1,Page:true

@@ -81,7 +81,7 @@ func TestResolveKey_ConfiguredLuaAction(t *testing.T) {
 
 func TestResolveKey_BuiltInCatalogResolution(t *testing.T) {
 	r := makeResolver([]keybindings.Binding{
-		{Action: "revisions.move_down", Scope: "revisions", Key: []string{"j"}},
+		{Action: "revisions.next", Scope: "revisions", Key: []string{"j"}},
 	}, nil)
 
 	result := r.ResolveKey(keyMsg("j"), createScopes("revisions"))

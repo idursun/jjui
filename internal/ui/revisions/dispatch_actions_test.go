@@ -113,9 +113,9 @@ func TestHandleIntent_DetailsConfirmationMoveDoesNotMoveRevisionsCursor(t *testi
 	model.baseOp = op
 
 	_, handled := common.RouteIntent(model.Scopes(), intents.OptionSelect{Delta: 1})
-	assert.True(t, handled, "move_down should be handled in details confirmation scope")
+	assert.True(t, handled, "next should be handled in details confirmation scope")
 	assert.True(t, op.gotNavigate, "details confirmation should receive OptionSelect intent")
-	assert.Equal(t, 1, op.lastIntent.Delta, "move_down should navigate confirmation to the right/down option")
+	assert.Equal(t, 1, op.lastIntent.Delta, "next should navigate confirmation to the right/down option")
 	assert.Equal(t, 0, model.cursor, "revisions cursor must not move while details confirmation is active")
 }
 

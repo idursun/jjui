@@ -30,8 +30,8 @@ func (SuggestCycle) isIntent() {}
 
 //jjui:bind scope=status.input action=page_up set=Delta:1
 //jjui:bind scope=status.input action=page_down set=Delta:-1
-//jjui:bind scope=status.input action=move_up set=Delta:1
-//jjui:bind scope=status.input action=move_down set=Delta:-1
+//jjui:bind scope=status.input action=prev set=Delta:1
+//jjui:bind scope=status.input action=next set=Delta:-1
 type SuggestNavigate struct {
 	Delta int
 }

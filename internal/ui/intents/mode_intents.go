@@ -110,8 +110,8 @@ type InlineDescribeClear struct{}
 
 func (InlineDescribeClear) isIntent() {}
 
-//jjui:bind scope=revisions.target_picker action=move_up set=Delta:-1
-//jjui:bind scope=revisions.target_picker action=move_down set=Delta:1
+//jjui:bind scope=revisions.target_picker action=prev set=Delta:-1
+//jjui:bind scope=revisions.target_picker action=next set=Delta:1
 type TargetPickerNavigate struct {
 	Delta int
 }

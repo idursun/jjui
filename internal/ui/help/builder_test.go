@@ -11,14 +11,14 @@ import (
 
 func TestBuildFromBindings_FiltersToScope(t *testing.T) {
 	bindings := []config.BindingConfig{
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"J"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"J"}},
 		{Action: "revisions.apply", Scope: "revisions", Key: config.StringList{"enter"}},
-		{Action: "git.move_down", Scope: "ui", Key: config.StringList{"j"}},
+		{Action: "git.next", Scope: "ui", Key: config.StringList{"j"}},
 	}
 
 	entries := buildFromBindings("revisions", bindings, nil)
 	assert.Equal(t, []Entry{
-		{Action: "revisions.move_down", Label: "J", Desc: "move down"},
+		{Action: "revisions.next", Label: "J", Desc: "next"},
 		{Action: "revisions.apply", Label: "enter", Desc: "apply"},
 	}, entries)
 }
@@ -69,13 +69,13 @@ func TestBuildFromBindings_OmitsActionAndBindingConditions(t *testing.T) {
 func TestBuildFromBindings_SameScopeLastBindingWins(t *testing.T) {
 	bindings := []config.BindingConfig{
 		{Action: "revisions.open_details", Scope: "revisions", Key: config.StringList{"l"}},
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
 		{Action: "revisions.open_details", Scope: "revisions", Key: config.StringList{"o"}},
 	}
 
 	entries := buildFromBindings("revisions", bindings, nil)
 	assert.Equal(t, []Entry{
-		{Action: "revisions.move_down", Label: "j", Desc: "move down"},
+		{Action: "revisions.next", Label: "j", Desc: "next"},
 		{Action: "revisions.open_details", Label: "o", Desc: "open details"},
 	}, entries)
 }
@@ -110,7 +110,7 @@ func TestBuildFromBindings_SameScopeDifferentActionsWithSameLeaf(t *testing.T) {
 
 func TestBuildGroupedFromBindings_GroupsByScope(t *testing.T) {
 	bindings := []config.BindingConfig{
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
 		{Action: "ui.quit", Scope: "ui", Key: config.StringList{"q"}},
 	}
 	scopes := []keybindings.ScopeName{"revisions", "ui"}
@@ -123,7 +123,7 @@ func TestBuildGroupedFromBindings_GroupsByScope(t *testing.T) {
 
 func TestMarkOverriddenKeys_MarksOuterDuplicates(t *testing.T) {
 	groups := []ScopeGroup{
-		{Name: "Inner", Entries: []Entry{{Label: "j", Desc: "move down"}}},
+		{Name: "Inner", Entries: []Entry{{Label: "j", Desc: "next"}}},
 		{Name: "Outer", Entries: []Entry{{Label: "j", Desc: "scroll down"}, {Label: "q", Desc: "quit"}}},
 	}
 	MarkOverriddenKeys(groups)
@@ -134,7 +134,7 @@ func TestMarkOverriddenKeys_MarksOuterDuplicates(t *testing.T) {
 
 func TestMarkOverriddenKeys_DisabledInnerBindingDoesNotShadowOuterBinding(t *testing.T) {
 	groups := []ScopeGroup{
-		{Name: "Inner", Entries: []Entry{{Label: "j", Desc: "move down", Disabled: true}}},
+		{Name: "Inner", Entries: []Entry{{Label: "j", Desc: "next", Disabled: true}}},
 		{Name: "Outer", Entries: []Entry{{Label: "j", Desc: "scroll down"}}},
 	}
 
@@ -205,7 +205,7 @@ func TestBuildFromBindings_ConditionalReboundKeepsEarlierBinding(t *testing.T) {
 
 func TestBuildFromBindings_PartiallyReboundKeysKeepBinding(t *testing.T) {
 	bindings := []config.BindingConfig{
-		{Action: "revisions.move_down", Scope: "revisions", Key: config.StringList{"j", "down"}},
+		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j", "down"}},
 		{Action: "custom", Scope: "revisions", Key: config.StringList{"j"}},
 	}
 

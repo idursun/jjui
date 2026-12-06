@@ -52,7 +52,7 @@ func TestUpdateDetectsHighlightChangesAcrossReturnPaths(t *testing.T) {
 	oldBindings := config.Current.Bindings
 	t.Cleanup(func() { config.Current.Bindings = oldBindings })
 	config.Current.Bindings = []config.BindingConfig{
-		{Action: "choose.move_down", Scope: "choose", Key: config.StringList{"j"}},
+		{Action: "choose.next", Scope: "choose", Key: config.StringList{"j"}},
 	}
 	first := common.SelectedRevision{ChangeId: "first", CommitId: "commit1"}
 	for _, tc := range []struct {
@@ -134,7 +134,7 @@ func TestDispatchActionCompletesAfterHighlightNotification(t *testing.T) {
 				scope.cmd = func() tea.Msg { return selectionActionResultMsg{} }
 			}
 			pushDialog(model, scope)
-			cmd := model.Update(common.DispatchActionMsg{Action: "choose.move_down", CompletionID: "action"})
+			cmd := model.Update(common.DispatchActionMsg{Action: "choose.next", CompletionID: "action"})
 			assert.Equal(t, first, ctx.Selection().Highlighted)
 			require.NotNil(t, cmd)
 			msg := cmd()
