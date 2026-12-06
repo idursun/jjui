@@ -3,7 +3,6 @@ package theme
 import (
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/style"
 )
@@ -196,16 +195,6 @@ func paletteCandidates(scope, component, role string) []string {
 func (p *Palette) GetBorderStyle(scope, component, role string, isSelected bool) style.Style {
 	s := p.Get(scope, component, role, isSelected)
 	return style.Style{}.Foreground(s.GetForeground()).Background(s.GetBackground())
-}
-
-func (p *Palette) GetBorder(scope, component, role string, isSelected bool, border lipgloss.Border) lipgloss.Style {
-	s := p.GetBorderStyle(scope, component, role, isSelected)
-	return lipgloss.NewStyle().
-		Border(border).
-		Foreground(s.GetForeground()).
-		Background(s.GetBackground()).
-		BorderForeground(s.GetForeground()).
-		BorderBackground(s.GetBackground())
 }
 
 func createStyleFrom(color config.Color) style.Style {

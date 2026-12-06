@@ -1,12 +1,13 @@
 package input
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
-	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
-	"github.com/idursun/jjui/internal/ui/theme"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -71,18 +72,18 @@ func TestModel_ViewRect_SetsAbsoluteCursorPosition(t *testing.T) {
 
 	cursor := dl.Cursor()
 	require.NotNil(t, cursor)
-
-	borderStyle := theme.DefaultPalette.GetBorder("input", "", "border", false, lipgloss.RoundedBorder())
-	titleStyle := theme.DefaultPalette.Get("input", "", "title", false).Lipgloss()
-	rows := []string{titleStyle.Render(model.title), model.input.View()}
-	content := lipgloss.JoinVertical(0, rows...)
-	content = borderStyle.Padding(0, 1).Render(content)
-	centered := box.Center(lipgloss.Size(content))
 	relative := model.input.Cursor()
 	require.NotNil(t, relative)
 
-	assert.Equal(t, centered.R.Min.X+2+relative.Position.X, cursor.Position.X)
-	assert.Equal(t, centered.R.Min.Y+2+relative.Position.Y, cursor.Position.Y)
+	buf := render.NewScreenBuffer(80, 20)
+	dl.Render(buf)
+	lines := strings.Split(ansi.Strip(buf.Render()), "\n")
+	row := slices.IndexFunc(lines, func(line string) bool { return strings.Contains(line, "Text: abc") })
+	require.NotEqual(t, -1, row)
+	column := ansi.StringWidth(lines[row][:strings.Index(lines[row], "Text: abc")])
+
+	assert.Equal(t, row+relative.Position.Y, cursor.Position.Y)
+	assert.Equal(t, column+relative.Position.X, cursor.Position.X)
 }
 
 func TestModel_SelectCurrent_WithText(t *testing.T) {
