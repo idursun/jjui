@@ -153,13 +153,6 @@ lua = """
  """
 
 [[actions]]
-name = "revset.bookmarks.leave"
-lua = """
- jjui.builtin.revset.bookmarks.cancel()
- jjui.builtin.revisions.object_node()
- """
-
-[[actions]]
 name = "revisions.toggle_select"
 lua = """
  jjui.builtin.revisions.toggle_select()
@@ -369,7 +362,6 @@ lua = """
    return
  end
  jjui.builtin.revset.workspaces.cancel()
- jjui.builtin.revisions.object_node()
  revisions.refresh({ selected_revision = "@" })
  """
 

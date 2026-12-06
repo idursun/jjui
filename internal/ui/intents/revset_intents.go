@@ -69,10 +69,15 @@ type RevsetBookmarksFilter struct{}
 
 func (RevsetBookmarksFilter) isIntent() {}
 
-//jjui:bind scope=revset.bookmarks action=cancel
+// RevsetBookmarksExit closes the bookmarks view and leaves the focus alone.
 type RevsetBookmarksExit struct{}
 
 func (RevsetBookmarksExit) isIntent() {}
+
+//jjui:bind scope=revset.bookmarks action=cancel
+type RevsetBookmarksCancel struct{}
+
+func (RevsetBookmarksCancel) isIntent() {}
 
 //jjui:bind scope=revset.bookmarks.filter_input action=apply
 type RevsetBookmarksFilterAccept struct{}

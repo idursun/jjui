@@ -367,6 +367,9 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 	case intents.RevsetBookmarksExit:
 		m.bookmarks = nil
 		return common.UpdateRevSet(v.restore), true
+	case intents.RevsetBookmarksCancel:
+		m.bookmarks = nil
+		return tea.Batch(common.UpdateRevSet(v.restore), intents.Invoke(intents.RevisionsObjectNode{})), true
 	}
 	return nil, false
 }

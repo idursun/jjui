@@ -49,7 +49,7 @@ func (m *Model) handleWorkspacesIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		restore := m.workspaces.restore
 		m.workspaces = nil
-		return common.UpdateRevSet(restore), true
+		return tea.Batch(common.UpdateRevSet(restore), intents.Invoke(intents.RevisionsObjectNode{})), true
 	}
 	return nil, false
 }

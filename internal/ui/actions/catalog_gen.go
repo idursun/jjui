@@ -834,7 +834,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeRevsetBookmarks:
 		switch action {
 		case keybindings.Action("revset.bookmarks.cancel"):
-			return intents.RevsetBookmarksExit{}, true
+			return intents.RevsetBookmarksCancel{}, true
 		case keybindings.Action("revset.bookmarks.edit_filter"):
 			return intents.RevsetBookmarksFilter{}, true
 		case keybindings.Action("revset.bookmarks.focus_remotes"):

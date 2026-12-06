@@ -34,6 +34,17 @@ func Test_WorkspacesView_EscRestoresThePreviousRevset(t *testing.T) {
 	h.Quit()
 }
 
+// Esc leaves the workspaces view with the revision focused, not a workspace.
+func Test_WorkspacesView_EscFocusesTheRevision(t *testing.T) {
+	t.Parallel()
+	h := startWorkspacesView(t)
+	h.WaitMode("workspace")
+	h.Key("Escape")
+	h.WaitText("main work")
+	h.WaitStableMode("revisions")
+	h.Quit()
+}
+
 // Going between the two views keeps the revset from before the first one.
 func Test_WorkspacesView_EscAfterBookmarksRestoresTheLog(t *testing.T) {
 	t.Parallel()

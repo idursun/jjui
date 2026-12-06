@@ -112,6 +112,17 @@ func Test_BookmarksView_EscClosesExpandedHelpFirst(t *testing.T) {
 	h.Quit()
 }
 
+// Esc leaves the bookmarks view with the revision focused, not a bookmark.
+func Test_BookmarksView_EscFocusesTheRevision(t *testing.T) {
+	t.Parallel()
+	h := startBookmarksView(t)
+
+	h.Key("Escape")
+	h.WaitNoText("filter:")
+	h.WaitStableMode("revisions")
+	h.Quit()
+}
+
 // A revset set from the bookmarks view closes it; esc then returns to the
 // revset from before the view opened.
 func Test_BookmarksView_EscAfterOtherRevsetRestoresRevset(t *testing.T) {
