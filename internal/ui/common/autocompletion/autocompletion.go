@@ -5,7 +5,7 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/theme"
 )
 
@@ -24,10 +24,8 @@ type AutoCompletionInput struct {
 }
 
 type AutoCompleteStyles struct {
-	Selected lipgloss.Style
-	Matched  lipgloss.Style
-	Text     lipgloss.Style
-	Dimmed   lipgloss.Style
+	Text   style.Style
+	Dimmed style.Style
 }
 
 type Completion struct {
@@ -41,10 +39,8 @@ type Option func(m *AutoCompletionInput)
 func WithStyleScope(scope string) Option {
 	return func(m *AutoCompletionInput) {
 		styles := AutoCompleteStyles{
-			Selected: theme.DefaultPalette.GetBlended(scope, "", "", true).Lipgloss(),
-			Matched:  theme.DefaultPalette.Get(scope, "", "matched", false).Lipgloss(),
-			Text:     theme.DefaultPalette.Get(scope, "", "text", false).Lipgloss(),
-			Dimmed:   theme.DefaultPalette.Get(scope, "", "dimmed", false).Lipgloss(),
+			Text:   theme.DefaultPalette.Get(scope, "", "text", false),
+			Dimmed: theme.DefaultPalette.Get(scope, "", "dimmed", false),
 		}
 		m.Styles = &styles
 	}
@@ -78,11 +74,12 @@ func New(provider CompletionProvider, options ...Option) *AutoCompletionInput {
 		// applies default style
 		WithStyleScope("")(m)
 	}
+	text, dimmed := m.Styles.Text.Lipgloss(), m.Styles.Dimmed.Lipgloss()
 	s := m.TextInput.Styles()
-	s.Focused.Text = m.Styles.Text
-	s.Focused.Placeholder = m.Styles.Dimmed
-	s.Blurred.Text = m.Styles.Text
-	s.Blurred.Placeholder = m.Styles.Dimmed
+	s.Focused.Text = text
+	s.Focused.Placeholder = dimmed
+	s.Blurred.Text = text
+	s.Blurred.Placeholder = dimmed
 	m.TextInput.SetStyles(s)
 	return m
 }
@@ -217,45 +214,4 @@ func (ac *AutoCompletionInput) updateCompletions() {
 func (ac *AutoCompletionInput) updateSignatureHelp() {
 	value := ac.TextInput.Value()
 	ac.SignatureHelp = ac.CompletionProvider.GetSignatureHelp(value)
-}
-
-func (ac *AutoCompletionInput) View() string {
-	var builder strings.Builder
-
-	builder.WriteString(ac.TextInput.View())
-
-	// Show suggestions if available, otherwise show signature help
-	if len(ac.Suggestions) > 0 {
-		builder.WriteString("\n")
-
-		visibleCount := len(ac.currentCompletions)
-		for i := range visibleCount {
-			completion := ac.currentCompletions[i]
-
-			if i == ac.currentSuggestionIndex {
-				builder.WriteString(ac.Styles.Selected.Render(completion.FullText))
-			} else {
-				matchedPart := ac.Styles.Matched.Render(completion.MatchedPart)
-				restPart := ac.Styles.Text.Render(completion.RestPart)
-				builder.WriteString(matchedPart)
-				builder.WriteString(restPart)
-			}
-
-			if i < visibleCount-1 {
-				builder.WriteString(ac.Styles.Text.Render(" "))
-			}
-		}
-
-		if len(ac.currentCompletions) > visibleCount {
-			builder.WriteString(" +" +
-				ac.Styles.Text.Render(string(rune('0'+len(ac.currentCompletions)-visibleCount))+" more"))
-		}
-	} else if ac.SignatureHelp != "" {
-		builder.WriteString("\n")
-		builder.WriteString(ac.SignatureHelp)
-	} else if ac.TextInput.Value() != "" {
-		builder.WriteString(ac.Styles.Dimmed.Render("\nNo suggestions"))
-	}
-
-	return builder.String()
 }
