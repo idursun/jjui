@@ -131,12 +131,12 @@ func (m *Model) QueryState(name string) (any, bool) {
 			if m.splitContainer == nil {
 				return false, true
 			}
-			return m.splitContainer.CanResize(config.Current.Preview.WidthIncrementPercentage), true
+			return m.splitContainer.CanResize(config.Current.Preview.SizeStep), true
 		case "can_shrink":
 			if m.splitContainer == nil {
 				return false, true
 			}
-			return m.splitContainer.CanResize(-config.Current.Preview.WidthIncrementPercentage), true
+			return m.splitContainer.CanResize(-config.Current.Preview.SizeStep), true
 		case "size":
 			if m.splitContainer == nil {
 				return nil, true

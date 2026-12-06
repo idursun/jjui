@@ -28,7 +28,7 @@ func (s hiddenPreviewScope) HandleIntent(intent intents.Intent) (tea.Cmd, bool) 
 func (s hiddenPreviewScope) Update(tea.Msg) tea.Cmd { return nil }
 
 func (m *Model) initSplitContainer() {
-	state := split.NewSplitState(config.Current.Preview.WidthPercentage)
+	state := split.NewSplitState(config.Current.Preview.Size)
 	position, err := config.GetPreviewPosition(config.Current)
 	if err != nil {
 		log.Fatal(err)
@@ -92,10 +92,10 @@ func (m *Model) handleSplitIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		return cmd, true
 	case intents.PreviewExpand:
-		m.splitContainer.Resize(config.Current.Preview.WidthIncrementPercentage)
+		m.splitContainer.Resize(config.Current.Preview.SizeStep)
 		return nil, true
 	case intents.PreviewShrink:
-		m.splitContainer.Resize(-config.Current.Preview.WidthIncrementPercentage)
+		m.splitContainer.Resize(-config.Current.Preview.SizeStep)
 		return nil, true
 	case intents.PreviewSetSize:
 		m.splitContainer.SetSize(msg.Percent)

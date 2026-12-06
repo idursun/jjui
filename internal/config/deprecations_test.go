@@ -33,3 +33,16 @@ limit = 20
 	warnings := DeprecatedConfigWarnings(content)
 	assert.Equal(t, []string{"limit has moved to [revisions] limit"}, warnings)
 }
+
+func TestDeprecatedConfigWarnings_PreviewSize(t *testing.T) {
+	content := `
+[preview]
+width_percentage = 40.0
+width_increment_percentage = 2.0
+`
+	warnings := DeprecatedConfigWarnings(content)
+	assert.Equal(t, []string{
+		"preview.width_percentage has been renamed to preview.size",
+		"preview.width_increment_percentage has been renamed to preview.size_step",
+	}, warnings)
+}

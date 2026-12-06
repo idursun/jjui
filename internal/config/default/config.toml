@@ -34,8 +34,8 @@ bindings_profile = ":builtin"
 [preview]
   position = "auto"
   show_at_start = false
-  width_percentage = 50.0
-  width_increment_percentage = 5.0
+  size = 50.0 # percent of the width, or of the height when at the bottom
+  size_step = 5.0
 
   # Kinds without an entry fall back to "node".
   [preview.object.node]

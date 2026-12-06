@@ -256,11 +256,11 @@ const (
 )
 
 type PreviewConfig struct {
-	Object                   map[string]PreviewObjectConfig `toml:"object"`
-	ShowAtStart              bool                           `toml:"show_at_start"`
-	Position                 string                         `toml:"position"`
-	WidthPercentage          float64                        `toml:"width_percentage"`
-	WidthIncrementPercentage float64                        `toml:"width_increment_percentage"`
+	Object      map[string]PreviewObjectConfig `toml:"object"`
+	ShowAtStart bool                           `toml:"show_at_start"`
+	Position    string                         `toml:"position"`
+	Size        float64                        `toml:"size"`
+	SizeStep    float64                        `toml:"size_step"`
 }
 
 type PreviewObjectConfig struct {

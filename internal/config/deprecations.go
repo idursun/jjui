@@ -2,7 +2,7 @@ package config
 
 import "github.com/BurntSushi/toml"
 
-// DeprecatedConfigWarnings reports warnings for legacy config sections and keys that have moved.
+// DeprecatedConfigWarnings reports warnings for legacy config sections and keys that have moved or been renamed.
 func DeprecatedConfigWarnings(content string) []string {
 	type marker struct{}
 	var decoded marker
@@ -20,6 +20,12 @@ func DeprecatedConfigWarnings(content string) []string {
 	}
 	if md.IsDefined("limit") {
 		warnings = append(warnings, "limit has moved to [revisions] limit")
+	}
+	if md.IsDefined("preview", "width_percentage") {
+		warnings = append(warnings, "preview.width_percentage has been renamed to preview.size")
+	}
+	if md.IsDefined("preview", "width_increment_percentage") {
+		warnings = append(warnings, "preview.width_increment_percentage has been renamed to preview.size_step")
 	}
 	return warnings
 }

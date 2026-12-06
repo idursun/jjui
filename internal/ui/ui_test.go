@@ -402,12 +402,12 @@ func Test_Update_PreviewScrollKeysWorkWhenVisible(t *testing.T) {
 
 func Test_Update_PreviewResizeKeysWorkWhenVisible(t *testing.T) {
 	origPosition := config.Current.Preview.Position
-	origWidth := config.Current.Preview.WidthPercentage
+	origWidth := config.Current.Preview.Size
 	config.Current.Preview.Position = "right"
-	config.Current.Preview.WidthPercentage = 50
+	config.Current.Preview.Size = 50
 	t.Cleanup(func() {
 		config.Current.Preview.Position = origPosition
-		config.Current.Preview.WidthPercentage = origWidth
+		config.Current.Preview.Size = origWidth
 	})
 
 	tests := []struct {
