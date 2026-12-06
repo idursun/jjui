@@ -260,7 +260,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeFileViewPath:
 		switch action {
-		case keybindings.Action("file_view.path.accept"):
+		case keybindings.Action("file_view.path.apply"):
 			return intents.FileViewPathAccept{}, true
 		case keybindings.Action("file_view.path.cancel"):
 			return intents.FileViewPathCancel{}, true
@@ -635,7 +635,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeInlineDescribe:
 		switch action {
-		case keybindings.Action("revisions.inline_describe.accept"):
+		case keybindings.Action("revisions.inline_describe.apply"):
 			return intents.InlineDescribeAccept{Force: actionargs.BoolArg(args, "force", false)}, true
 		case keybindings.Action("revisions.inline_describe.cancel"):
 			return intents.Cancel{}, true
@@ -643,7 +643,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.InlineDescribeClear{}, true
 		case keybindings.Action("revisions.inline_describe.editor"):
 			return intents.InlineDescribeEditor{}, true
-		case keybindings.Action("revisions.inline_describe.force_accept"):
+		case keybindings.Action("revisions.inline_describe.force_apply"):
 			return intents.InlineDescribeAccept{Force: true}, true
 		case keybindings.Action("revisions.inline_describe.new_line"):
 			return intents.InlineDescribeNewLine{}, true
@@ -860,7 +860,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeRevsetBookmarksFilterInput:
 		switch action {
-		case keybindings.Action("revset.bookmarks.filter_input.accept"):
+		case keybindings.Action("revset.bookmarks.filter_input.apply"):
 			return intents.RevsetBookmarksFilterAccept{}, true
 		case keybindings.Action("revset.bookmarks.filter_input.cancel"):
 			return intents.RevsetBookmarksFilterCancel{}, true

@@ -1794,7 +1794,7 @@ func Test_Update_InlineDescribeDispatcherKeysWorkWhileEditing(t *testing.T) {
 	}()
 	config.Current.Bindings = []config.BindingConfig{
 		{Action: "revisions.inline_describe.cancel", Scope: "revisions.inline_describe", Key: config.StringList{"esc"}},
-		{Action: "revisions.inline_describe.accept", Scope: "revisions.inline_describe", Key: config.StringList{"alt+enter"}},
+		{Action: "revisions.inline_describe.apply", Scope: "revisions.inline_describe", Key: config.StringList{"alt+enter"}},
 	}
 
 	commandRunner := test.NewTestCommandRunner(t)
@@ -1816,7 +1816,7 @@ func Test_Update_InlineDescribeDispatcherKeysWorkWhileEditing(t *testing.T) {
 		if b.Action == "revisions.inline_describe.cancel" {
 			foundCancel = true
 		}
-		if b.Action == "revisions.inline_describe.accept" {
+		if b.Action == "revisions.inline_describe.apply" {
 			foundAccept = true
 		}
 	}

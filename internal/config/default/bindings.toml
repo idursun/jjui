@@ -42,7 +42,7 @@ bindings = [
     { key = ["left", "h"], action = "revset.bookmarks.remotes.confirmation.prev", scope = "revset.bookmarks.remotes.confirmation", desc = "prev" },
     { key = ["right", "l"], action = "revset.bookmarks.remotes.confirmation.next", scope = "revset.bookmarks.remotes.confirmation", desc = "next" },
     { key = "enter", action = "revset.bookmarks.remotes.confirmation.apply", scope = "revset.bookmarks.remotes.confirmation", desc = "apply" },
-    { key = "enter", action = "revset.bookmarks.filter_input.accept", scope = "revset.bookmarks.filter_input", desc = "done" },
+    { key = "enter", action = "revset.bookmarks.filter_input.apply", scope = "revset.bookmarks.filter_input", desc = "done" },
     { key = ["down", "ctrl+n"], action = "revset.move_down", scope = "revset", desc = "down" },
 
     # preview
@@ -252,8 +252,8 @@ bindings = [
 
     # revisions.inline_describe
     { key = "alt+e", action = "revisions.inline_describe.editor", scope = "revisions.inline_describe", desc = "editor" },
-    { key = ["alt+enter", "ctrl+s"], action = "revisions.inline_describe.accept", scope = "revisions.inline_describe", desc = "accept" },
-    { key = "alt+shift+enter", action = "revisions.inline_describe.force_accept", scope = "revisions.inline_describe", desc = "force accept" },
+    { key = ["alt+enter", "ctrl+s"], action = "revisions.inline_describe.apply", scope = "revisions.inline_describe", desc = "apply" },
+    { key = "alt+shift+enter", action = "revisions.inline_describe.force_apply", scope = "revisions.inline_describe", desc = "force apply" },
     { key = "enter", action = "revisions.inline_describe.new_line", scope = "revisions.inline_describe", desc = "new line" },
     { key = "ctrl+x", action = "revisions.inline_describe.clear", scope = "revisions.inline_describe", desc = "clear" },
     { key = ["left", "h"], action = "revisions.inline_describe.confirmation.prev", scope = "revisions.inline_describe.confirmation", desc = "prev" },
@@ -337,7 +337,7 @@ bindings = [
     { key = "enter", action = "file_view.search_input.apply", scope = "file_view.search_input", desc = "search" },
 
     # file_view.path
-    { key = "enter", action = "file_view.path.accept", scope = "file_view.path", desc = "open" },
+    { key = "enter", action = "file_view.path.apply", scope = "file_view.path", desc = "open" },
     { key = ["up", "ctrl+p"], action = "file_view.path.move_up", scope = "file_view.path", desc = "up" },
     { key = ["down", "ctrl+n"], action = "file_view.path.move_down", scope = "file_view.path", desc = "down" },
 

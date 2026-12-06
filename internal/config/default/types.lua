@@ -211,7 +211,7 @@ function wait_refresh() end
 ---@field toggle_wrap fun()
 
 ---@class jjui.file_view.path
----@field accept fun()
+---@field apply fun()
 ---@field cancel fun()
 ---@field move_down fun()
 ---@field move_up fun()
@@ -461,11 +461,11 @@ function wait_refresh() end
 
 ---@class jjui.revisions.inline_describe
 ---@field confirmation jjui.revisions.inline_describe.confirmation
----@field accept fun(args: {force?: boolean})
+---@field apply fun(args: {force?: boolean})
 ---@field cancel fun()
 ---@field clear fun()
 ---@field editor fun()
----@field force_accept fun()
+---@field force_apply fun()
 ---@field new_line fun()
 ---@field content fun(): string|nil
 ---@field close fun()
@@ -605,7 +605,7 @@ function wait_refresh() end
 ---@field close fun()
 
 ---@class jjui.revset.bookmarks.filter_input
----@field accept fun()
+---@field apply fun()
 ---@field cancel fun()
 ---@field close fun()
 

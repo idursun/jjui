@@ -97,7 +97,7 @@ type FileViewClose struct{}
 
 func (FileViewClose) isIntent() {}
 
-//jjui:bind scope=file_view.path action=accept
+//jjui:bind scope=file_view.path action=apply
 type FileViewPathAccept struct{}
 
 func (FileViewPathAccept) isIntent() {}

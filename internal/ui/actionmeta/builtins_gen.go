@@ -85,7 +85,7 @@ var builtInActionScopes = map[string][]string{
 	"file_view.older":                               {"file_view"},
 	"file_view.page_down":                           {"file_view"},
 	"file_view.page_up":                             {"file_view"},
-	"file_view.path.accept":                         {"file_view.path"},
+	"file_view.path.apply":                          {"file_view.path"},
 	"file_view.path.cancel":                         {"file_view.path"},
 	"file_view.path.move_down":                      {"file_view.path"},
 	"file_view.path.move_up":                        {"file_view.path"},
@@ -208,7 +208,7 @@ var builtInActionScopes = map[string][]string{
 	"revisions.force_edit":                          {"revisions"},
 	"revisions.go_to_bottom":                        {"revisions"},
 	"revisions.go_to_top":                           {"revisions"},
-	"revisions.inline_describe.accept":              {"revisions.inline_describe"},
+	"revisions.inline_describe.apply":               {"revisions.inline_describe"},
 	"revisions.inline_describe.cancel":              {"revisions.inline_describe"},
 	"revisions.inline_describe.clear":               {"revisions.inline_describe"},
 	"revisions.inline_describe.confirmation.apply":  {"revisions.inline_describe.confirmation"},
@@ -216,7 +216,7 @@ var builtInActionScopes = map[string][]string{
 	"revisions.inline_describe.confirmation.next":   {"revisions.inline_describe.confirmation"},
 	"revisions.inline_describe.confirmation.prev":   {"revisions.inline_describe.confirmation"},
 	"revisions.inline_describe.editor":              {"revisions.inline_describe"},
-	"revisions.inline_describe.force_accept":        {"revisions.inline_describe"},
+	"revisions.inline_describe.force_apply":         {"revisions.inline_describe"},
 	"revisions.inline_describe.new_line":            {"revisions.inline_describe"},
 	"revisions.jump_to_children":                    {"revisions"},
 	"revisions.jump_to_parent":                      {"revisions"},
@@ -315,7 +315,7 @@ var builtInActionScopes = map[string][]string{
 	"revset.bookmarks.cancel":                       {"revset.bookmarks"},
 	"revset.bookmarks.edit_filter":                  {"revset.bookmarks"},
 	"revset.bookmarks.exit":                         {"revset.bookmarks"},
-	"revset.bookmarks.filter_input.accept":          {"revset.bookmarks.filter_input"},
+	"revset.bookmarks.filter_input.apply":           {"revset.bookmarks.filter_input"},
 	"revset.bookmarks.filter_input.cancel":          {"revset.bookmarks.filter_input"},
 	"revset.bookmarks.focus_remotes":                {"revset.bookmarks"},
 	"revset.bookmarks.next_remote":                  {"revset.bookmarks"},
@@ -540,7 +540,7 @@ var builtInActionArgSchemas = map[string]map[string]string{
 	"revisions.evolog.apply": {
 		"force": "bool",
 	},
-	"revisions.inline_describe.accept": {
+	"revisions.inline_describe.apply": {
 		"force": "bool",
 	},
 	"revisions.inline_describe.confirmation.apply": {
