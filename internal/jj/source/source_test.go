@@ -85,32 +85,6 @@ func TestAliasSource(t *testing.T) {
 	assert.False(t, hasParameters["simple"])
 }
 
-func TestHistorySource(t *testing.T) {
-	entries := []string{"trunk()", "mine()", "ancestors(@)"}
-	s := HistorySource{Entries: entries}
-	items, err := s.Fetch(nil)
-	assert.NoError(t, err)
-	assert.Len(t, items, 3)
-
-	for i, item := range items {
-		assert.Equal(t, KindHistory, item.Kind)
-		assert.Equal(t, entries[i], item.Name)
-	}
-}
-
-func TestRevisionSource(t *testing.T) {
-	entries := []string{"first-parent", "second-parent"}
-	s := RevisionSource{Entries: entries}
-	items, err := s.Fetch(nil)
-	assert.NoError(t, err)
-	assert.Len(t, items, 2)
-
-	for i, item := range items {
-		assert.Equal(t, KindRevision, item.Kind)
-		assert.Equal(t, entries[i], item.Name)
-	}
-}
-
 func TestFileSource(t *testing.T) {
 	s := FileSource{Files: []jj.FileName{jj.NewFileName("a.go"), jj.NewFileName(""), jj.NewFileName("dir/b.go")}}
 	items, err := s.Fetch(nil)
@@ -223,7 +197,7 @@ func TestParseTagListOutput(t *testing.T) {
 }
 
 func TestFetchAll(t *testing.T) {
-	items := FetchAll(nil, FunctionSource{}, HistorySource{Entries: []string{"test"}})
+	items := FetchAll(nil, FunctionSource{}, StaticSource{Items: []Item{{Name: "test", Kind: KindHistory}}})
 	assert.NotEmpty(t, items)
 
 	// Last item should be the history entry
@@ -237,12 +211,12 @@ func TestFetchAllSkipsFailures(t *testing.T) {
 		return nil, fmt.Errorf("fail")
 	}
 
-	// BookmarkSource and TagSource will fail, but FunctionSource and HistorySource should succeed
+	// BookmarkSource and TagSource will fail, but FunctionSource and StaticSource should succeed
 	items := FetchAll(failRunner,
 		FunctionSource{},
 		BookmarkSource{},
 		TagSource{},
-		HistorySource{Entries: []string{"test"}},
+		StaticSource{Items: []Item{{Name: "test", Kind: KindHistory}}},
 	)
 
 	// Should have functions + history, but no bookmarks or tags
