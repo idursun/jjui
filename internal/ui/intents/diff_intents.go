@@ -19,8 +19,8 @@ const (
 //jjui:bind scope=diff action=page_down set=Kind:DiffPageDown
 //jjui:bind scope=diff action=half_page_up set=Kind:DiffHalfPageUp
 //jjui:bind scope=diff action=half_page_down set=Kind:DiffHalfPageDown
-//jjui:bind scope=diff action=move_top set=Kind:DiffMoveTop
-//jjui:bind scope=diff action=move_bottom set=Kind:DiffMoveBottom
+//jjui:bind scope=diff action=go_to_top set=Kind:DiffMoveTop
+//jjui:bind scope=diff action=go_to_bottom set=Kind:DiffMoveBottom
 type DiffScroll struct {
 	Kind DiffScrollKind
 }

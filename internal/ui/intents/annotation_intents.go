@@ -34,8 +34,8 @@ type AnnotationMove struct {
 
 func (AnnotationMove) isIntent() {}
 
-//jjui:bind scope=annotation action=move_top set=Last:false
-//jjui:bind scope=annotation action=move_bottom set=Last:true
+//jjui:bind scope=annotation action=go_to_top set=Last:false
+//jjui:bind scope=annotation action=go_to_bottom set=Last:true
 type AnnotationMoveBoundary struct {
 	Last bool
 }

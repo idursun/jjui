@@ -11,8 +11,8 @@ func (FileViewOpen) isIntent() {}
 //jjui:bind scope=file_view action=page_down set=Delta:1,IsPage:true
 //jjui:bind scope=file_view action=half_page_up set=Delta:-1,IsHalfPage:true
 //jjui:bind scope=file_view action=half_page_down set=Delta:1,IsHalfPage:true
-//jjui:bind scope=file_view action=move_top set=Delta:-1,ToEnd:true
-//jjui:bind scope=file_view action=move_bottom set=Delta:1,ToEnd:true
+//jjui:bind scope=file_view action=go_to_top set=Delta:-1,ToEnd:true
+//jjui:bind scope=file_view action=go_to_bottom set=Delta:1,ToEnd:true
 //jjui:bind scope=file_view.path action=move_up set=Delta:-1
 //jjui:bind scope=file_view.path action=move_down set=Delta:1
 type FileViewNavigate struct {

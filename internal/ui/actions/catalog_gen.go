@@ -88,18 +88,18 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.AnnotationCopy{}, true
 		case keybindings.Action("annotation.delete"):
 			return intents.AnnotationDelete{}, true
+		case keybindings.Action("annotation.go_to_bottom"):
+			return intents.AnnotationMoveBoundary{Last: true}, true
+		case keybindings.Action("annotation.go_to_top"):
+			return intents.AnnotationMoveBoundary{Last: false}, true
 		case keybindings.Action("annotation.half_page_down"):
 			return intents.AnnotationMove{Delta: 1, HalfPage: true}, true
 		case keybindings.Action("annotation.half_page_up"):
 			return intents.AnnotationMove{Delta: -1, HalfPage: true}, true
 		case keybindings.Action("annotation.left"):
 			return intents.AnnotationScrollHorizontal{Delta: -1}, true
-		case keybindings.Action("annotation.move_bottom"):
-			return intents.AnnotationMoveBoundary{Last: true}, true
 		case keybindings.Action("annotation.move_down"):
 			return intents.AnnotationMove{Delta: 1}, true
-		case keybindings.Action("annotation.move_top"):
-			return intents.AnnotationMoveBoundary{Last: false}, true
 		case keybindings.Action("annotation.move_up"):
 			return intents.AnnotationMove{Delta: -1}, true
 		case keybindings.Action("annotation.next_file"):
@@ -176,16 +176,16 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("diff.cancel"):
 			return intents.Cancel{}, true
+		case keybindings.Action("diff.go_to_bottom"):
+			return intents.DiffScroll{Kind: intents.DiffMoveBottom}, true
+		case keybindings.Action("diff.go_to_top"):
+			return intents.DiffScroll{Kind: intents.DiffMoveTop}, true
 		case keybindings.Action("diff.half_page_down"):
 			return intents.DiffScroll{Kind: intents.DiffHalfPageDown}, true
 		case keybindings.Action("diff.half_page_up"):
 			return intents.DiffScroll{Kind: intents.DiffHalfPageUp}, true
 		case keybindings.Action("diff.left"):
 			return intents.DiffScrollHorizontal{Kind: intents.DiffScrollLeft}, true
-		case keybindings.Action("diff.move_bottom"):
-			return intents.DiffScroll{Kind: intents.DiffMoveBottom}, true
-		case keybindings.Action("diff.move_top"):
-			return intents.DiffScroll{Kind: intents.DiffMoveTop}, true
 		case keybindings.Action("diff.next_file"):
 			return intents.DiffFileNavigate{Delta: 1}, true
 		case keybindings.Action("diff.page_down"):
@@ -215,6 +215,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.FileViewEditPath{}, true
 		case keybindings.Action("file_view.filter_revset"):
 			return intents.FileViewFilterRevset{}, true
+		case keybindings.Action("file_view.go_to_bottom"):
+			return intents.FileViewNavigate{Delta: 1, ToEnd: true}, true
+		case keybindings.Action("file_view.go_to_top"):
+			return intents.FileViewNavigate{Delta: -1, ToEnd: true}, true
 		case keybindings.Action("file_view.half_page_down"):
 			return intents.FileViewNavigate{Delta: 1, IsHalfPage: true}, true
 		case keybindings.Action("file_view.half_page_up"):
@@ -223,12 +227,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.FileViewJumpToChange{}, true
 		case keybindings.Action("file_view.left"):
 			return intents.FileViewScrollHorizontal{Delta: -1}, true
-		case keybindings.Action("file_view.move_bottom"):
-			return intents.FileViewNavigate{Delta: 1, ToEnd: true}, true
 		case keybindings.Action("file_view.move_down"):
 			return intents.FileViewNavigate{Delta: 1}, true
-		case keybindings.Action("file_view.move_top"):
-			return intents.FileViewNavigate{Delta: -1, ToEnd: true}, true
 		case keybindings.Action("file_view.move_up"):
 			return intents.FileViewNavigate{Delta: -1}, true
 		case keybindings.Action("file_view.newer"):
@@ -282,9 +282,9 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.HelpClose{}, true
 		case keybindings.Action("help.filter"):
 			return intents.HelpFilter{}, true
-		case keybindings.Action("help.move_bottom"):
+		case keybindings.Action("help.go_to_bottom"):
 			return intents.HelpScroll{Delta: 999999}, true
-		case keybindings.Action("help.move_top"):
+		case keybindings.Action("help.go_to_top"):
 			return intents.HelpScroll{Delta: 0}, true
 		case keybindings.Action("help.page_down"):
 			return intents.HelpScroll{Delta: 10}, true

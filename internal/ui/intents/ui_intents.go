@@ -61,8 +61,8 @@ func (HelpFilter) isIntent() {}
 //jjui:bind scope=help action=scroll_down set=Delta:1
 //jjui:bind scope=help action=page_up set=Delta:-10
 //jjui:bind scope=help action=page_down set=Delta:10
-//jjui:bind scope=help action=move_top set=Delta:0
-//jjui:bind scope=help action=move_bottom set=Delta:999999
+//jjui:bind scope=help action=go_to_top set=Delta:0
+//jjui:bind scope=help action=go_to_bottom set=Delta:999999
 type HelpScroll struct {
 	Delta int
 }
