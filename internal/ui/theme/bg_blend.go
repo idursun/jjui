@@ -11,13 +11,21 @@ func (p *Palette) SetBackgroundBlend(ratio float64) { p.blendRatio = ratio }
 
 func (p *Palette) BackgroundBlend() float64 { return p.blendRatio }
 
-func (p *Palette) SetTerminalBackground(hex string) { p.terminal.background = hex }
+func (p *Palette) SetTerminalBackground(hex string) {
+	if p.terminal.background != hex {
+		clear(p.blended)
+	}
+	p.terminal.background = hex
+}
 
 func (p *Palette) TerminalBackground() string { return p.terminal.background }
 
 func (p *Palette) SetTerminalPaletteColor(slot int, hex string) {
 	if p.terminal.palette == nil {
 		p.terminal.palette = make(map[int]string)
+	}
+	if p.terminal.palette[slot] != hex {
+		clear(p.blended)
 	}
 	p.terminal.palette[slot] = hex
 }
@@ -38,9 +46,15 @@ func (p *Palette) GetBlendedCustom(
 	isSelected bool,
 	ratio float64,
 ) style.Style {
+	key := blendedCacheKey{paletteCacheKey{scope, component, role, isSelected}, ratio}
+	if cached, ok := p.blended[key]; ok {
+		return cached
+	}
 	s := p.get(scope, component, role, isSelected)
 	background, backgroundSet := p.resolveBackground(paletteKeys(scope, component, role, isSelected))
-	return p.applyBackgroundBlend(s, background, backgroundSet, scope, component, ratio)
+	s = p.applyBackgroundBlend(s, background, backgroundSet, scope, component, ratio)
+	p.blended[key] = s
+	return s
 }
 
 func (p *Palette) BlendBackgroundCustom(

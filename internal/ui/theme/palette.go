@@ -13,6 +13,7 @@ var DefaultPalette = NewPalette()
 type Palette struct {
 	styles     map[string]paletteStyle
 	cache      map[paletteCacheKey]style.Style
+	blended    map[blendedCacheKey]style.Style
 	terminal   terminalAppearance
 	blendRatio float64
 }
@@ -30,6 +31,11 @@ type paletteCacheKey struct {
 	isSelected bool
 }
 
+type blendedCacheKey struct {
+	paletteCacheKey
+	ratio float64
+}
+
 type paletteStyle struct {
 	style         style.Style
 	backgroundRaw string
@@ -38,8 +44,9 @@ type paletteStyle struct {
 
 func NewPalette() *Palette {
 	return &Palette{
-		styles: make(map[string]paletteStyle),
-		cache:  make(map[paletteCacheKey]style.Style),
+		styles:  make(map[string]paletteStyle),
+		cache:   make(map[paletteCacheKey]style.Style),
+		blended: make(map[blendedCacheKey]style.Style),
 	}
 }
 
@@ -54,6 +61,7 @@ func (p *Palette) addColor(key string, color config.Color) {
 
 func (p *Palette) Update(styleMap map[string]config.Color) {
 	clear(p.cache)
+	clear(p.blended)
 	clear(p.styles)
 	normalizedStyles := config.NormalizeColorSelectors(styleMap)
 	for key, color := range normalizedStyles {

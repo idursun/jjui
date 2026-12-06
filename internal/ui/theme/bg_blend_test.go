@@ -199,3 +199,48 @@ func TestPaletteGetBlended_UsesTerminalPalette(t *testing.T) {
 		})
 	}
 }
+
+func TestPaletteGetBlended_FollowsTerminalAndThemeChanges(t *testing.T) {
+	colors := map[string]config.Color{"picker badge": {Bg: "1"}}
+	type setup struct {
+		background string
+		red        string
+		ratio      float64
+		colors     map[string]config.Color
+	}
+	blended := func(palette *Palette) any {
+		return palette.GetBlended("picker", "", "badge", false).GetBackground()
+	}
+	fresh := func(s setup) any {
+		palette := NewPalette()
+		palette.Update(s.colors)
+		palette.SetBackgroundBlend(s.ratio)
+		palette.SetTerminalBackground(s.background)
+		palette.SetTerminalPaletteColor(1, s.red)
+		return blended(palette)
+	}
+
+	s := setup{"#000000", "#800000", 0.25, colors}
+	palette := NewPalette()
+	palette.Update(s.colors)
+	palette.SetBackgroundBlend(s.ratio)
+	palette.SetTerminalBackground(s.background)
+	palette.SetTerminalPaletteColor(1, s.red)
+	assert.Equal(t, fresh(s), blended(palette))
+
+	s.background = "#ffffff"
+	palette.SetTerminalBackground(s.background)
+	assert.Equal(t, fresh(s), blended(palette), "terminal background")
+
+	s.red = "#ff0000"
+	palette.SetTerminalPaletteColor(1, s.red)
+	assert.Equal(t, fresh(s), blended(palette), "terminal palette colour")
+
+	s.ratio = 0.75
+	palette.SetBackgroundBlend(s.ratio)
+	assert.Equal(t, fresh(s), blended(palette), "blend ratio")
+
+	s.colors = map[string]config.Color{"picker badge": {Bg: "#808080"}}
+	palette.Update(s.colors)
+	assert.Equal(t, fresh(s), blended(palette), "theme")
+}
