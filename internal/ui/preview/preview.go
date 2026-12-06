@@ -216,7 +216,7 @@ func (m *Model) reset() {
 // A refresh re-runs the command for the same item because the repository may have changed under it.
 func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.Cmd {
 	return common.Debounce(debounceId, debounceDuration, func() tea.Msg {
-		kind, value, changeId, commitId := "node", "", "", ""
+		kind, value, changeId, commitId := "revision", "", "", ""
 		switch sel := item.(type) {
 		case common.SelectedFile:
 			kind, value, changeId, commitId = "file", sel.File.Escaped(), sel.ChangeId, sel.CommitId
@@ -232,7 +232,7 @@ func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.
 		}
 		object, ok := config.Current.Preview.Object[kind]
 		if !ok {
-			object = config.Current.Preview.Object["node"]
+			object = config.Current.Preview.Object["revision"]
 		}
 		if len(object.Command) == 0 {
 			return nil

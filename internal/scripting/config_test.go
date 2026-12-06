@@ -395,5 +395,5 @@ end
 
 	assert.Equal(t, []string{"show", "$object.value"}, cfg.Preview.Object["bookmark"].Command)
 	assert.Equal(t, []string{"log", "-r", "$object.value"}, cfg.Preview.Object["tag"].Command)
-	assert.Equal(t, config.Current.Preview.Object["node"], cfg.Preview.Object["node"])
+	assert.Equal(t, config.Current.Preview.Object["revision"], cfg.Preview.Object["revision"])
 }

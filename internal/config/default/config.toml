@@ -37,8 +37,8 @@ bindings_profile = ":builtin"
   size = 50.0 # percent of the width, or of the height when at the bottom
   size_step = 5.0
 
-  # Kinds without an entry fall back to "node".
-  [preview.object.node]
+  # Kinds without an entry fall back to "revision".
+  [preview.object.revision]
     command = ["show", "--color", "always", "-r", "$object.change_id"]
   [preview.object.description]
     command = ["log", "--color", "always", "-r", "$object.change_id", "--no-graph", "-T", "description"]

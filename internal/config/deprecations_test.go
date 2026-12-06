@@ -46,3 +46,12 @@ width_increment_percentage = 2.0
 		"preview.width_increment_percentage has been renamed to preview.size_step",
 	}, warnings)
 }
+
+func TestDeprecatedConfigWarnings_PreviewObjectNode(t *testing.T) {
+	content := `
+[preview.object.node]
+command = ["show", "-r", "$object.change_id"]
+`
+	warnings := DeprecatedConfigWarnings(content)
+	assert.Equal(t, []string{"[preview.object.node] has been renamed to [preview.object.revision]"}, warnings)
+}

@@ -543,7 +543,7 @@ func TestSetupLuaTypes_PreservesExistingLuaRC(t *testing.T) {
 
 func TestLoadPreviewObjectOverrideKeepsOtherDefaultKinds(t *testing.T) {
 	cfg := loadDefaultConfig()
-	defaultNode := cfg.Preview.Object["node"]
+	defaultNode := cfg.Preview.Object["revision"]
 	require.NotEmpty(t, defaultNode.Command)
 
 	err := cfg.Load(`
@@ -557,6 +557,6 @@ command = ["log", "-r", "$object.value"]
 
 	assert.Equal(t, []string{"show", "$object.value"}, cfg.Preview.Object["bookmark"].Command)
 	assert.Equal(t, []string{"log", "-r", "$object.value"}, cfg.Preview.Object["tag"].Command)
-	assert.Equal(t, defaultNode, cfg.Preview.Object["node"])
+	assert.Equal(t, defaultNode, cfg.Preview.Object["revision"])
 	assert.NotEmpty(t, cfg.Preview.Object["file"].Command)
 }

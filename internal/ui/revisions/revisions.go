@@ -472,6 +472,9 @@ func (m *Model) Selection() common.SelectionSnapshot {
 
 // previewObject returns the kind and the jj argument that identify obj for the preview.
 func previewObject(obj *textObject) (string, string) {
+	if obj.Kind == textObjectNode {
+		return "revision", obj.Value
+	}
 	if obj.Kind != textObjectBookmark {
 		return obj.Kind, obj.Value
 	}

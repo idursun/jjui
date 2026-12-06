@@ -27,5 +27,8 @@ func DeprecatedConfigWarnings(content string) []string {
 	if md.IsDefined("preview", "width_increment_percentage") {
 		warnings = append(warnings, "preview.width_increment_percentage has been renamed to preview.size_step")
 	}
+	if md.IsDefined("preview", "object", "node") {
+		warnings = append(warnings, "[preview.object.node] has been renamed to [preview.object.revision]")
+	}
 	return warnings
 }
