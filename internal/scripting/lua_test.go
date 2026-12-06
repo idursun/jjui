@@ -577,3 +577,26 @@ func TestDialogHelpers_AccessViaJjuiNamespace(t *testing.T) {
 	assert.Equal(t, "function", vals[2].String())
 	assert.Equal(t, "function", vals[3].String())
 }
+
+func TestNavigateIntent_ReadsSnakeCaseOptions(t *testing.T) {
+	intent := navigateIntent(map[string]any{
+		"target":       "working_copy",
+		"ensure_view":  false,
+		"allow_stream": false,
+	})
+
+	assert.Equal(t, intents.TargetWorkingCopy, intent.Target)
+	require.NotNil(t, intent.EnsureView)
+	assert.False(t, *intent.EnsureView)
+	require.NotNil(t, intent.AllowStream)
+	assert.False(t, *intent.AllowStream)
+}
+
+func TestNavigateIntent_DropsTheOldSpellings(t *testing.T) {
+	for _, target := range []string{"working", "work"} {
+		assert.Equal(t, intents.TargetNone, navigateIntent(map[string]any{"target": target}).Target, target)
+	}
+	intent := navigateIntent(map[string]any{"ensureView": false, "allowStream": false})
+	assert.Nil(t, intent.EnsureView)
+	assert.Nil(t, intent.AllowStream)
+}

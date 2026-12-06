@@ -169,33 +169,7 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 		return yieldStep(L, step{cmd: revisions.RevisionsCmd(intent), matcher: matchUpdateRevisionsSuccess})
 	}))
 	revisionsTable.RawSetString("navigate", L.NewFunction(func(L *lua.LState) int {
-		payload := payloadFromTop(L)
-		target := intents.TargetNone
-		switch strings.ToLower(stringVal(payload, "target")) {
-		case "parent":
-			target = intents.TargetParent
-		case "child", "children":
-			target = intents.TargetChild
-		case "working", "working_copy", "work":
-			target = intents.TargetWorkingCopy
-		}
-		intent := intents.Navigate{
-			Delta:      intVal(payload, "by"),
-			IsPage:     boolVal(payload, "page"),
-			Target:     target,
-			ChangeID:   stringVal(payload, "to"),
-			FallbackID: stringVal(payload, "fallback"),
-		}
-		if v, ok := payload["ensureView"]; ok {
-			if b, ok := v.(bool); ok {
-				intent.EnsureView = new(b)
-			}
-		}
-		if v, ok := payload["allowStream"]; ok {
-			if b, ok := v.(bool); ok {
-				intent.AllowStream = new(b)
-			}
-		}
+		intent := navigateIntent(payloadFromTop(L))
 		return yieldStep(L, step{cmd: revisions.RevisionsCmd(intent)})
 	}))
 
@@ -481,6 +455,37 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 	L.SetGlobal("wait_close", waitCloseFn)
 	L.SetGlobal("wait_refresh", waitRefreshFn)
 	L.SetGlobal("change_workspace", changeWsFn)
+}
+
+// navigateIntent reads the options of revisions.navigate.
+func navigateIntent(payload map[string]any) intents.Navigate {
+	target := intents.TargetNone
+	switch strings.ToLower(stringVal(payload, "target")) {
+	case "parent":
+		target = intents.TargetParent
+	case "child", "children":
+		target = intents.TargetChild
+	case "working_copy":
+		target = intents.TargetWorkingCopy
+	}
+	intent := intents.Navigate{
+		Delta:      intVal(payload, "by"),
+		IsPage:     boolVal(payload, "page"),
+		Target:     target,
+		ChangeID:   stringVal(payload, "to"),
+		FallbackID: stringVal(payload, "fallback"),
+	}
+	if v, ok := payload["ensure_view"]; ok {
+		if b, ok := v.(bool); ok {
+			intent.EnsureView = new(b)
+		}
+	}
+	if v, ok := payload["allow_stream"]; ok {
+		if b, ok := v.(bool); ok {
+			intent.AllowStream = new(b)
+		}
+	}
+	return intent
 }
 
 func pushQueriedState(L *lua.LState, value any, ok bool) int {

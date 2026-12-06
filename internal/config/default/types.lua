@@ -6,7 +6,7 @@
 ---@field current fun(): string? Get the current selected revision's change ID
 ---@field checked fun(): string[] Get array of checked revision change IDs
 ---@field refresh fun(options?: {keep_selections?: boolean, selected_revision?: string}) Refresh revisions
----@field navigate fun(options?: {target?: "parent"|"child"|"children"|"working"|"working_copy"|"work", by?: integer, page?: boolean, to?: string, fallback?: string, ensureView?: boolean, allowStream?: boolean}) Navigate revisions
+---@field navigate fun(options?: {target?: "parent"|"child"|"children"|"working_copy", by?: integer, page?: boolean, to?: string, fallback?: string, ensure_view?: boolean, allow_stream?: boolean}) Navigate revisions
 
 ---@class jjui.revset
 ---@field current fun(): string Get current revset string
@@ -70,9 +70,9 @@ function exec_shell(command) end
 
 ---Split text into an array of lines
 ---@param text string Text to split
----@param keepEmpty? boolean Keep empty lines (default: false)
+---@param keep_empty? boolean Keep empty lines (default: false)
 ---@return string[] lines Array of lines
-function split_lines(text, keepEmpty) end
+function split_lines(text, keep_empty) end
 
 ---Quote a bookmark, tag or remote name as a jj exact string pattern
 ---@param name string Name to quote
@@ -721,7 +721,7 @@ function wait_refresh() end
 ---@field set_theme fun(name: string)
 ---@field copy_to_clipboard fun(text: string): boolean?, string?
 ---@field exec_shell fun(command: string)
----@field split_lines fun(text: string, keepEmpty?: boolean): string[]
+---@field split_lines fun(text: string, keep_empty?: boolean): string[]
 ---@field exact fun(name: string): string
 ---@field choose fun(...: string|string[]|{options?: string[]|string, title?: string, ordered?: boolean}): string|nil
 ---@field input fun(options?: {title?: string, prompt?: string, value?: string}): string|nil

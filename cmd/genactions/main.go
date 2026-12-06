@@ -1226,7 +1226,7 @@ const luaHandWrittenClasses = `---@class jjui.revisions
 ---@field current fun(): string? Get the current selected revision's change ID
 ---@field checked fun(): string[] Get array of checked revision change IDs
 ---@field refresh fun(options?: {keep_selections?: boolean, selected_revision?: string}) Refresh revisions
----@field navigate fun(options?: {target?: "parent"|"child"|"children"|"working"|"working_copy"|"work", by?: integer, page?: boolean, to?: string, fallback?: string, ensureView?: boolean, allowStream?: boolean}) Navigate revisions
+---@field navigate fun(options?: {target?: "parent"|"child"|"children"|"working_copy", by?: integer, page?: boolean, to?: string, fallback?: string, ensure_view?: boolean, allow_stream?: boolean}) Navigate revisions
 
 ---@class jjui.revset
 ---@field current fun(): string Get current revset string
@@ -1320,11 +1320,11 @@ var luaHandWrittenFunctions = []luaFunctionSpec{
 	},
 	{
 		Comment:     "Split text into an array of lines",
-		ParamDocs:   []string{"---@param text string Text to split", "---@param keepEmpty? boolean Keep empty lines (default: false)"},
+		ParamDocs:   []string{"---@param text string Text to split", "---@param keep_empty? boolean Keep empty lines (default: false)"},
 		ReturnDocs:  []string{"---@return string[] lines Array of lines"},
-		Declaration: "function split_lines(text, keepEmpty) end",
+		Declaration: "function split_lines(text, keep_empty) end",
 		FieldName:   "split_lines",
-		FieldType:   "fun(text: string, keepEmpty?: boolean): string[]",
+		FieldType:   "fun(text: string, keep_empty?: boolean): string[]",
 	},
 	{
 		Comment:     "Quote a bookmark, tag or remote name as a jj exact string pattern",
