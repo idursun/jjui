@@ -155,7 +155,7 @@ lua = """
 [[actions]]
 name = "revset.bookmarks.leave"
 lua = """
- jjui.builtin.revset.bookmarks.exit()
+ jjui.builtin.revset.bookmarks.cancel()
  jjui.builtin.revisions.object_node()
  """
 
@@ -368,7 +368,7 @@ lua = """
    flash({ text = "Workspace " .. name .. " is missing on disk", error = true })
    return
  end
- jjui.builtin.revset.workspaces.exit()
+ jjui.builtin.revset.workspaces.cancel()
  jjui.builtin.revisions.object_node()
  revisions.refresh({ selected_revision = "@" })
  """

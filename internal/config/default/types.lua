@@ -554,7 +554,6 @@ function wait_refresh() end
 ---@field remotes jjui.revset.bookmarks.remotes
 ---@field cancel fun()
 ---@field edit_filter fun()
----@field exit fun()
 ---@field focus_remotes fun()
 ---@field next_remote fun()
 ---@field prev_remote fun()
@@ -590,7 +589,6 @@ function wait_refresh() end
 
 ---@class jjui.revset.workspaces
 ---@field cancel fun()
----@field exit fun()
 
 ---@class jjui.status
 ---@field input jjui.status.input
@@ -623,7 +621,6 @@ function wait_refresh() end
 
 ---@class jjui.ui.overlay
 ---@field cancel fun()
----@field dismiss fun()
 
 ---@class jjui.ui.preview
 ---@field expand fun()

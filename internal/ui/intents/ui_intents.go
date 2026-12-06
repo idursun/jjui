@@ -160,7 +160,6 @@ type Cancel struct{}
 
 func (Cancel) isIntent() {}
 
-//jjui:bind scope=ui.overlay action=dismiss
 //jjui:bind scope=ui.overlay action=cancel
 type DismissOverlay struct{}
 

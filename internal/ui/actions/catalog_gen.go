@@ -843,8 +843,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.RevsetBookmarksExit{}, true
 		case keybindings.Action("revset.bookmarks.edit_filter"):
 			return intents.RevsetBookmarksFilter{}, true
-		case keybindings.Action("revset.bookmarks.exit"):
-			return intents.RevsetBookmarksExit{}, true
 		case keybindings.Action("revset.bookmarks.focus_remotes"):
 			return intents.RevsetBookmarksFocusRemotes{}, true
 		case keybindings.Action("revset.bookmarks.next_remote"):
@@ -906,8 +904,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("revset.workspaces.cancel"):
 			return intents.RevsetWorkspacesExit{}, true
-		case keybindings.Action("revset.workspaces.exit"):
-			return intents.RevsetWorkspacesExit{}, true
 		}
 	case ScopeStatusInput:
 		switch action {
@@ -958,8 +954,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeUiOverlay:
 		switch action {
 		case keybindings.Action("ui.overlay.cancel"):
-			return intents.DismissOverlay{}, true
-		case keybindings.Action("ui.overlay.dismiss"):
 			return intents.DismissOverlay{}, true
 		}
 	case ScopeUiPreview:

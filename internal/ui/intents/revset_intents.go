@@ -49,7 +49,6 @@ type RevsetWorkspaces struct{}
 
 func (RevsetWorkspaces) isIntent() {}
 
-//jjui:bind scope=revset.workspaces action=exit
 //jjui:bind scope=revset.workspaces action=cancel
 type RevsetWorkspacesExit struct{}
 
@@ -70,7 +69,6 @@ type RevsetBookmarksFilter struct{}
 
 func (RevsetBookmarksFilter) isIntent() {}
 
-//jjui:bind scope=revset.bookmarks action=exit
 //jjui:bind scope=revset.bookmarks action=cancel
 type RevsetBookmarksExit struct{}
 
