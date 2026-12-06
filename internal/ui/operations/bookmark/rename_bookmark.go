@@ -6,7 +6,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -108,7 +107,7 @@ func (r *RenameBookmarkOperation) RenderSegment(tb *render.TextBuilder, s style.
 		return false
 	}
 	tb.Cursor(r.name.Cursor())
-	if content := r.styledContent(s.Lipgloss()); content != "" {
+	if content := r.styledContent(s); content != "" {
 		tb.Write(content)
 	} else {
 		// An emptied name still needs a cell for the cursor.
@@ -142,9 +141,9 @@ func (r *RenameBookmarkOperation) Name() string {
 }
 
 // styledContent renders the input with the style of the text it replaces.
-func (r *RenameBookmarkOperation) styledContent(style lipgloss.Style) string {
+func (r *RenameBookmarkOperation) styledContent(s style.Style) string {
 	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
-	textStyle := style.Inline(true)
+	textStyle := s.Lipgloss().Inline(true)
 	styles := r.name.Styles()
 	styles.Focused.Text = textStyle
 	styles.Focused.Prompt = textStyle

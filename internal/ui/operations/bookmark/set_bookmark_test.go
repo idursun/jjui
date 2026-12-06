@@ -1,13 +1,14 @@
 package bookmark
 
 import (
-	"github.com/idursun/jjui/internal/style"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
@@ -111,13 +112,28 @@ func TestSetBookmarkModel_PreviewNamesChosenBookmark(t *testing.T) {
 	op := newRankingOperation(t, commandRunner)
 	defer commandRunner.Verify()
 
-	assert.Equal(t, " ← near", op.preview())
+	assert.Equal(t, " ← near", previewText(op))
 
 	test.SimulateModel(op, test.Type("above-far"))
-	assert.Equal(t, " backwards", op.preview())
+	assert.Equal(t, " backwards", previewText(op))
 
 	test.SimulateModel(op, test.Type("-new"))
-	assert.Empty(t, op.preview())
+	assert.Empty(t, previewText(op))
+}
+
+// previewText is the plain text writePreview draws.
+func previewText(op *SetBookmarkOperation) string {
+	dl := render.NewDisplayContext()
+	tb := dl.Text(0, 0, 0)
+	op.writePreview(tb)
+	width, height := tb.Measure()
+	tb.Done()
+	if width == 0 {
+		return ""
+	}
+	buf := render.NewScreenBuffer(width, height)
+	dl.Render(buf)
+	return ansi.Strip(buf.Render())
 }
 
 func TestSetBookmarkModel_RenderSegmentReversesOnlyChosen(t *testing.T) {

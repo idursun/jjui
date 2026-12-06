@@ -8,7 +8,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -54,8 +53,8 @@ type SetBookmarkOperation struct {
 	// cycleBase is the input a completion cycle started from.
 	cycleBase string
 	styles    struct {
-		text   lipgloss.Style
-		dimmed lipgloss.Style
+		text   style.Style
+		dimmed style.Style
 	}
 }
 
@@ -190,7 +189,9 @@ func (s *SetBookmarkOperation) RenderInline(tb *render.TextBuilder, commit *jj.C
 	if at != operations.AnchorBeforeCommitId || commit.GetChangeId() != s.revision {
 		return
 	}
-	tb.Cursor(s.name.Cursor()).Write(s.viewContent() + s.preview()).Write(s.name.Styles().Focused.Text.Render(" "))
+	tb.Cursor(s.name.Cursor()).Write(s.viewContent())
+	s.writePreview(tb)
+	tb.Styled(" ", s.styles.text)
 }
 
 func (s *SetBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
@@ -198,21 +199,19 @@ func (s *SetBookmarkOperation) BlockHeight(*jj.Commit, operations.Slot, int) int
 func (s *SetBookmarkOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-// preview names the bookmark that would move here.
-func (s *SetBookmarkOperation) preview() string {
+// writePreview names the bookmark that would move here.
+func (s *SetBookmarkOperation) writePreview(tb *render.TextBuilder) {
 	chosen := s.chosen()
 	if chosen == nil {
-		return ""
+		return
 	}
-	var parts []string
 	// A typed name is already visible in the input.
 	if s.name.Value() == "" {
-		parts = append(parts, s.styles.dimmed.Render(" ← "), s.styles.text.Render(chosen.name))
+		tb.Styled(" ← ", s.styles.dimmed).Styled(chosen.name, s.styles.text)
 	}
 	if chosen.backwards {
-		parts = append(parts, s.styles.dimmed.Render(" backwards"))
+		tb.Styled(" backwards", s.styles.dimmed)
 	}
-	return lipgloss.JoinHorizontal(lipgloss.Left, parts...)
 }
 
 // RenderSegment reverses the bookmark that would move.
@@ -263,21 +262,22 @@ func NewSetBookmarkOperation(context *context.MainContext, changeId string, init
 		// -1 means no active completion cycle.
 		suggestionIndex: -1,
 	}
-	op.styles.text = theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss().Inline(true)
-	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
+	op.styles.text = theme.DefaultPalette.Get("revisions", "", "text", false)
+	op.styles.dimmed = theme.DefaultPalette.Get("revisions", "", "dimmed", false)
 	return op
 }
 
 func (s *SetBookmarkOperation) viewContent() string {
+	text, dimmed := s.styles.text.Lipgloss().Inline(true), s.styles.dimmed.Lipgloss().Inline(true)
 	styles := s.name.Styles()
-	styles.Focused.Text = s.styles.text
-	styles.Focused.Prompt = s.styles.text
-	styles.Focused.Suggestion = s.styles.dimmed
-	styles.Focused.Placeholder = s.styles.dimmed
-	styles.Blurred.Text = s.styles.text
-	styles.Blurred.Prompt = s.styles.text
-	styles.Blurred.Suggestion = s.styles.dimmed
-	styles.Blurred.Placeholder = s.styles.dimmed
+	styles.Focused.Text = text
+	styles.Focused.Prompt = text
+	styles.Focused.Suggestion = dimmed
+	styles.Focused.Placeholder = dimmed
+	styles.Blurred.Text = text
+	styles.Blurred.Prompt = text
+	styles.Blurred.Suggestion = dimmed
+	styles.Blurred.Placeholder = dimmed
 	s.name.SetStyles(styles)
 
 	return s.name.View()

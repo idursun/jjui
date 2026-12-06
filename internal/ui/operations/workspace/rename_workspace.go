@@ -6,7 +6,6 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/parser"
 	"github.com/idursun/jjui/internal/screen"
@@ -124,21 +123,14 @@ func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, s style
 	if after != "" {
 		after = " " + after
 	}
-	tb.Styled(before, s).Cursor(r.name.Cursor()).Write(r.styledContent(s.Lipgloss())).Styled("@"+after, s)
+	value := r.name.Value()
+	if value == "" {
+		value = " "
+	}
+	tb.Styled(before, s).Cursor(r.name.Cursor()).Styled(value, s).Styled("@"+after, s)
 	return true
 }
 
 func (r *RenameWorkspaceOperation) Name() string {
 	return "rename workspace"
-}
-
-// styledContent renders the name with the style of the text it replaces. The
-// terminal cursor marks the edit position, so only the value is drawn and the
-// @ that follows stays next to it.
-func (r *RenameWorkspaceOperation) styledContent(style lipgloss.Style) string {
-	value := r.name.Value()
-	if value == "" {
-		value = " "
-	}
-	return style.Inline(true).Render(value)
 }
