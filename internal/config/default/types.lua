@@ -555,7 +555,7 @@ function wait_refresh() end
 ---@field interactive fun()
 ---@field keep_emptied fun()
 ---@field target_picker fun()
----@field use_destination_msg fun()
+---@field use_destination_message fun()
 ---@field close fun()
 
 ---@class jjui.revisions.tag

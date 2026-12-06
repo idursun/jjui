@@ -180,7 +180,7 @@ bindings = [
     { key = "alt+enter", action = "revisions.squash.apply", scope = "revisions.squash", desc = "force apply", args = { force = true } },
     { key = "t", action = "revisions.squash.target_picker", scope = "revisions.squash", desc = "set target" },
     { key = "e", action = "revisions.squash.keep_emptied", scope = "revisions.squash", desc = "keep emptied" },
-    { key = "d", action = "revisions.squash.use_destination_msg", scope = "revisions.squash", desc = "use destination message" },
+    { key = "d", action = "revisions.squash.use_destination_message", scope = "revisions.squash", desc = "use destination message" },
     { key = "i", action = "revisions.squash.interactive", scope = "revisions.squash", desc = "interactive" },
 
     # revisions.revert

@@ -296,7 +296,7 @@ var builtInActionScopes = map[string][]string{
 	"revisions.squash.interactive":                  {"revisions.squash"},
 	"revisions.squash.keep_emptied":                 {"revisions.squash"},
 	"revisions.squash.target_picker":                {"revisions.squash"},
-	"revisions.squash.use_destination_msg":          {"revisions.squash"},
+	"revisions.squash.use_destination_message":      {"revisions.squash"},
 	"revisions.tag.track":                           {"revisions.tag"},
 	"revisions.tag.untrack":                         {"revisions.tag"},
 	"revisions.target_picker.apply":                 {"revisions.target_picker"},

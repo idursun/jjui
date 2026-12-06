@@ -782,7 +782,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.SquashToggleOption{Option: intents.SquashOptionKeepEmptied}, true
 		case keybindings.Action("revisions.squash.target_picker"):
 			return intents.SquashOpenTargetPicker{}, true
-		case keybindings.Action("revisions.squash.use_destination_msg"):
+		case keybindings.Action("revisions.squash.use_destination_message"):
 			return intents.SquashToggleOption{Option: intents.SquashOptionUseDestinationMessage}, true
 		}
 	case ScopeTag:

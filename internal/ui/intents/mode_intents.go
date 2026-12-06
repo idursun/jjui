@@ -74,7 +74,7 @@ const (
 )
 
 //jjui:bind scope=revisions.squash action=keep_emptied set=Option:SquashOptionKeepEmptied
-//jjui:bind scope=revisions.squash action=use_destination_msg set=Option:SquashOptionUseDestinationMessage
+//jjui:bind scope=revisions.squash action=use_destination_message set=Option:SquashOptionUseDestinationMessage
 //jjui:bind scope=revisions.squash action=interactive set=Option:SquashOptionInteractive
 type SquashToggleOption struct {
 	Option SquashOption
