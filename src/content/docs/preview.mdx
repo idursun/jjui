@@ -9,11 +9,11 @@ Press `p` to toggle the preview pane. It updates automatically as you navigate â
 
 ## Context-aware content
 
-The preview follows the focused object. Press `h`/`l` on a revision to move between its objects, and the preview changes with them. Kinds without their own command fall back to `node`.
+The preview follows the focused object. Press `h`/`l` on a revision to move between its objects, and the preview changes with them. Kinds without their own command fall back to `revision`.
 
 | Focused object | What preview shows |
 |----------------|--------------------|
-| Revision (`node`) | Diff of that revision (`jj show`) |
+| Revision (`revision`) | Diff of that revision (`jj show`) |
 | Description | The full description (`jj log -T description`) |
 | Bookmark | Diff of the branch since its fork point (`jj diff`) |
 | Conflicted bookmark | The bookmark's targets (`jj bookmark list`) |
@@ -26,7 +26,7 @@ The preview follows the focused object. Press `h`/`l` on a revision to move betw
 | `all` on the remotes line | Configured remotes (`jj git remote list`) |
 | `local` on the remotes line | Local bookmarks (`jj bookmark list`) |
 
-Change ID, commit ID, author, timestamp, tag, divergent and elided objects use the `node` command.
+Change ID, commit ID, author, timestamp, tag, divergent and elided objects use the `revision` command.
 
 {/* TODO: screenshot */}
 
@@ -85,7 +85,7 @@ size_step = 5.0
 Each kind of object has its own `[preview.object.<kind>]` table with a `command`: the arguments passed to `jj`. These are the defaults:
 
 ```toml
-[preview.object.node]
+[preview.object.revision]
 command = ["show", "--color", "always", "-r", "$object.change_id"]
 
 [preview.object.description]
@@ -122,7 +122,7 @@ command = ["bookmark", "list", "--color", "always"]
 command = ["workspace", "root", "--color", "always", "--name", "$object.value"]
 ```
 
-An object kind without a table falls back to `node`. You only need to write the tables you want to change. For example, to show a bookmark's own revision instead of the whole branch:
+An object kind without a table falls back to `revision`. You only need to write the tables you want to change. For example, to show a bookmark's own revision instead of the whole branch:
 
 ```toml
 [preview.object.bookmark]

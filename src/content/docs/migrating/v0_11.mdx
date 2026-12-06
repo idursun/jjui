@@ -63,7 +63,7 @@ Bookmarks can be checked individually with `space`: delete, forget, advance, mov
 | Old | New |
 |-----|-----|
 | `[bookmark] interactive_bookmark_pane` | Removed |
-| `[preview] revision_command` | `[preview.object.node] command` |
+| `[preview] revision_command` | `[preview.object.revision] command` |
 | `[preview] evolog_command` | `[preview.object.evolog] command` |
 | `[preview] oplog_command` | `[preview.object.operation] command` |
 | `[preview] file_command` | `[preview.object.file] command` |
@@ -72,7 +72,7 @@ Bookmarks can be checked individually with `space`: delete, forget, advance, mov
 | `[preview] width_increment_percentage` | `[preview] size_step`. The old key prints a warning and is ignored |
 | `[revisions] log_batching` | Removed; the log always loads in batches of `log_batch_size`. When the selected revision disappears, the cursor stays on its row |
 
-The preview now follows the focused object. Kinds without an entry fall back to `node`.
+The preview now follows the focused object. Kinds without an entry fall back to `revision`.
 
 In these commands `$change_id` becomes `$object.change_id`, and `$file` becomes `$object.value`:
 
@@ -138,7 +138,7 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `bookmark_pane.cycle_remotes`, `bookmarks.cycle_remotes`, `git.cycle_remotes` | `revset.bookmarks.next_remote` |
 | `bookmark_pane.cycle_remotes_back`, `bookmarks.cycle_remotes_back`, `git.cycle_remotes_back` | `revset.bookmarks.prev_remote` |
 
-New scopes and actions you may want to bind: `revisions.object_next`, `revisions.object_prev`, `revisions.object_node`, `revisions.object_cycle` (with `args.kind`), `revisions.object_focus`, `revisions.add_to_revset`, `revisions.details.leave`, `revisions.open_set_tag`, `revisions.open_add_workspace`, `revset.bookmarks.*`, `ui.overlay.cancel`. See `internal/config/default/bindings.toml` for the defaults.
+New scopes and actions you may want to bind: `revisions.object_next`, `revisions.object_prev`, `revisions.object_revision`, `revisions.object_cycle` (with `args.kind`), `revisions.object_focus`, `revisions.add_to_revset`, `revisions.details.leave`, `revisions.open_set_tag`, `revisions.open_add_workspace`, `revset.bookmarks.*`, `ui.overlay.cancel`. See `internal/config/default/bindings.toml` for the defaults.
 
 ### Removed
 
@@ -258,3 +258,5 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor!: rename move_top and move_bottom to go_to_top and go_to_bottom` | [Renamed](#renamed), [Lua](#lua) |
 | `refactor(annotation)!: rename parent_revision and child_revision to jump_to_parent and jump_to_children` | [Renamed](#renamed), [Lua](#lua) |
 | `refactor!: rename move_up and move_down to prev and next` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor(preview)!: rename preview.object.node to preview.object.revision` | [Removed config keys](#removed-config-keys). `[preview.object.node]` from a v0.11 build prints a warning and is ignored |
+| `refactor(revisions)!: rename object_node to object_revision` | No change needed from v0.10 |

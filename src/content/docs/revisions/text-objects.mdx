@@ -3,7 +3,7 @@ title: Text Objects
 description: Point at anything on a revision and act on it
 ---
 
-The cursor in the [Revisions](/jjui/revisions) view does not stop at the revision. It can move onto anything `jjui` draws on it: the change id, the commit id, a bookmark, a tag, a workspace, the author, the timestamp, the description, a conflict or divergent marker, or the `~ (elided revisions)` marker. These are called text objects. The revision itself is the "node".
+The cursor in the [Revisions](/jjui/revisions) view does not stop at the revision. It can move onto anything `jjui` draws on it: the change id, the commit id, a bookmark, a tag, a workspace, the author, the timestamp, the description, a conflict or divergent marker, or the `~ (elided revisions)` marker. These are called text objects.
 
 `jjui` does not inject its own log template. It reads the labels from `jj log --color=debug`, so whatever `jj log` shows is what you can point at.
 
