@@ -78,8 +78,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.AnnotationAdd{}, true
 		case keybindings.Action("annotation.cancel"):
 			return intents.Cancel{}, true
-		case keybindings.Action("annotation.child_revision"):
-			return intents.AnnotationNavigateChild{}, true
 		case keybindings.Action("annotation.clear"):
 			return intents.AnnotationClear{}, true
 		case keybindings.Action("annotation.comment_picker"):
@@ -96,6 +94,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.AnnotationMove{Delta: 1, HalfPage: true}, true
 		case keybindings.Action("annotation.half_page_up"):
 			return intents.AnnotationMove{Delta: -1, HalfPage: true}, true
+		case keybindings.Action("annotation.jump_to_children"):
+			return intents.AnnotationNavigateChild{}, true
+		case keybindings.Action("annotation.jump_to_parent"):
+			return intents.AnnotationNavigateParent{}, true
 		case keybindings.Action("annotation.left"):
 			return intents.AnnotationScrollHorizontal{Delta: -1}, true
 		case keybindings.Action("annotation.move_down"):
@@ -108,8 +110,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.AnnotationMove{Delta: 1, Page: true}, true
 		case keybindings.Action("annotation.page_up"):
 			return intents.AnnotationMove{Delta: -1, Page: true}, true
-		case keybindings.Action("annotation.parent_revision"):
-			return intents.AnnotationNavigateParent{}, true
 		case keybindings.Action("annotation.prev_file"):
 			return intents.AnnotationFileNavigate{Delta: -1}, true
 		case keybindings.Action("annotation.right"):
