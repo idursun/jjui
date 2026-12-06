@@ -2,6 +2,7 @@ package style
 
 import (
 	"fmt"
+	"image/color"
 	"testing"
 
 	"charm.land/lipgloss/v2"
@@ -34,9 +35,9 @@ func TestInherit_InheritsAsLipglossDoes(t *testing.T) {
 		for j, theme := range themes {
 			for k, matched := range themes {
 				t.Run(fmt.Sprint(i, j, k), func(t *testing.T) {
-					base := FromUV(drawn(child)).Inherit(FromLipgloss(theme))
+					base := FromUV(drawn(child)).Inherit(fromLipgloss(theme))
 					assert.Equal(t, drawn(child.Inherit(theme)), base.UV())
-					match := base.Inherit(FromLipgloss(matched))
+					match := base.Inherit(fromLipgloss(matched))
 					assert.Equal(t, drawn(child.Inherit(theme).Inherit(matched)), match.UV())
 				})
 			}
@@ -44,10 +45,10 @@ func TestInherit_InheritsAsLipglossDoes(t *testing.T) {
 	}
 }
 
-func TestLipgloss_RoundTripsThroughFromLipgloss(t *testing.T) {
+func TestLipgloss_RoundTripsThroughfromLipgloss(t *testing.T) {
 	var styles []Style
 	for _, s := range append(parsed, themes...) {
-		styles = append(styles, FromLipgloss(s))
+		styles = append(styles, fromLipgloss(s))
 	}
 	styles = append(styles,
 		Style{},
@@ -57,7 +58,7 @@ func TestLipgloss_RoundTripsThroughFromLipgloss(t *testing.T) {
 	)
 	for i, s := range styles {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
-			assert.Equal(t, s, FromLipgloss(s.Lipgloss()))
+			assert.Equal(t, s, fromLipgloss(s.Lipgloss()))
 		})
 	}
 }
@@ -82,7 +83,7 @@ func TestBuilders_DrawAsTheirLipglossCounterparts(t *testing.T) {
 	for i, tt := range tests {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
 			assert.Equal(t, drawn(tt.lipgloss), tt.style.UV())
-			assert.Equal(t, FromLipgloss(tt.lipgloss).UV(), tt.style.UV())
+			assert.Equal(t, fromLipgloss(tt.lipgloss).UV(), tt.style.UV())
 		})
 	}
 }
@@ -105,7 +106,7 @@ func TestColours_NoColorIsNoColour(t *testing.T) {
 func TestGetters_ReadAsLipglossDoes(t *testing.T) {
 	for i, l := range append(parsed, themes...) {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
-			s := FromLipgloss(l)
+			s := fromLipgloss(l)
 			assert.Equal(t, l.GetBold(), s.GetBold())
 			assert.Equal(t, l.GetFaint(), s.GetFaint())
 			assert.Equal(t, l.GetItalic(), s.GetItalic())
@@ -116,4 +117,45 @@ func TestGetters_ReadAsLipglossDoes(t *testing.T) {
 			assert.Equal(t, fmt.Sprint(l.GetBackground()), fmt.Sprint(s.GetBackground()))
 		})
 	}
+}
+
+const lipglossAttrMask = fields(uv.AttrBold | uv.AttrFaint | uv.AttrItalic | uv.AttrBlink | uv.AttrReverse | uv.AttrStrikethrough)
+
+// sentinel sets everything, to tell what a lipgloss style leaves unset.
+var sentinel = lipgloss.NewStyle().
+	Bold(true).Faint(true).Italic(true).Underline(true).Blink(true).Reverse(true).Strikethrough(true).
+	Foreground(color.RGBA{R: 1, G: 2, B: 3, A: 0xff}).
+	Background(color.RGBA{R: 1, G: 2, B: 3, A: 0xff}).
+	UnderlineColor(color.RGBA{R: 1, G: 2, B: 3, A: 0xff})
+
+// fromLipgloss is what style passes on through lipgloss.Style.Inherit:
+// margins, padding and the like are left out. It renders style twice, so
+// convert once rather than per use.
+func fromLipgloss(style lipgloss.Style) Style {
+	inherited := lipgloss.NewStyle().Inherit(style)
+	// What is unset comes out as zero alone and as the sentinel's value on
+	// top of the sentinel; what is set comes out the same both times.
+	alone := drawn(inherited)
+	over := drawn(inherited.Inherit(sentinel))
+	set := fields(^(alone.Attrs ^ over.Attrs)) & lipglossAttrMask
+	if alone.Fg == over.Fg {
+		set |= fieldFg
+	}
+	if alone.Bg == over.Bg {
+		set |= fieldBg
+	}
+	if alone.UnderlineColor == over.UnderlineColor {
+		set |= fieldUnderlineColor
+	}
+	if alone.Underline == over.Underline {
+		set |= fieldUnderline
+	}
+	return Style{cell: alone, set: set}
+}
+
+// drawn is the cell style lipgloss draws a letter with.
+func drawn(style lipgloss.Style) uv.Style {
+	buf := uv.NewScreenBuffer(1, 1)
+	uv.NewStyledString(style.Render("x")).Draw(buf, buf.Bounds())
+	return buf.CellAt(0, 0).Style
 }
