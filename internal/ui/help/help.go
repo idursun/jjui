@@ -5,8 +5,8 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/actions"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -231,7 +231,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	shortcutStyle := theme.DefaultPalette.Get("help", "", "shortcut", false)
 	dimmed := theme.DefaultPalette.Get("help", "", "dimmed", false)
 	dimmedStyle := dimmed.Lipgloss()
-	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Lipgloss().Inherit(dimmedStyle)
+	descStyle := theme.DefaultPalette.Get("help", "", "desc", false).Inherit(dimmed)
 
 	inputStyles := m.input.Styles()
 	inputStyles.Focused.Text = shortcutStyle.Lipgloss()
@@ -278,13 +278,15 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	if m.filtered != nil {
 		groups = m.filtered
 	}
-	var lines []string
+	var lines []func(tb *render.TextBuilder)
 	for i, group := range groups {
 		if i > 0 {
-			lines = append(lines, "")
+			lines = append(lines, func(*render.TextBuilder) {})
 		}
-		lines = append(lines, headingStyle.Lipgloss().Width(contentBox.R.Dx()).Render("  "+group.Name+" "))
-		lines = append(lines, m.renderEntries(group.Entries, contentBox.R.Dx(), shortcutStyle.Lipgloss(), descStyle)...)
+		heading := "  " + group.Name + " "
+		width := contentBox.R.Dx()
+		lines = append(lines, func(tb *render.TextBuilder) { tb.Sized(heading, headingStyle, width, render.AlignLeft) })
+		lines = append(lines, m.renderEntries(group.Entries, contentBox.R.Dx(), shortcutStyle, descStyle)...)
 	}
 
 	// clamp scroll
@@ -302,11 +304,13 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	for i, line := range visible {
 		y := contentBox.R.Min.Y + i
 		rect := layout.Rect(contentBox.R.Min.X, y, contentBox.R.Dx(), 1)
-		dl.Text(rect.Min.X, rect.Min.Y, common.ZMenuContent).Clip(rect).PreserveBackground().Write(line).Done()
+		tb := dl.Text(rect.Min.X, rect.Min.Y, common.ZMenuContent).Clip(rect).PreserveBackground()
+		line(tb)
+		tb.Done()
 	}
 }
 
-func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descStyle lipgloss.Style) []string {
+func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descStyle style.Style) []func(tb *render.TextBuilder) {
 	maxLabelWidth := 0
 	for _, e := range entries {
 		if w := render.StringWidth(e.Label); w > maxLabelWidth {
@@ -319,25 +323,22 @@ func (m *Model) renderEntries(entries []Entry, width int, shortcutStyle, descSty
 	actualColWidth := width / numCols
 	numRows := (len(entries) + numCols - 1) / numCols
 
-	var lines []string
+	var lines []func(tb *render.TextBuilder)
 	for row := range numRows {
-		var line strings.Builder
-		for col := range numCols {
-			idx := col*numRows + row
-			if idx >= len(entries) {
-				continue
+		lines = append(lines, func(tb *render.TextBuilder) {
+			for col := range numCols {
+				idx := col*numRows + row
+				if idx >= len(entries) {
+					continue
+				}
+				e := entries[idx]
+				tb.Write("  ").Sized(e.Label, shortcutStyle, maxLabelWidth+1, render.AlignLeft).Write(" ").Styled(e.Desc, descStyle)
+				entryWidth := 2 + maxLabelWidth + 1 + 1 + render.StringWidth(e.Desc)
+				if col < numCols-1 {
+					tb.Write(strings.Repeat(" ", max(0, actualColWidth-entryWidth)))
+				}
 			}
-			e := entries[idx]
-			label := shortcutStyle.Width(maxLabelWidth + 1).Render(e.Label)
-			desc := descStyle.Render(e.Desc)
-			entry := "  " + label + " " + desc
-			entryWidth := render.StringWidth(entry)
-			if col < numCols-1 {
-				entry += strings.Repeat(" ", max(0, actualColWidth-entryWidth))
-			}
-			line.WriteString(entry)
-		}
-		lines = append(lines, line.String())
+		})
 	}
 	return lines
 }
