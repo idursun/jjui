@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"strings"
 
-	"charm.land/lipgloss/v2"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/formatters"
 	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/idursun/jjui/internal/config"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/theme"
 )
 
@@ -60,23 +60,23 @@ func Style(dark bool, scope string, terminalPalette map[int]string) *chroma.Styl
 		if !ok {
 			fallbacks = []string{"text"}
 		}
-		style := lipgloss.NewStyle()
+		var s style.Style
 		// Resolve explicit syntax selectors before broad palette defaults, so an
 		// absent class style can inherit type even when syntax has a base style.
 		for _, role := range fallbacks {
-			style = style.Inherit(theme.DefaultPalette.Get("", "", "syntax "+role, false).Lipgloss())
+			s = s.Inherit(theme.DefaultPalette.Get("", "", "syntax "+role, false))
 		}
 		role := fallbacks[len(fallbacks)-1]
-		style = style.Inherit(theme.DefaultPalette.Get("", "syntax", role, false).Lipgloss())
+		s = s.Inherit(theme.DefaultPalette.Get("", "syntax", role, false))
 		for _, role := range fallbacks {
-			style = style.Inherit(defaults.Get("", "syntax", role, false).Lipgloss())
+			s = s.Inherit(defaults.Get("", "syntax", role, false))
 		}
 		if role == "text" {
-			style = style.Inherit(theme.DefaultPalette.Get(scope, "", "text", false).Lipgloss())
+			s = s.Inherit(theme.DefaultPalette.Get(scope, "", "text", false))
 		}
 		// Chroma needs RGB; NoColor and unreported palette entries stay unset.
 		var colour chroma.Colour
-		if rgb, ok := theme.ResolveRGBFallback(style.GetForeground(), terminalPalette); ok {
+		if rgb, ok := theme.ResolveRGBFallback(s.GetForeground(), terminalPalette); ok {
 			colour = chroma.NewColour(rgb[0], rgb[1], rgb[2])
 		}
 		entry := chroma.StyleEntry{
@@ -84,13 +84,13 @@ func Style(dark bool, scope string, terminalPalette map[int]string) *chroma.Styl
 			Colour:    colour,
 			Bold:      chroma.No, Italic: chroma.No, Underline: chroma.No,
 		}
-		if style.GetBold() {
+		if s.GetBold() {
 			entry.Bold = chroma.Yes
 		}
-		if style.GetItalic() {
+		if s.GetItalic() {
 			entry.Italic = chroma.Yes
 		}
-		if style.GetUnderline() {
+		if s.GetUnderline() {
 			entry.Underline = chroma.Yes
 		}
 		// Backgrounds belong to the diff and selection layers.
