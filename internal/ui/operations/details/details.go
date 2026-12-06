@@ -439,7 +439,9 @@ func (s *Operation) renderIntoRect(dl *render.DisplayContext, rect layout.Rectan
 			if s.Len() == 0 {
 				message = "No changes"
 			}
-			dl.AddDraw(layout.Rect(rect.Min.X, contentY, rect.Dx(), 1), dimmedStyle.Lipgloss().Render(message), 0)
+			messageRect := layout.Rect(rect.Min.X, contentY, rect.Dx(), 1)
+			dl.AddFill(messageRect, ' ', style.Style{}, 0)
+			dl.Text(messageRect.Min.X, messageRect.Min.Y, 0).Clip(messageRect).Styled(message, dimmedStyle).Done()
 		} else {
 			// viewRect is already absolute, so don't reapply the parent screen offset.
 			viewRect := layout.Box{R: layout.Rect(rect.Min.X, contentY, rect.Dx(), listHeight)}
