@@ -66,11 +66,13 @@ func Style(dark bool, scope string, terminalPalette map[int]string) *chroma.Styl
 		for _, role := range fallbacks {
 			s = s.Inherit(theme.DefaultPalette.Get("", "", "syntax "+role, false))
 		}
-		role := fallbacks[len(fallbacks)-1]
-		s = s.Inherit(theme.DefaultPalette.Get("", "syntax", role, false))
+		// Only syntax selectors apply: a bare role such as "comment" is a view's scope.
+		s = s.Inherit(theme.DefaultPalette.Get("", "", "syntax", false))
 		for _, role := range fallbacks {
-			s = s.Inherit(defaults.Get("", "syntax", role, false))
+			s = s.Inherit(defaults.Get("", "", "syntax "+role, false))
 		}
+		s = s.Inherit(defaults.Get("", "", "syntax", false))
+		role := fallbacks[len(fallbacks)-1]
 		if role == "text" {
 			s = s.Inherit(theme.DefaultPalette.Get(scope, "", "text", false))
 		}

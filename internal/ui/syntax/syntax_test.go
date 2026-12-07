@@ -62,6 +62,24 @@ func TestSyntaxClassFallsBackToType(t *testing.T) {
 	}
 }
 
+func TestSyntaxIgnoresBareRoleSelectors(t *testing.T) {
+	previous := theme.DefaultPalette
+	t.Cleanup(func() { theme.DefaultPalette = previous })
+	theme.DefaultPalette = theme.NewPalette()
+	bold := true
+	theme.DefaultPalette.Update(map[string]config.Color{
+		"comment": {Fg: "#ff0000", Bold: &bold},
+		"keyword": {Fg: "#00ff00"},
+	})
+	for _, scope := range []string{"comment", "file_view"} {
+		style := Style(true, scope, nil)
+		assert.NotEqual(t, chroma.MustParseColour("#ff0000"), style.Get(chroma.CommentSingle).Colour)
+		assert.Equal(t, chroma.No, style.Get(chroma.CommentSingle).Bold)
+		assert.Equal(t, chroma.Yes, style.Get(chroma.CommentSingle).Italic)
+		assert.NotEqual(t, chroma.MustParseColour("#00ff00"), style.Get(chroma.Keyword).Colour)
+	}
+}
+
 func TestHighlightPicksTheLexerFromThePath(t *testing.T) {
 	h := New(true, "preview", nil)
 	assert.Contains(t, h.Highlight("main.go", "package main\n"), "\x1b[")
