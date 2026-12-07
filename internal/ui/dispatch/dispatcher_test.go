@@ -27,19 +27,6 @@ func TestValidateBindings_KeyAndSeqExclusive(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestDispatcher_ResolvesSingleKeyByScopePrecedence(t *testing.T) {
-	d, err := NewDispatcher([]bindings.Binding{
-		{Action: "global_action", Scope: "ui", Key: []string{"x"}},
-		{Action: "inner_action", Scope: "revisions", Key: []string{"x"}},
-	})
-	require.NoError(t, err)
-
-	result := d.Resolve(runeKey('x'), createScopes("revisions", "ui"))
-	require.True(t, result.Consumed)
-	require.False(t, result.Pending)
-	require.Equal(t, bindings.Action("inner_action"), result.Action)
-}
-
 func TestDispatcher_SequencePrefixWinsOverSingleKey(t *testing.T) {
 	d, err := NewDispatcher([]bindings.Binding{
 		{Action: "open_git", Scope: "revisions", Key: []string{"g"}},

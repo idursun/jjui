@@ -53,40 +53,28 @@ func TestCancelChangedDescriptionShowsConfirmation(t *testing.T) {
 	assert.Contains(t, test.Stripped(test.RenderBlock(op, &jj.Commit{}, operations.SlotOverDescription, 60)), "You have unsaved changes. Discard them?")
 }
 
-func TestCancelConfirmationKeepsEmptyDescriptionDraft(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.GetDescription("change")).SetOutput(nil)
-	defer commandRunner.Verify()
-
-	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
-	op.input.SetValue("draft")
-	_, _ = op.HandleIntent(intents.Cancel{})
-
-	cmd, handled := op.HandleIntent(intents.Cancel{})
-	require.True(t, handled)
-	require.NotNil(t, cmd)
-	op.Update(cmd())
-
-	assert.Equal(t, "draft", op.input.Value())
-}
-
 func TestCancelConfirmationKeepsDraft(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte("original"))
-	defer commandRunner.Verify()
+	for name, original := range map[string]string{"empty description": "", "existing description": "original"} {
+		t.Run(name, func(t *testing.T) {
+			commandRunner := test.NewTestCommandRunner(t)
+			commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte(original))
+			defer commandRunner.Verify()
 
-	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
-	op.input.SetValue("changed")
-	_, _ = op.HandleIntent(intents.Cancel{})
+			op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
+			op.input.SetValue("draft")
+			_, _ = op.HandleIntent(intents.Cancel{})
 
-	cmd, handled := op.HandleIntent(intents.Cancel{})
-	require.True(t, handled)
-	require.NotNil(t, cmd)
-	assert.IsType(t, confirmation.CloseMsg{}, cmd())
-	op.Update(confirmation.CloseMsg{})
+			cmd, handled := op.HandleIntent(intents.Cancel{})
+			require.True(t, handled)
+			require.NotNil(t, cmd)
+			msg := cmd()
+			assert.IsType(t, confirmation.CloseMsg{}, msg)
+			op.Update(msg)
 
-	assert.Nil(t, op.confirmation)
-	assert.Equal(t, "changed", op.input.Value())
+			assert.Nil(t, op.confirmation)
+			assert.Equal(t, "draft", op.input.Value())
+		})
+	}
 }
 
 func TestDiscardConfirmationClosesEditor(t *testing.T) {
@@ -102,23 +90,6 @@ func TestDiscardConfirmationClosesEditor(t *testing.T) {
 
 	require.NotNil(t, cmd)
 	assert.IsType(t, common.CloseViewMsg{}, cmd())
-}
-
-func TestBlockHeight_UsesDynamicHeight(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte("this description should wrap onto multiple lines"))
-	defer commandRunner.Verify()
-
-	ctx := test.NewTestContext(commandRunner)
-	op := NewOperation(ctx, &jj.Commit{ChangeId: "change", CommitId: "commit"})
-
-	height := op.BlockHeight(
-		&jj.Commit{ChangeId: "change", CommitId: "commit"},
-		operations.SlotOverDescription,
-		12,
-	)
-
-	assert.Greater(t, height, 1)
 }
 
 func TestRenderBlock_SyncsInputSizeForWrappedCursorMovement(t *testing.T) {

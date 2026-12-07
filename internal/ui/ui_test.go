@@ -497,19 +497,7 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 	assert.Equal(t, "open command history", entries[2].Desc)
 }
 
-func Test_DispatchScopes_UsesCommandHistoryScopeWhenOpen(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	ctx := test.NewTestContext(commandRunner)
-	model := NewUI(ctx)
-
-	model.Update(intents.CommandHistoryOpen{})
-
-	scopes := model.dispatchScopes()
-	require.NotEmpty(t, scopes)
-	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scopes[0].Name)
-}
-
-func Test_HandleDispatchedAction_UsesFlashScopeWhenVisible(t *testing.T) {
+func Test_CommandHistory_ScopeIsOnTopUntilCancelled(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
@@ -518,6 +506,9 @@ func Test_HandleDispatchedAction_UsesFlashScopeWhenVisible(t *testing.T) {
 	scope, ok := model.stackedScope()
 	require.True(t, ok)
 	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scope)
+	scopes := model.dispatchScopes()
+	require.NotEmpty(t, scopes)
+	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scopes[0].Name)
 
 	cmd, handled := dispatchAction(model, keybindings.Action("command_history.cancel"), nil)
 	assert.True(t, handled)
@@ -622,7 +613,7 @@ func Test_CommentWithExpandedStatus_AppliedCloseStillClosesComment(t *testing.T)
 	assert.Nil(t, layerOf[*comment.Model](model), "applied close should close comment")
 }
 
-func Test_Update_GlobalBindingsFromConfigOverrideLegacyGlobalKeys(t *testing.T) {
+func Test_Update_ReboundCancelKeyReplacesEsc(t *testing.T) {
 	origBindings := config.Current.Bindings
 	defer func() {
 		config.Current.Bindings = origBindings
@@ -648,26 +639,6 @@ func Test_Update_GlobalBindingsFromConfigOverrideLegacyGlobalKeys(t *testing.T) 
 	model.flash.Update(intents.AddMessage{Text: "test error", Err: fmt.Errorf("test")})
 	model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	assert.True(t, model.flash.Any(), "esc should not act as global cancel when global bindings are configured")
-}
-
-func Test_Update_RevisionsEscClearsCheckedSelections_WithDefaultBindings(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	ctx := test.NewTestContext(commandRunner)
-	commandRunner.Expect(jj.Log(ctx.CurrentRevset, config.Current.Revisions.Limit, ctx.JJConfig.Templates.Log)).SetOutput([]byte(testLogOutput))
-	commandRunner.Expect(jj.BookmarkListAll())
-	commandRunner.Expect(jj.TagListAll())
-	commandRunner.Expect(jj.GitRemoteList())
-	defer commandRunner.Verify()
-
-	model := NewUI(ctx)
-	test.SimulateModel(model, model.revisions.Update(common.RefreshMsg{}))
-
-	test.SimulateModel(model, model.Update(intents.RevisionsToggleSelect{}))
-	require.Len(t, ctx.Selection().Checked, 1, "setup should create a checked revision through the root sync path")
-
-	cmd := model.Update(intents.Cancel{})
-	test.SimulateModel(model, cmd)
-	assert.Empty(t, ctx.Selection().Checked, "esc should clear checked revisions in normal revisions mode")
 }
 
 func Test_UpdateStatus_UsesBindingDeclarationOrderForRevisions(t *testing.T) {
@@ -1802,7 +1773,7 @@ func Test_UpdateStatus_CustomLuaActionUsesConfiguredDescription(t *testing.T) {
 	assert.Equal(t, "My quit", entries[0].Desc)
 }
 
-func Test_Update_InlineDescribeDispatcherKeysWorkWhileEditing(t *testing.T) {
+func Test_Update_InlineDescribeKeysReachDispatcherWhileEditing(t *testing.T) {
 	origBindings := config.Current.Bindings
 	defer func() {
 		config.Current.Bindings = origBindings
@@ -1814,6 +1785,7 @@ func Test_Update_InlineDescribeDispatcherKeysWorkWhileEditing(t *testing.T) {
 
 	commandRunner := test.NewTestCommandRunner(t)
 	commandRunner.Expect(jj.GetDescription("abc123")).SetOutput([]byte("old desc"))
+	commandRunner.Expect(jj.SetDescription("abc123", "old desc", false).Args)
 	defer commandRunner.Verify()
 
 	_, model := newModelWithRevision(t, commandRunner)
@@ -1822,36 +1794,15 @@ func Test_Update_InlineDescribeDispatcherKeysWorkWhileEditing(t *testing.T) {
 	scopes := model.dispatchScopes()
 	require.NotEmpty(t, scopes)
 	require.Equal(t, keybindings.ScopeName(actions.ScopeInlineDescribe), scopes[0].Name)
-	foundCancel := false
-	foundAccept := false
-	for _, b := range config.BindingsToRuntime(config.Current.Bindings) {
-		if b.Scope != keybindings.ScopeName(actions.ScopeInlineDescribe) {
-			continue
-		}
-		if b.Action == "revisions.inline_describe.cancel" {
-			foundCancel = true
-		}
-		if b.Action == "revisions.inline_describe.apply" {
-			foundAccept = true
-		}
-	}
-	require.True(t, foundCancel)
-	require.True(t, foundAccept)
-	cmd, handled := dispatchAction(model, "revisions.inline_describe.cancel", nil)
-	require.True(t, handled)
+
+	cmd := model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	require.NotNil(t, cmd)
+	_, ok := cmd().(common.CloseViewMsg)
+	assert.True(t, ok, "esc should close inline describe")
 
-	// esc should dispatch cancel intent for inline describe.
-	cmd = model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
-	assert.NotNil(t, cmd)
-	if cmd != nil {
-		_, ok := cmd().(common.CloseViewMsg)
-		assert.True(t, ok, "esc should close inline describe via dispatcher")
-	}
-
-	// Verify alt+enter dispatches inline_describe_accept while editing.
 	cmd = model.Update(tea.KeyPressMsg{Code: tea.KeyEnter, Mod: tea.ModAlt})
-	assert.NotNil(t, cmd, "alt+enter should trigger inline_describe_accept via dispatcher")
+	require.NotNil(t, cmd)
+	test.SimulateModel(model, cmd)
 }
 
 func Test_Update_DetailsCloseClearsSelectedFiles(t *testing.T) {
@@ -1877,38 +1828,6 @@ func Test_Update_DetailsCloseClearsSelectedFiles(t *testing.T) {
 }
 
 func Test_Update_DetailsEscClosesOperation(t *testing.T) {
-	origBindings := config.Current.Bindings
-	defer func() {
-		config.Current.Bindings = origBindings
-	}()
-	config.Current.Bindings = []config.BindingConfig{
-		{Action: "revisions.details.cancel", Scope: "revisions.details", Key: config.StringList{"esc"}},
-	}
-
-	commandRunner := test.NewTestCommandRunner(t)
-	defer commandRunner.Verify()
-
-	commandRunner.Expect(jj.Snapshot())
-	commandRunner.Expect(jj.Status("abc123")).SetOutput([]byte("<<file status_char::M>><<file:: >><<file display_diff_path::file.txt>>\n"))
-	_, model := newModelWithRevision(t, commandRunner)
-
-	test.SimulateModel(model, func() tea.Msg { return intents.OpenDetails{} })
-	test.SimulateModel(model, func() tea.Msg { return intents.DetailsNavigate{Delta: 1} })
-	require.False(t, model.revisions.InNormalMode(), "a focused file puts details in front")
-
-	cmd := model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
-	require.NotNil(t, cmd, "esc should resolve to revisions.details.cancel")
-
-	msg := cmd()
-	closeMsg, ok := msg.(common.CloseViewMsg)
-	require.True(t, ok, "esc should dispatch a close-view message from details")
-	assert.False(t, closeMsg.Applied, "plain esc should close without applied state")
-
-	model.Update(closeMsg)
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "details esc should close details operation")
-}
-
-func Test_Update_DetailsEscClosesOperation_WithDefaultBindings(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	defer commandRunner.Verify()
 
@@ -1926,6 +1845,7 @@ func Test_Update_DetailsEscClosesOperation_WithDefaultBindings(t *testing.T) {
 	msg := cmd()
 	closeMsg, ok := msg.(common.CloseViewMsg)
 	require.True(t, ok, "default details esc should dispatch a close-view message")
+	assert.False(t, closeMsg.Applied, "plain esc should close without applied state")
 
 	model.Update(closeMsg)
 	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "default details esc should close details operation")

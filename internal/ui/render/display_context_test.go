@@ -246,14 +246,12 @@ func TestDisplayContext_HighlightPreservesWideCharactersWithExistingBackground(t
 
 func TestEmptyDisplayContext(t *testing.T) {
 	dl := NewDisplayContext()
-
-	// Rendering empty display context should not panic
 	buf := uv.NewScreenBuffer(10, 1)
-	dl.Render(buf)
 
-	// Should not panic - that's the main test
-	// Empty buffer output may be empty or whitespace, both are valid
-	_ = buf.Render()
+	assert.NotPanics(t, func() {
+		dl.Render(buf)
+		_ = buf.Render()
+	})
 }
 
 func TestDisplayContext_PassiveCursorDoesNotReplaceCursor(t *testing.T) {

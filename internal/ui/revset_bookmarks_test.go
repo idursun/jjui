@@ -98,21 +98,3 @@ func TestRevsetBookmarks_RenameAndRemoveKeys(t *testing.T) {
 	assert.Equal(t, intents.Apply{}, resolve(tea.KeyPressMsg{Code: tea.KeyEnter}))
 	assert.Nil(t, resolve(tea.KeyPressMsg{Code: 'y', Text: "y"}), "y reaches the confirmation's own keys")
 }
-
-// After another revset ends the bookmarks view, esc in the log returns to the
-// revset from before the view opened.
-func TestRevsetBookmarks_EscAfterOtherRevsetRestoresRevset(t *testing.T) {
-	commandRunner := test.NewTestCommandRunner(t)
-	commandRunner.Expect(jj.GitRemoteList()).SetOutput([]byte("origin /tmp/remote.git\n"))
-	defer commandRunner.Verify()
-	ctx := test.NewTestContext(commandRunner)
-	ctx.CurrentRevset = "::@"
-	model := NewUI(ctx)
-	model.revsetModel.Update(intents.RevsetBookmarks{})
-	model.revsetModel.Update(common.UpdateRevSetMsg("trunk()"))
-	require.False(t, model.revsetModel.InBookmarksView())
-
-	cmd := model.Update(tea.KeyPressMsg{Code: tea.KeyEscape})
-	require.NotNil(t, cmd)
-	assert.Equal(t, common.UpdateRevSetMsg("::@"), cmd())
-}

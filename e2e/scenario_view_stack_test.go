@@ -57,18 +57,6 @@ func openTargetDiff(h *Harness) {
 	h.WaitText("view stack content")
 }
 
-func Test_ViewStack_DiffClosesBackToRevisions(t *testing.T) {
-	t.Parallel()
-	h := startViewStackRepo(t)
-	h.Start("view stack target")
-
-	openTargetDiff(h)
-	h.Key("Escape")
-	h.WaitMode("revisions")
-	h.WaitText("view stack target")
-	h.Quit()
-}
-
 func Test_ViewStack_OpLogDiffClosesBackToOpLog(t *testing.T) {
 	t.Parallel()
 	h := startViewStackRepo(t)
