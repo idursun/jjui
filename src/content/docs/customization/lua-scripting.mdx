@@ -39,7 +39,7 @@ desc = "hello"
 
 Helper functions and the `revisions`, `revset`, and `context` tables are available both as top-level globals and under the `jjui` namespace — `flash(...)` and `jjui.flash(...)` are the same, and `revisions.edit()` and `jjui.revisions.edit()` are the same.
 
-Other built-in action scopes (`ui`, `diff`, `oplog`, `annotation`, `undo`, `redo`, `choose`, `input`, `command_history`, `file_search`) are **only** available under the `jjui` namespace — e.g. `jjui.oplog.restore()`, not `oplog.restore()`.
+Other built-in action scopes (`ui`, `diff`, `oplog`, `comment`, `undo`, `redo`, `choose`, `input`, `command_history`, `file_search`) are **only** available under the `jjui` namespace — e.g. `jjui.oplog.restore()`, not `oplog.restore()`.
 
 Built-in action wrappers are additionally available under `jjui.builtin.*`, which forces built-in resolution and ignores any user-defined overrides for those action names.
 
@@ -253,7 +253,7 @@ revset.set({ value = "trunk()" })
 | `revisions.open_add_workspace({ value? })` | Open the add workspace input, optionally prefilled |
 | `revisions.open_squash()` | Enter squash mode |
 | `revisions.open_diff_range()` | Enter diff range mode |
-| `revisions.open_annotation()` | Open the experimental Annotation View |
+| `revisions.open_comments()` | Open the experimental Comment View |
 | `revisions.open_file_view()` | Open the [File View](/jjui/file-view) |
 | `revisions.open_quick_search()` | Start quick search |
 
@@ -520,24 +520,24 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.oplog.page_up()` / `jjui.oplog.page_down()` |
 | `jjui.oplog.cancel()` |
 
-### jjui.annotation.*
+### jjui.comment.*
 
-These actions are available in the experimental Annotation View.
+These actions are available in the experimental Comment View.
 
 | Function |
 |----------|
-| `jjui.annotation.prev()` / `next()` |
-| `jjui.annotation.select_up()` / `select_down()` |
-| `jjui.annotation.page_up()` / `page_down()` |
-| `jjui.annotation.half_page_up()` / `half_page_down()` |
-| `jjui.annotation.go_to_top()` / `go_to_bottom()` |
-| `jjui.annotation.left()` / `right()` |
-| `jjui.annotation.prev_file()` / `next_file()` |
-| `jjui.annotation.target_picker()` / `comment_picker()` |
-| `jjui.annotation.jump_to_parent()` / `jump_to_children()` |
-| `jjui.annotation.toggle_presentation()` / `toggle_wrap()` |
-| `jjui.annotation.add()` / `delete()` / `clear()` / `copy()` |
-| `jjui.annotation.editor.save()` / `jjui.annotation.editor.cancel()` |
+| `jjui.comment.prev()` / `next()` |
+| `jjui.comment.select_up()` / `select_down()` |
+| `jjui.comment.page_up()` / `page_down()` |
+| `jjui.comment.half_page_up()` / `half_page_down()` |
+| `jjui.comment.go_to_top()` / `go_to_bottom()` |
+| `jjui.comment.left()` / `right()` |
+| `jjui.comment.prev_file()` / `next_file()` |
+| `jjui.comment.target_picker()` / `picker()` |
+| `jjui.comment.jump_to_parent()` / `jump_to_children()` |
+| `jjui.comment.toggle_presentation()` / `toggle_wrap()` |
+| `jjui.comment.add()` / `delete()` / `clear()` / `copy()` |
+| `jjui.comment.editor.save()` / `jjui.comment.editor.cancel()` |
 
 ### jjui.diff.*
 

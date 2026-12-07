@@ -22,6 +22,7 @@ This guide lists what a v0.10 user has to change.
 - If you bind `revisions.details.filter_apply`, `filter_cancel` or `revisions.squash.use_destination_msg`, see [Renamed](#renamed).
 - If you bind `accept`, `close`, `exit`, `dismiss` or per-view `quit` actions, see [Renamed](#renamed) and [Removed](#removed).
 - If you bind `move_up`, `move_down`, `move_top`, `move_bottom`, `annotation.parent_revision` or `annotation.child_revision`, see [Renamed](#renamed).
+- If you bind `revisions.open_annotation` or actions in the `annotation` scopes, or style `annotation` in your theme, the Annotation View is now the Comment View: see [Renamed](#renamed) and [Theme](#theme).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -50,7 +51,7 @@ See [Text objects](/jjui/revisions/text-objects) for the full list of objects an
 | Checkmark in front of a checked revision | Checked objects are highlighted in place (theme key `revisions checked`) |
 | `ctrl+t` fuzzy file search (and its live mode) | `ctrl+t` opens the [File View](/jjui/file-view): pick a file, then see it annotated line by line and step through its history |
 | `w` force rewrite on a change id, `w` update stale on a workspace | `alt+w`. `w` now opens the workspaces view (`working_copies()`) |
-| Annotation View `{` child, `}` parent | `{` parent, `}` child |
+| Annotation View (now the Comment View) `{` child, `}` parent | `{` parent, `}` child |
 | `esc` bound separately in each scope | One cancel key: bind `ui.cancel` in the `ui` scope to change it everywhere |
 | Details keys act on the first file | File actions need a highlighted or checked file. Revision keys (diff, split, squash, rebase, absorb, select) act on the revision while the change id is focused |
 
@@ -117,7 +118,11 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
 | `<scope>.move_up`, `<scope>.move_down` in every scope, e.g. `revisions.move_down` | `<scope>.prev`, `<scope>.next`, e.g. `revisions.next` |
 | `annotation.move_top`, `annotation.move_bottom`, and the same in `diff`, `file_view` and `help` | `go_to_top`, `go_to_bottom` in the same scope |
-| `annotation.parent_revision`, `annotation.child_revision` | `annotation.jump_to_parent`, `annotation.jump_to_children` |
+| `annotation.parent_revision`, `annotation.child_revision` | `comment.jump_to_parent`, `comment.jump_to_children` |
+| `revisions.open_annotation` | `revisions.open_comments` |
+| scopes `annotation`, `annotation.confirmation`, `annotation.editor` and their actions, e.g. `annotation.add` | `comment`, `comment.confirmation`, `comment.editor`, e.g. `comment.add` |
+| `annotation.comment_picker` | `comment.picker` |
+| `when` conditions `annotation.can_annotate`, `annotation.has_annotations`, `annotation.has_annotation_at_cursor`, `annotation.can_navigate_revisions` | `comment.can_comment`, `comment.has_comments`, `comment.has_comment_at_cursor`, `comment.can_navigate_revisions` |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
 
 `<op>` is one of `rebase`, `squash`, `duplicate`, `abandon`, `absorb`, `set_parents` (and `ace_jump` also on `bookmark_target`).
@@ -180,7 +185,8 @@ scope = "revisions.nav"
 | `revisions.details.quit()`, `revisions.evolog.quit()`, `oplog.quit()` | `ui.quit()` |
 | `revset.bookmarks.exit()`, `revset.workspaces.exit()`, `ui.overlay.dismiss()` | `cancel()` in the same scope |
 | `inline_describe.accept()`, `inline_describe.force_accept()` | `inline_describe.apply()`, `inline_describe.force_apply()` |
-| `move_up()`, `move_down()`, `move_top()`, `move_bottom()` in every scope, `annotation.parent_revision()`, `annotation.child_revision()` | `prev()`, `next()`, `go_to_top()`, `go_to_bottom()`, `annotation.jump_to_parent()`, `annotation.jump_to_children()` |
+| `move_up()`, `move_down()`, `move_top()`, `move_bottom()` in every scope, `annotation.parent_revision()`, `annotation.child_revision()` | `prev()`, `next()`, `go_to_top()`, `go_to_bottom()`, `comment.jump_to_parent()`, `comment.jump_to_children()` |
+| `revisions.open_annotation()`, `jjui.annotation.*` | `revisions.open_comments()`, `jjui.comment.*`. `jjui.annotation.comment_picker()` is `jjui.comment.picker()` |
 
 `context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `value`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
 
@@ -214,6 +220,8 @@ Two keys were added:
 ```
 
 `revisions object:selected` styles the focused object, and `revisions checked` highlights checked objects in place of the old checkmark.
+
+The Annotation View keys were renamed with the view: `annotation header`, `annotation dimmed`, `annotation error` and `annotation:selected` are now `comment header`, `comment dimmed`, `comment error` and `comment:selected`. The same goes for any other `annotation` key in your theme.
 
 ---
 
@@ -260,3 +268,4 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor!: rename move_up and move_down to prev and next` | [Renamed](#renamed), [Lua](#lua) |
 | `refactor(preview)!: rename preview.object.node to preview.object.revision` | [Removed config keys](#removed-config-keys). `[preview.object.node]` from a v0.11 build prints a warning and is ignored |
 | `refactor(revisions)!: rename object_node to object_revision` | No change needed from v0.10 |
+| `refactor!: rename the annotation view to the comment view` | [Renamed](#renamed), [Lua](#lua), [Theme](#theme) |
