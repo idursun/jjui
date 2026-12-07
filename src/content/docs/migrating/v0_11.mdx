@@ -53,6 +53,7 @@ See [Text objects](/jjui/revisions/text-objects) for the full list of objects an
 | `w` force rewrite on a change id, `w` update stale on a workspace | `alt+w`. `w` now opens the workspaces view (`working_copies()`) |
 | Annotation View (now the Comment View) `{` child, `}` parent | `{` parent, `}` child |
 | `esc` bound separately in each scope | One cancel key: bind `ui.cancel` in the `ui` scope to change it everywhere |
+| `shift+w` opens and closes command history | `shift+w` only opens it; `esc` closes it |
 | Details keys act on the first file | File actions need a highlighted or checked file. Revision keys (diff, split, squash, rebase, absorb, select) act on the revision while the change id is focused |
 
 Bookmarks can be checked individually with `space`: delete, forget, advance, move, track, untrack and push apply to every checked bookmark.
@@ -154,7 +155,7 @@ New scopes and actions you may want to bind: `revisions.object_next`, `revisions
 | `ui.focus_next_pane` | Only the bookmark pane used it |
 | `bookmark_pane.*` (the rest: cursor movement, confirmation, filter dialogs, `toggle_expand`, `toggle_select`, `apply`, `cancel`, `edit`) | Use the bookmarks view |
 | `bookmarks.*` (the rest: `apply`, `cancel`, `quit`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the bookmarks view |
-| `oplog.close`, `file_view.close`, `command_history.close`, `help.close` | Use `.cancel`. In help, `cancel` clears an active filter before it closes the view. The default `shift+w` binding in command history now uses `command_history.cancel` |
+| `oplog.close`, `file_view.close`, `command_history.close`, `help.close` | Use `.cancel`. In help, `cancel` clears an active filter before it closes the view |
 | `revisions.details.quit`, `revisions.evolog.quit`, `oplog.quit` | Use `ui.quit`, which works in these views |
 | `git.*` (the rest: `apply`, `cancel`, `quit`, `filter`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the remotes line |
 
@@ -270,3 +271,4 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(revisions)!: rename object_node to object_revision` | No change needed from v0.10 |
 | `refactor!: rename the annotation view to the comment view` | [Renamed](#renamed), [Lua](#lua), [Theme](#theme) |
 | `refactor(help)!: drop help.close in favour of cancel` | [Removed](#removed), [Lua](#lua) |
+| `refactor(command history)!: close with cancel only` | [Key changes](#key-changes) |
