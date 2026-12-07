@@ -473,7 +473,7 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 		config.Current.Bindings = origBindings
 	}()
 	config.Current.Bindings = []config.BindingConfig{
-		{Action: "ui.show_command_history", Scope: "ui", Key: config.StringList{"W"}},
+		{Action: "ui.open_command_history", Scope: "ui", Key: config.StringList{"W"}},
 		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
 		{Action: "command_history.next", Scope: "command_history", Key: config.StringList{"j"}},
 		{Action: "command_history.delete_selected", Scope: "command_history", Key: config.StringList{"d"}},
@@ -494,7 +494,7 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 	assert.Equal(t, "d", entries[1].Label)
 	assert.Equal(t, "delete selected", entries[1].Desc)
 	assert.Equal(t, "W", entries[2].Label)
-	assert.Equal(t, "show command history", entries[2].Desc)
+	assert.Equal(t, "open command history", entries[2].Desc)
 }
 
 func Test_DispatchScopes_UsesCommandHistoryScopeWhenOpen(t *testing.T) {
@@ -702,7 +702,7 @@ func Test_UpdateStatus_IncludesAlwaysOnUiBindings(t *testing.T) {
 	}()
 	config.Current.Bindings = []config.BindingConfig{
 		{Action: "revisions.next", Scope: "revisions", Key: config.StringList{"j"}},
-		{Action: "ui.show_command_history", Scope: "ui", Key: config.StringList{"W"}, Desc: "command history"},
+		{Action: "ui.open_command_history", Scope: "ui", Key: config.StringList{"W"}, Desc: "command history"},
 	}
 
 	commandRunner := test.NewTestCommandRunner(t)
@@ -710,7 +710,7 @@ func Test_UpdateStatus_IncludesAlwaysOnUiBindings(t *testing.T) {
 	model := NewUI(ctx)
 
 	model.updateStatus()
-	assert.Contains(t, help.FlatEntries(model.status.Help()), help.Entry{Action: "ui.show_command_history", Label: "W", Desc: "command history"})
+	assert.Contains(t, help.FlatEntries(model.status.Help()), help.Entry{Action: "ui.open_command_history", Label: "W", Desc: "command history"})
 }
 
 func Test_Update_SequencePrefixBeatsSingleKeyBinding(t *testing.T) {
