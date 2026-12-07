@@ -154,7 +154,7 @@ New scopes and actions you may want to bind: `revisions.object_next`, `revisions
 | `ui.focus_next_pane` | Only the bookmark pane used it |
 | `bookmark_pane.*` (the rest: cursor movement, confirmation, filter dialogs, `toggle_expand`, `toggle_select`, `apply`, `cancel`, `edit`) | Use the bookmarks view |
 | `bookmarks.*` (the rest: `apply`, `cancel`, `quit`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the bookmarks view |
-| `oplog.close`, `file_view.close`, `command_history.close` | Use `.cancel`. The default `shift+w` binding in command history now uses `command_history.cancel` |
+| `oplog.close`, `file_view.close`, `command_history.close`, `help.close` | Use `.cancel`. In help, `cancel` clears an active filter before it closes the view. The default `shift+w` binding in command history now uses `command_history.cancel` |
 | `revisions.details.quit`, `revisions.evolog.quit`, `oplog.quit` | Use `ui.quit`, which works in these views |
 | `git.*` (the rest: `apply`, `cancel`, `quit`, `filter`, `move_up`, `move_down`, `page_up`, `page_down`) | Use the remotes line |
 
@@ -181,7 +181,7 @@ scope = "revisions.nav"
 | `context.checked_change_ids()` | `context.checked_objects()` and read `change_id` |
 | `context.checked_commit_ids()` | `context.checked_objects()` and read `commit_id` |
 | `context.checked_files()` | `context.checked_objects()` and read `value` of the objects with `kind == "file"` |
-| `close()` as an alias of `cancel()` in every scope, e.g. `revisions.details.close()` | `cancel()`, e.g. `revisions.details.cancel()`. Only `help.close()` remains, because it closes help directly while `help.cancel()` clears the filter first |
+| `close()` in every scope, e.g. `revisions.details.close()` and `help.close()` | `cancel()`, e.g. `revisions.details.cancel()`. `help.cancel()` clears an active filter before it closes help |
 | `revisions.details.quit()`, `revisions.evolog.quit()`, `oplog.quit()` | `ui.quit()` |
 | `revset.bookmarks.exit()`, `revset.workspaces.exit()`, `ui.overlay.dismiss()` | `cancel()` in the same scope |
 | `inline_describe.accept()`, `inline_describe.force_accept()` | `inline_describe.apply()`, `inline_describe.force_apply()` |
@@ -269,3 +269,4 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(preview)!: rename preview.object.node to preview.object.revision` | [Removed config keys](#removed-config-keys). `[preview.object.node]` from a v0.11 build prints a warning and is ignored |
 | `refactor(revisions)!: rename object_node to object_revision` | No change needed from v0.10 |
 | `refactor!: rename the annotation view to the comment view` | [Renamed](#renamed), [Lua](#lua), [Theme](#theme) |
+| `refactor(help)!: drop help.close in favour of cancel` | [Removed](#removed), [Lua](#lua) |
