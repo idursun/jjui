@@ -927,7 +927,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("ui.expand_status"):
 			return intents.ExpandStatusToggle{}, true
 		case keybindings.Action("ui.open_command_history"):
-			return intents.CommandHistoryToggle{}, true
+			return intents.CommandHistoryOpen{}, true
 		case keybindings.Action("ui.open_help"):
 			return intents.OpenHelp{}, true
 		case keybindings.Action("ui.open_oplog"):

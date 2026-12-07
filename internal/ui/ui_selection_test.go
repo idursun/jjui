@@ -111,7 +111,7 @@ func TestDirectHandleIntentLeavesNotificationToUpdate(t *testing.T) {
 	}})
 	require.NotNil(t, model.Update(tea.ModeReportMsg{}))
 	// Opening history replaces the selection provider synchronously.
-	_, handled := model.HandleIntent(intents.CommandHistoryToggle{})
+	_, handled := model.HandleIntent(intents.CommandHistoryOpen{})
 	require.True(t, handled)
 	assert.Nil(t, ctx.Selection().Highlighted, "live reads do not depend on notification")
 	cmd := model.Update(tea.ModeReportMsg{})

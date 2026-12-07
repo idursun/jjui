@@ -612,9 +612,8 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			return nil, true
 		}
 		return m.openDialog(help.New()), true
-	case intents.CommandHistoryToggle:
+	case intents.CommandHistoryOpen:
 		if scope, ok := m.stackedScope(); ok && scope == actions.ScopeCommandHistory {
-			m.closeDialog()
 			return nil, true
 		}
 		return m.openDialog(m.flash.NewHistory()), true

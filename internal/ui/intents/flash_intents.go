@@ -1,9 +1,9 @@
 package intents
 
 //jjui:bind scope=ui action=open_command_history
-type CommandHistoryToggle struct{}
+type CommandHistoryOpen struct{}
 
-func (CommandHistoryToggle) isIntent() {}
+func (CommandHistoryOpen) isIntent() {}
 
 //jjui:bind scope=command_history action=prev set=Delta:-1
 //jjui:bind scope=command_history action=next set=Delta:1

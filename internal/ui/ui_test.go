@@ -483,7 +483,7 @@ func Test_UpdateStatus_FlashVisibleShowsHistoryModeAndHelp(t *testing.T) {
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
 
-	model.Update(intents.CommandHistoryToggle{})
+	model.Update(intents.CommandHistoryOpen{})
 	model.updateStatus()
 
 	assert.Equal(t, "command history", model.status.Mode())
@@ -502,7 +502,7 @@ func Test_DispatchScopes_UsesCommandHistoryScopeWhenOpen(t *testing.T) {
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
 
-	model.Update(intents.CommandHistoryToggle{})
+	model.Update(intents.CommandHistoryOpen{})
 
 	scopes := model.dispatchScopes()
 	require.NotEmpty(t, scopes)
@@ -514,7 +514,7 @@ func Test_HandleDispatchedAction_UsesFlashScopeWhenVisible(t *testing.T) {
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
 
-	model.Update(intents.CommandHistoryToggle{})
+	model.Update(intents.CommandHistoryOpen{})
 	scope, ok := model.stackedScope()
 	require.True(t, ok)
 	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scope)
@@ -527,6 +527,21 @@ func Test_HandleDispatchedAction_UsesFlashScopeWhenVisible(t *testing.T) {
 	model.Update(closeMsg)
 	_, ok = model.stackedScope()
 	assert.False(t, ok)
+}
+
+func Test_CommandHistoryOpen_WhenOpenLeavesItOpen(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	ctx := test.NewTestContext(commandRunner)
+	model := NewUI(ctx)
+
+	model.Update(intents.CommandHistoryOpen{})
+	layers := len(model.layers)
+	model.Update(intents.CommandHistoryOpen{})
+
+	assert.Len(t, model.layers, layers)
+	scope, ok := model.stackedScope()
+	require.True(t, ok)
+	assert.Equal(t, keybindings.ScopeName(actions.ScopeCommandHistory), scope)
 }
 
 func TestUndoDialogRawConfirmationKeysStillWork(t *testing.T) {
