@@ -257,7 +257,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeFileViewPath:
 		switch action {
 		case keybindings.Action("file_view.path.apply"):
-			return intents.FileViewPathAccept{}, true
+			return intents.FileViewPathApply{}, true
 		case keybindings.Action("file_view.path.cancel"):
 			return intents.FileViewPathCancel{}, true
 		case keybindings.Action("file_view.path.next"):
@@ -845,7 +845,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeRevsetBookmarksFilterInput:
 		switch action {
 		case keybindings.Action("revset.bookmarks.filter_input.apply"):
-			return intents.RevsetBookmarksFilterAccept{}, true
+			return intents.RevsetBookmarksFilterApply{}, true
 		case keybindings.Action("revset.bookmarks.filter_input.cancel"):
 			return intents.RevsetBookmarksFilterCancel{}, true
 		}

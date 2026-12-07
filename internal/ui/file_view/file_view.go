@@ -222,7 +222,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	case rowClickedMsg:
 		if m.editing {
 			m.matchCursor = msg.index
-			return m.accept()
+			return m.applyPath()
 		}
 		if f := m.current(); f != nil && msg.index < len(f.lines) {
 			f.cursor = msg.index
@@ -331,8 +331,8 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			return nil, true
 		}
 		return common.Close, true
-	case intents.FileViewPathAccept:
-		return m.accept(), true
+	case intents.FileViewPathApply:
+		return m.applyPath(), true
 	case intents.FileViewPathCancel:
 		if m.path.IsEmpty() {
 			return common.Close, true
@@ -373,7 +373,7 @@ func (m *Model) jump(l line) tea.Cmd {
 
 // accept opens the highlighted match, annotated at the revision the view
 // opened from.
-func (m *Model) accept() tea.Cmd {
+func (m *Model) applyPath() tea.Cmd {
 	path, ok := m.selectedMatch()
 	if !ok {
 		return nil

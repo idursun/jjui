@@ -28,7 +28,7 @@ func TestRevsetBookmarks_KeysWinOverRevisions(t *testing.T) {
 
 	model.revsetModel.Update(intents.RevsetBookmarksFilter{})
 	assert.Equal(t, "revset.bookmarks.filter_input", string(model.dispatchScopes()[0].Name))
-	assert.Equal(t, intents.RevsetBookmarksFilterAccept{}, resolve(tea.KeyPressMsg{Code: tea.KeyEnter}))
+	assert.Equal(t, intents.RevsetBookmarksFilterApply{}, resolve(tea.KeyPressMsg{Code: tea.KeyEnter}))
 	assert.Nil(t, resolve(tea.KeyPressMsg{Code: 'j', Text: "j"}), "j is typed into the filter")
 }
 

@@ -84,7 +84,7 @@ func TestOpeningWithoutAPathStartsOnThePathLine(t *testing.T) {
 	}
 	require.Len(t, m.matches, 1)
 
-	cmd, _ := m.HandleIntent(intents.FileViewPathAccept{})
+	cmd, _ := m.HandleIntent(intents.FileViewPathApply{})
 	run(m, cmd)
 
 	assert.False(t, m.IsEditing())

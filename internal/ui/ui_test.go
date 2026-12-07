@@ -2337,7 +2337,7 @@ func TestFileView_JumpToChangeSelectsItInTheLog(t *testing.T) {
 		"<<commit change_id shortest prefix::xyz>><<commit change_id shortest rest::wvuts>> <<line_number::1>>: <<content::package a>>\n"))
 	test.SimulateModel(model, func() tea.Msg { return intents.FileViewOpen{} })
 	test.SimulateModel(model, test.Type("a.go"))
-	test.SimulateModel(model, func() tea.Msg { return intents.FileViewPathAccept{} })
+	test.SimulateModel(model, func() tea.Msg { return intents.FileViewPathApply{} })
 	require.IsType(t, &file_view.Model{}, model.screen())
 
 	runner.Expect(jj.GetIdsFromRevset("(" + ctx.CurrentRevset + ") & xyzwvuts")).SetOutput([]byte("xyz\n"))

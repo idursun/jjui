@@ -74,7 +74,7 @@ func TestBookmarks_CyclesThroughRemotes(t *testing.T) {
 	assert.True(t, model.InBookmarksView(), "its own revsets must not end the view")
 }
 
-func TestBookmarks_FilterAppliesOnAccept(t *testing.T) {
+func TestBookmarks_FilterApplies(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksCycleRemote{Delta: 2}))
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
@@ -82,7 +82,7 @@ func TestBookmarks_FilterAppliesOnAccept(t *testing.T) {
 	simulate(model, revsets, test.Type("fi"))
 	assert.Len(t, *revsets, 2, "typing does not apply the filter")
 
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 	assert.Equal(t, []string{
 		`remote_bookmarks(substring-i:"fi", remote=exact:"origin")`,
 	}, (*revsets)[2:])
@@ -97,7 +97,7 @@ func TestBookmarks_FilterStaysOpenWhenRevsetFails(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
 	simulate(model, revsets, test.Type("zz"))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 	model.Update(common.UpdateRevisionsFailedMsg{})
 	assert.True(t, model.IsEditing())
 
@@ -105,17 +105,17 @@ func TestBookmarks_FilterStaysOpenWhenRevsetFails(t *testing.T) {
 	model.Update(common.UpdateRevisionsSuccessMsg{})
 	assert.True(t, model.IsEditing(), "a later load does not close the filter before enter")
 
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 	model.Update(common.UpdateRevisionsSuccessMsg{})
 	assert.False(t, model.IsEditing())
 	assert.Equal(t, `bookmarks(substring-i:"zzx") | remote_bookmarks(substring-i:"zzx")`, (*revsets)[len(*revsets)-1])
 }
 
-func TestBookmarks_FilterCancelAfterFailedAcceptRestores(t *testing.T) {
+func TestBookmarks_FilterCancelAfterFailedApplyRestores(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
 	simulate(model, revsets, test.Type("zz"))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 	model.Update(common.UpdateRevisionsFailedMsg{})
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterCancel{}))
 
@@ -127,7 +127,7 @@ func TestBookmarks_FilterCancelRestoresPreviousFilter(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
 	simulate(model, revsets, test.Type("a"))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 	model.Update(common.UpdateRevisionsSuccessMsg{})
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
 	simulate(model, revsets, test.Type("b"))
@@ -189,7 +189,7 @@ func TestBookmarks_ViewShowsRemotesAndFilter(t *testing.T) {
 	model, revsets := openBookmarks(t)
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilter{}))
 	simulate(model, revsets, test.Type("fix"))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterAccept{}))
+	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFilterApply{}))
 
 	lines := strings.Split(test.RenderImmediate(model, 160, 2), "\n")
 	require.Len(t, lines, 2)

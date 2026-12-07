@@ -350,7 +350,7 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 		v.filterBefore = v.filter.Value()
 		v.filter.CursorEnd()
 		return v.filter.Focus(), true
-	case intents.RevsetBookmarksFilterAccept:
+	case intents.RevsetBookmarksFilterApply:
 		if v.buildRevset() == v.revset {
 			v.closeFilter()
 			return nil, true

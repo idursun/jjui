@@ -80,9 +80,9 @@ type RevsetBookmarksCancel struct{}
 func (RevsetBookmarksCancel) isIntent() {}
 
 //jjui:bind scope=revset.bookmarks.filter_input action=apply
-type RevsetBookmarksFilterAccept struct{}
+type RevsetBookmarksFilterApply struct{}
 
-func (RevsetBookmarksFilterAccept) isIntent() {}
+func (RevsetBookmarksFilterApply) isIntent() {}
 
 //jjui:bind scope=revset.bookmarks.filter_input action=cancel
 type RevsetBookmarksFilterCancel struct{}
