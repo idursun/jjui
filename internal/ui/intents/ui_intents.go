@@ -124,7 +124,7 @@ func (ChooseCancel) isIntent() {}
 //jjui:bind scope=revisions action=cancel
 //jjui:bind scope=revisions.details.confirmation action=cancel
 //jjui:bind scope=revisions.inline_describe.confirmation action=cancel
-//jjui:bind scope=annotation.confirmation action=cancel
+//jjui:bind scope=comment.confirmation action=cancel
 //jjui:bind scope=revset.bookmarks.remotes.editor action=cancel
 //jjui:bind scope=revset.bookmarks.remotes.confirmation action=cancel
 //jjui:bind scope=revisions.evolog action=cancel
@@ -151,7 +151,7 @@ func (ChooseCancel) isIntent() {}
 //jjui:bind scope=undo action=cancel
 //jjui:bind scope=redo action=cancel
 //jjui:bind scope=diff action=cancel
-//jjui:bind scope=annotation action=cancel
+//jjui:bind scope=comment action=cancel
 //jjui:bind scope=help.filter_input action=cancel
 type Cancel struct{}
 
@@ -172,7 +172,7 @@ func (DismissOverlay) isIntent() {}
 //jjui:bind scope=revisions.duplicate action=force_apply set=Force:true
 //jjui:bind scope=revisions.details.confirmation action=apply set=Force:$bool(force)
 //jjui:bind scope=revisions.inline_describe.confirmation action=apply set=Force:$bool(force)
-//jjui:bind scope=annotation.confirmation action=apply set=Force:$bool(force)
+//jjui:bind scope=comment.confirmation action=apply set=Force:$bool(force)
 //jjui:bind scope=revset.bookmarks.remotes.editor action=apply
 //jjui:bind scope=revset.bookmarks.remotes.confirmation action=apply
 //jjui:bind scope=revisions.details.confirmation action=force_apply set=Force:true
@@ -217,9 +217,9 @@ func (Apply) isIntent() {}
 //jjui:bind scope=revisions.remove_workspace action=prev set=Delta:-1
 //jjui:bind scope=revisions.remove_workspace action=next set=Delta:1
 //jjui:bind scope=revisions.inline_describe.confirmation action=prev set=Delta:-1
-//jjui:bind scope=annotation.confirmation action=prev set=Delta:-1
+//jjui:bind scope=comment.confirmation action=prev set=Delta:-1
 //jjui:bind scope=revisions.inline_describe.confirmation action=next set=Delta:1
-//jjui:bind scope=annotation.confirmation action=next set=Delta:1
+//jjui:bind scope=comment.confirmation action=next set=Delta:1
 //jjui:bind scope=revset.bookmarks.remotes.confirmation action=prev set=Delta:-1
 //jjui:bind scope=revset.bookmarks.remotes.confirmation action=next set=Delta:1
 type OptionSelect struct {

@@ -52,7 +52,7 @@ func TestPaletteGetBlendedCustom_UsesProvidedRatio(t *testing.T) {
 func TestPaletteBlendBackgroundCustom_UsesProvidedStyle(t *testing.T) {
 	palette := NewPalette()
 	palette.Update(map[string]config.Color{
-		"annotation": {Fg: "#ff0000"},
+		"comment": {Fg: "#ff0000"},
 	})
 	palette.SetBackgroundBlend(0.25)
 	palette.SetTerminalBackground("#000000")
@@ -72,7 +72,7 @@ func TestPaletteBlendBackgroundCustom_ResolvesTerminalPalette(t *testing.T) {
 	palette.SetTerminalPaletteColor(2, "#00aa00")
 
 	source := style.Style{}.Background(lipgloss.Color("2"))
-	blended := palette.BlendBackgroundCustom(source, "annotation", "", 0.7)
+	blended := palette.BlendBackgroundCustom(source, "comment", "", 0.7)
 
 	assert.Equal(t, lipgloss.Color("#005d00"), blended.GetBackground())
 }

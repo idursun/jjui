@@ -8,12 +8,12 @@ import (
 )
 
 const (
-	ScopeAnnotation                         = "annotation"
-	ScopeAnnotationConfirmation             = "annotation.confirmation"
-	ScopeAnnotationEditor                   = "annotation.editor"
 	ScopeChoose                             = "choose"
 	ScopeChooseFilterInput                  = "choose.filter_input"
 	ScopeCommandHistory                     = "command_history"
+	ScopeComment                            = "comment"
+	ScopeCommentConfirmation                = "comment.confirmation"
+	ScopeCommentEditor                      = "comment.editor"
 	ScopeDiff                               = "diff"
 	ScopeFileView                           = "file_view"
 	ScopeFileViewPath                       = "file_view.path"
@@ -72,77 +72,6 @@ const (
 
 func ResolveIntent(scope string, action keybindings.Action, args map[string]any) (intents.Intent, bool) {
 	switch scope {
-	case ScopeAnnotation:
-		switch action {
-		case keybindings.Action("annotation.add"):
-			return intents.AnnotationAdd{}, true
-		case keybindings.Action("annotation.cancel"):
-			return intents.Cancel{}, true
-		case keybindings.Action("annotation.clear"):
-			return intents.AnnotationClear{}, true
-		case keybindings.Action("annotation.comment_picker"):
-			return intents.AnnotationOpenCommentPicker{}, true
-		case keybindings.Action("annotation.copy"):
-			return intents.AnnotationCopy{}, true
-		case keybindings.Action("annotation.delete"):
-			return intents.AnnotationDelete{}, true
-		case keybindings.Action("annotation.go_to_bottom"):
-			return intents.AnnotationMoveBoundary{Last: true}, true
-		case keybindings.Action("annotation.go_to_top"):
-			return intents.AnnotationMoveBoundary{Last: false}, true
-		case keybindings.Action("annotation.half_page_down"):
-			return intents.AnnotationMove{Delta: 1, HalfPage: true}, true
-		case keybindings.Action("annotation.half_page_up"):
-			return intents.AnnotationMove{Delta: -1, HalfPage: true}, true
-		case keybindings.Action("annotation.jump_to_children"):
-			return intents.AnnotationNavigateChild{}, true
-		case keybindings.Action("annotation.jump_to_parent"):
-			return intents.AnnotationNavigateParent{}, true
-		case keybindings.Action("annotation.left"):
-			return intents.AnnotationScrollHorizontal{Delta: -1}, true
-		case keybindings.Action("annotation.next"):
-			return intents.AnnotationMove{Delta: 1}, true
-		case keybindings.Action("annotation.next_file"):
-			return intents.AnnotationFileNavigate{Delta: 1}, true
-		case keybindings.Action("annotation.page_down"):
-			return intents.AnnotationMove{Delta: 1, Page: true}, true
-		case keybindings.Action("annotation.page_up"):
-			return intents.AnnotationMove{Delta: -1, Page: true}, true
-		case keybindings.Action("annotation.prev"):
-			return intents.AnnotationMove{Delta: -1}, true
-		case keybindings.Action("annotation.prev_file"):
-			return intents.AnnotationFileNavigate{Delta: -1}, true
-		case keybindings.Action("annotation.right"):
-			return intents.AnnotationScrollHorizontal{Delta: 1}, true
-		case keybindings.Action("annotation.select_down"):
-			return intents.AnnotationMove{Delta: 1, Select: true}, true
-		case keybindings.Action("annotation.select_up"):
-			return intents.AnnotationMove{Delta: -1, Select: true}, true
-		case keybindings.Action("annotation.target_picker"):
-			return intents.AnnotationOpenTargetPicker{}, true
-		case keybindings.Action("annotation.toggle_presentation"):
-			return intents.AnnotationTogglePresentation{}, true
-		case keybindings.Action("annotation.toggle_wrap"):
-			return intents.AnnotationToggleWrap{}, true
-		}
-	case ScopeAnnotationConfirmation:
-		switch action {
-		case keybindings.Action("annotation.confirmation.apply"):
-			return intents.Apply{Force: actionargs.BoolArg(args, "force", false)}, true
-		case keybindings.Action("annotation.confirmation.cancel"):
-			return intents.Cancel{}, true
-		case keybindings.Action("annotation.confirmation.next"):
-			return intents.OptionSelect{Delta: 1}, true
-		case keybindings.Action("annotation.confirmation.prev"):
-			return intents.OptionSelect{Delta: -1}, true
-		}
-	case ScopeAnnotationEditor:
-		switch action {
-		case keybindings.Action("annotation.editor.cancel"):
-			return intents.AnnotationEditorCancel{}, true
-		case keybindings.Action("annotation.editor.save"):
-			return intents.AnnotationEditorSave{}, true
-		}
 	case ScopeChoose:
 		switch action {
 		case keybindings.Action("choose.apply"):
@@ -171,6 +100,77 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.CommandHistoryNavigate{Delta: 1}, true
 		case keybindings.Action("command_history.prev"):
 			return intents.CommandHistoryNavigate{Delta: -1}, true
+		}
+	case ScopeComment:
+		switch action {
+		case keybindings.Action("comment.add"):
+			return intents.CommentAdd{}, true
+		case keybindings.Action("comment.cancel"):
+			return intents.Cancel{}, true
+		case keybindings.Action("comment.clear"):
+			return intents.CommentClear{}, true
+		case keybindings.Action("comment.copy"):
+			return intents.CommentCopy{}, true
+		case keybindings.Action("comment.delete"):
+			return intents.CommentDelete{}, true
+		case keybindings.Action("comment.go_to_bottom"):
+			return intents.CommentMoveBoundary{Last: true}, true
+		case keybindings.Action("comment.go_to_top"):
+			return intents.CommentMoveBoundary{Last: false}, true
+		case keybindings.Action("comment.half_page_down"):
+			return intents.CommentMove{Delta: 1, HalfPage: true}, true
+		case keybindings.Action("comment.half_page_up"):
+			return intents.CommentMove{Delta: -1, HalfPage: true}, true
+		case keybindings.Action("comment.jump_to_children"):
+			return intents.CommentNavigateChild{}, true
+		case keybindings.Action("comment.jump_to_parent"):
+			return intents.CommentNavigateParent{}, true
+		case keybindings.Action("comment.left"):
+			return intents.CommentScrollHorizontal{Delta: -1}, true
+		case keybindings.Action("comment.next"):
+			return intents.CommentMove{Delta: 1}, true
+		case keybindings.Action("comment.next_file"):
+			return intents.CommentFileNavigate{Delta: 1}, true
+		case keybindings.Action("comment.page_down"):
+			return intents.CommentMove{Delta: 1, Page: true}, true
+		case keybindings.Action("comment.page_up"):
+			return intents.CommentMove{Delta: -1, Page: true}, true
+		case keybindings.Action("comment.picker"):
+			return intents.CommentOpenPicker{}, true
+		case keybindings.Action("comment.prev"):
+			return intents.CommentMove{Delta: -1}, true
+		case keybindings.Action("comment.prev_file"):
+			return intents.CommentFileNavigate{Delta: -1}, true
+		case keybindings.Action("comment.right"):
+			return intents.CommentScrollHorizontal{Delta: 1}, true
+		case keybindings.Action("comment.select_down"):
+			return intents.CommentMove{Delta: 1, Select: true}, true
+		case keybindings.Action("comment.select_up"):
+			return intents.CommentMove{Delta: -1, Select: true}, true
+		case keybindings.Action("comment.target_picker"):
+			return intents.CommentOpenTargetPicker{}, true
+		case keybindings.Action("comment.toggle_presentation"):
+			return intents.CommentTogglePresentation{}, true
+		case keybindings.Action("comment.toggle_wrap"):
+			return intents.CommentToggleWrap{}, true
+		}
+	case ScopeCommentConfirmation:
+		switch action {
+		case keybindings.Action("comment.confirmation.apply"):
+			return intents.Apply{Force: actionargs.BoolArg(args, "force", false)}, true
+		case keybindings.Action("comment.confirmation.cancel"):
+			return intents.Cancel{}, true
+		case keybindings.Action("comment.confirmation.next"):
+			return intents.OptionSelect{Delta: 1}, true
+		case keybindings.Action("comment.confirmation.prev"):
+			return intents.OptionSelect{Delta: -1}, true
+		}
+	case ScopeCommentEditor:
+		switch action {
+		case keybindings.Action("comment.editor.cancel"):
+			return intents.CommentEditorCancel{}, true
+		case keybindings.Action("comment.editor.save"):
+			return intents.CommentEditorSave{}, true
 		}
 	case ScopeDiff:
 		switch action {
@@ -411,8 +411,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpenAbsorb{}, true
 		case keybindings.Action("revisions.open_add_workspace"):
 			return intents.OpenAddWorkspace{Value: actionargs.StringArg(args, "value", "")}, true
-		case keybindings.Action("revisions.open_annotation"):
-			return intents.OpenAnnotation{}, true
+		case keybindings.Action("revisions.open_comments"):
+			return intents.OpenComments{}, true
 		case keybindings.Action("revisions.open_details"):
 			return intents.OpenDetails{}, true
 		case keybindings.Action("revisions.open_diff_range"):

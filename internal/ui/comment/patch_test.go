@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"testing"

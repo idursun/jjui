@@ -47,16 +47,16 @@ error = "red"
 "picker dimmed" = { fg = "bright black" }
 "picker matched" = { underline = true }
 "picker:selected" = { fg = "cyan", bg = "bright black", bold = true, underline = false }
-"annotation header" = { fg = "magenta", bold = true }
-"annotation dimmed" = "bright black"
-"annotation error" = "red"
+"comment header" = { fg = "magenta", bold = true }
+"comment dimmed" = "bright black"
+"comment error" = "red"
 
 [light]
 background_blend = 0.4
 
 [light.colors]
 ":selected" = { bg = "white" }
-"annotation:selected" = { bg = "white" }
+"comment:selected" = { bg = "white" }
 "revset completion" = { bg = "default" }
 "git title" = { fg = "62", bg = "230", bold = true }
 "bookmarks title" = { fg = "62", bg = "230", bold = true }
@@ -66,6 +66,6 @@ background_blend = 0.4
 
 [dark.colors]
 ":selected" = { bg = "bright black" }
-"annotation:selected" = { bg = "bright black" }
+"comment:selected" = { bg = "bright black" }
 "git title" = { fg = "230", bg = "62", bold = true }
 "bookmarks title" = { fg = "230", bg = "62", bold = true }

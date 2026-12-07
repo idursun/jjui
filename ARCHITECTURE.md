@@ -136,7 +136,7 @@ There is no generic focus-tree subsystem. The root model keeps its views in one 
 
 The revisions view is always at the bottom. Views opened over it are kept as layers, ordered bottom to top, in [`internal/ui/layers.go`](internal/ui/layers.go):
 
-- a **screen** (oplog, diff, annotation) takes the whole view and hides the layers below it
+- a **screen** (oplog, diff, comment) takes the whole view and hides the layers below it
 - a **dialog** (git, bookmarks, undo, redo, help, choose, input, target picker, command history) is drawn over the layers below it
 
 The top layer is the active one:
@@ -182,7 +182,7 @@ The root model in [`internal/ui/ui.go`](internal/ui/ui.go) is responsible for mo
 
 It currently owns:
 
-- the view layer list: revisions, oplog, diff, annotation, and dialogs
+- the view layer list: revisions, oplog, diff, comment, and dialogs
 - dispatch scope selection from that list
 - action and intent routing
 - top-level lifecycle actions like quit, help, undo, redo, preview toggling, and overlays

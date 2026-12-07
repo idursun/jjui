@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"fmt"
@@ -45,7 +45,7 @@ func newScrollMsg(msg tea.MouseMsg) tea.Msg {
 	return scrollMsg{Delta: delta, Horizontal: horizontal}
 }
 
-type annotationRenderer struct {
+type commentRenderer struct {
 	highlighter              *sourceHighlighter
 	highlighterDark          bool
 	highlighterSourceVersion uint64
@@ -61,28 +61,28 @@ type displayLineCache struct {
 }
 
 type displayLineCacheKey struct {
-	document          *reviewDocument
-	file              *fileItem
-	annotations       *annotationStore
-	sourceVersion     uint64
-	annotationVersion uint64
-	presentation      presentation
-	loading           bool
-	width             int
-	scrollX           int
-	wrap              bool
+	document       *reviewDocument
+	file           *fileItem
+	comments       *commentStore
+	sourceVersion  uint64
+	commentVersion uint64
+	presentation   presentation
+	loading        bool
+	width          int
+	scrollX        int
+	wrap           bool
 }
 
-func newAnnotationRenderer(dark bool, terminalPalettes ...map[int]string) annotationRenderer {
-	return annotationRenderer{
+func newCommentRenderer(dark bool, terminalPalettes ...map[int]string) commentRenderer {
+	return commentRenderer{
 		highlighter:     newSourceHighlighter(dark, terminalPalettes...),
 		highlighterDark: dark,
 	}
 }
 
-type annotationViewState struct {
+type commentViewState struct {
 	document           *reviewDocument
-	annotations        *annotationStore
+	comments           *commentStore
 	cursor             int
 	selectionAnchor    int
 	scrollY            int
@@ -95,27 +95,27 @@ type annotationViewState struct {
 	terminalPalette    map[int]string
 }
 
-func (s annotationViewState) selectedRange() (int, int) {
+func (s commentViewState) selectedRange() (int, int) {
 	if s.selectionAnchor < 0 {
 		return s.cursor, s.cursor
 	}
 	return min(s.selectionAnchor, s.cursor), max(s.selectionAnchor, s.cursor)
 }
 
-type annotationRenderResult struct {
+type commentRenderResult struct {
 	viewportWidth  int
 	viewportHeight int
 	scrollY        int
 }
 
-func (r *annotationRenderer) Render(
+func (r *commentRenderer) Render(
 	dl *render.DisplayContext,
 	box layout.Box,
-	state annotationViewState,
+	state commentViewState,
 	dark bool,
-) annotationRenderResult {
+) commentRenderResult {
 	if box.R.Dx() <= 0 || box.R.Dy() <= 0 {
-		return annotationRenderResult{}
+		return commentRenderResult{}
 	}
 	if r.highlighter == nil || dark != r.highlighterDark {
 		r.highlighter = newSourceHighlighter(dark)
@@ -124,17 +124,17 @@ func (r *annotationRenderer) Render(
 		r.displayCache.valid = false
 	}
 
-	surface := theme.DefaultPalette.Get("annotation", "", "", false)
-	changeIDStyle := theme.DefaultPalette.Get("annotation", "", "change_id", false)
-	textStyle := theme.DefaultPalette.Get("annotation", "", "text", false)
-	dimmedStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
+	surface := theme.DefaultPalette.Get("comment", "", "", false)
+	changeIDStyle := theme.DefaultPalette.Get("comment", "", "change_id", false)
+	textStyle := theme.DefaultPalette.Get("comment", "", "text", false)
+	dimmedStyle := theme.DefaultPalette.Get("comment", "", "dimmed", false)
 	dl.AddFill(box.R, ' ', surface, 0)
 
 	headerHeight := min(1, box.R.Dy())
 	rows := box.V(layout.Fixed(headerHeight), layout.Fill(1))
 	headerBox := rows[0]
 	bodyBox := rows[1]
-	result := annotationRenderResult{
+	result := commentRenderResult{
 		viewportWidth:  bodyBox.R.Dx(),
 		viewportHeight: bodyBox.R.Dy(),
 	}
@@ -144,7 +144,7 @@ func (r *annotationRenderer) Render(
 	lines, editorStart := r.buildDisplayLines(state, bodyBox.R.Dx())
 	result.scrollY = max(0, min(state.scrollY, max(0, len(lines)-bodyBox.R.Dy())))
 
-	selectedStyle := theme.DefaultPalette.GetBlended("annotation", "", "", true)
+	selectedStyle := theme.DefaultPalette.GetBlended("comment", "", "", true)
 	contrast := NewHighlightContrast(surface.GetBackground(), state.terminalBackground, state.terminalPalette, dark)
 	selectedStart, selectedEnd := state.selectedRange()
 	cursorY := -1
@@ -207,10 +207,10 @@ func (r *annotationRenderer) Render(
 	return result
 }
 
-func (r *annotationRenderer) renderHeader(
+func (r *commentRenderer) renderHeader(
 	dl *render.DisplayContext,
 	box layout.Box,
-	state annotationViewState,
+	state commentViewState,
 	changeIDStyle, textStyle, dimmedStyle style.Style,
 ) {
 	if box.R.Dx() <= 0 || box.R.Dy() <= 0 {
@@ -236,7 +236,7 @@ func (r *annotationRenderer) renderHeader(
 		Styled(" · ", dimmedStyle).
 		Styled(fmt.Sprintf("file %d/%d", fileNumber, len(state.document.files)), dimmedStyle).
 		Styled(" · ", dimmedStyle).
-		Styled(fmt.Sprintf("%d annotations", state.annotations.countRevision(changeID)), dimmedStyle).
+		Styled(fmt.Sprintf("%d comments", state.comments.countRevision(changeID)), dimmedStyle).
 		Styled(" │ ", dimmedStyle).
 		Styled(shortRevision(changeID), changeIDStyle).
 		Styled(" · ", dimmedStyle).
@@ -244,8 +244,8 @@ func (r *annotationRenderer) renderHeader(
 		Done()
 }
 
-func (r *annotationRenderer) buildDisplayLines(
-	state annotationViewState,
+func (r *commentRenderer) buildDisplayLines(
+	state commentViewState,
 	width int,
 ) ([]displayLine, int) {
 	if !r.highlighterSourceSet || r.highlighterSourceVersion != state.sourceVersion {
@@ -260,16 +260,16 @@ func (r *annotationRenderer) buildDisplayLines(
 		return r.buildDisplayLinesUncached(state, width)
 	}
 	key := displayLineCacheKey{
-		document:          state.document,
-		file:              state.document.currentFile(),
-		annotations:       state.annotations,
-		sourceVersion:     state.sourceVersion,
-		annotationVersion: state.annotations.version,
-		presentation:      state.document.presentation,
-		loading:           state.document.loading,
-		width:             width,
-		scrollX:           state.scrollX,
-		wrap:              state.wrap,
+		document:       state.document,
+		file:           state.document.currentFile(),
+		comments:       state.comments,
+		sourceVersion:  state.sourceVersion,
+		commentVersion: state.comments.version,
+		presentation:   state.document.presentation,
+		loading:        state.document.loading,
+		width:          width,
+		scrollX:        state.scrollX,
+		wrap:           state.wrap,
 	}
 	if r.displayCache.valid && r.displayCache.key == key {
 		return r.displayCache.lines, r.displayCache.editorStart
@@ -284,15 +284,15 @@ func (r *annotationRenderer) buildDisplayLines(
 	return lines, editorStart
 }
 
-func (r *annotationRenderer) buildDisplayLinesUncached(
-	state annotationViewState,
+func (r *commentRenderer) buildDisplayLinesUncached(
+	state commentViewState,
 	width int,
 ) ([]displayLine, int) {
 	if state.document.loading {
-		return []displayLine{{Content: "Loading annotation view...", SourceIndex: -1}}, -1
+		return []displayLine{{Content: "Loading comment view...", SourceIndex: -1}}, -1
 	}
 	if state.document.err != nil {
-		style := theme.DefaultPalette.Get("annotation", "", "error", false)
+		style := theme.DefaultPalette.Get("comment", "", "error", false)
 		return []displayLine{{Content: style.Render(state.document.err.Error()), SourceIndex: -1}}, -1
 	}
 	file := state.document.currentFile()
@@ -301,7 +301,7 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	}
 	if state.document.presentation == filePresentation {
 		if file.ContentErr != nil {
-			style := theme.DefaultPalette.Get("annotation", "", "error", false)
+			style := theme.DefaultPalette.Get("comment", "", "error", false)
 			return []displayLine{{Content: style.Render(file.ContentErr.Error()), SourceIndex: -1}}, -1
 		}
 		if !file.ContentLoaded {
@@ -312,13 +312,13 @@ func (r *annotationRenderer) buildDisplayLinesUncached(
 	return r.buildDiffLines(state, *file, width)
 }
 
-func (r *annotationRenderer) buildDiffLines(
-	state annotationViewState,
+func (r *commentRenderer) buildDiffLines(
+	state commentViewState,
 	file fileItem,
 	width int,
 ) ([]displayLine, int) {
 	if file.Patch == nil || len(file.Patch.Lines) == 0 {
-		text := theme.DefaultPalette.Get("annotation", "", "dimmed", false).
+		text := theme.DefaultPalette.Get("comment", "", "dimmed", false).
 			Render("(unchanged file; press v to view the complete file)")
 		return []displayLine{{Content: text, SourceIndex: -1}}, -1
 	}
@@ -326,7 +326,7 @@ func (r *annotationRenderer) buildDiffLines(
 	var lines []displayLine
 	editorStart := -1
 	_, selectedEnd := state.selectedRange()
-	annotations := state.annotations.ForFile(state.document.changeID(), file.Path)
+	comments := state.comments.ForFile(state.document.changeID(), file.Path)
 	for index, line := range file.Patch.Lines {
 		backgroundRole := ""
 		switch line.Kind {
@@ -340,10 +340,10 @@ func (r *annotationRenderer) buildDiffLines(
 			rendered.BackgroundRole = backgroundRole
 			lines = append(lines, rendered)
 		}
-		for _, annotation := range annotations {
-			if annotation.NewLines.End > 0 && annotation.NewLines.End == line.NewLine ||
-				annotation.NewLines.End == 0 && annotation.OldLines.End == line.OldLine {
-				lines = append(lines, r.renderAnnotation(annotation, width)...)
+		for _, comment := range comments {
+			if comment.NewLines.End > 0 && comment.NewLines.End == line.NewLine ||
+				comment.NewLines.End == 0 && comment.OldLines.End == line.OldLine {
+				lines = append(lines, r.renderComment(comment, width)...)
 			}
 		}
 		if state.editing && index == selectedEnd {
@@ -354,15 +354,15 @@ func (r *annotationRenderer) buildDiffLines(
 	return lines, editorStart
 }
 
-func (r *annotationRenderer) buildFileLines(
-	state annotationViewState,
+func (r *commentRenderer) buildFileLines(
+	state commentViewState,
 	file fileItem,
 	width int,
 ) ([]displayLine, int) {
 	var lines []displayLine
 	editorStart := -1
 	_, selectedEnd := state.selectedRange()
-	annotations := state.annotations.ForFile(state.document.changeID(), file.Path)
+	comments := state.comments.ForFile(state.document.changeID(), file.Path)
 	numberWidth := max(4, len(strconv.Itoa(len(file.Content))))
 	prefixWidth := numberWidth + 3
 	source := state.document.source()
@@ -382,9 +382,9 @@ func (r *annotationRenderer) buildFileLines(
 				SourceIndex: index,
 			})
 		}
-		for _, annotation := range annotations {
-			if source.annotationLines(annotation).End == index+1 {
-				lines = append(lines, r.renderAnnotation(annotation, width)...)
+		for _, comment := range comments {
+			if source.commentLines(comment).End == index+1 {
+				lines = append(lines, r.renderComment(comment, width)...)
 			}
 		}
 		if state.editing && index == selectedEnd {
@@ -395,15 +395,15 @@ func (r *annotationRenderer) buildFileLines(
 	return lines, editorStart
 }
 
-func (r *annotationRenderer) renderPatchLine(
-	state annotationViewState,
+func (r *commentRenderer) renderPatchLine(
+	state commentViewState,
 	path string,
 	line patchLine,
 	width int,
 ) []displayLine {
-	lineNumber := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
-	hunkStyle := theme.DefaultPalette.Get("annotation", "", "title", false)
-	metadataStyle := theme.DefaultPalette.Get("annotation", "", "dimmed", false)
+	lineNumber := theme.DefaultPalette.Get("comment", "", "dimmed", false)
+	hunkStyle := theme.DefaultPalette.Get("comment", "", "title", false)
+	metadataStyle := theme.DefaultPalette.Get("comment", "", "dimmed", false)
 	addedStyle := theme.DefaultPalette.Get("", "", "added", false)
 	deletedStyle := theme.DefaultPalette.Get("", "", "deleted", false)
 	addedWord := diffBackgroundStyle(
@@ -478,14 +478,14 @@ func diffBackgroundStyle(role string, blendRatio float64) style.Style {
 	background := style.Style{}.Background(foreground)
 	return theme.DefaultPalette.BlendBackgroundCustom(
 		background,
-		"annotation",
+		"comment",
 		"",
 		blendRatio,
 	)
 }
 
-func (r *annotationRenderer) contentSegments(
-	state annotationViewState,
+func (r *commentRenderer) contentSegments(
+	state commentViewState,
 	content string,
 	width, prefixWidth int,
 ) []string {
@@ -521,12 +521,12 @@ func drawRowSegment(
 	)
 }
 
-func (r *annotationRenderer) renderAnnotation(
-	annotation Annotation,
+func (r *commentRenderer) renderComment(
+	comment Comment,
 	width int,
 ) []displayLine {
-	style := theme.DefaultPalette.Get("annotation", "", "text", false)
-	commentLines := strings.Split(annotation.Comment, "\n")
+	style := theme.DefaultPalette.Get("comment", "", "text", false)
+	commentLines := strings.Split(comment.Text, "\n")
 	result := make([]displayLine, 0, len(commentLines))
 	for index, line := range commentLines {
 		label := "comment: "
@@ -551,7 +551,7 @@ func (r *annotationRenderer) renderAnnotation(
 	return result
 }
 
-func (r *annotationRenderer) renderEditor(
+func (r *commentRenderer) renderEditor(
 	editor *textarea.Model,
 	_ int,
 ) []displayLine {

@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"testing"
@@ -24,7 +24,7 @@ func TestRenderEditorIsStateIdempotent(t *testing.T) {
 	editor.Focus()
 	editor.SetCursorColumn(3)
 
-	renderer := newAnnotationRenderer(false)
+	renderer := newCommentRenderer(false)
 	before := editorState(editor)
 	first := renderer.renderEditor(&editor, 40)
 	second := renderer.renderEditor(&editor, 12)
@@ -35,7 +35,7 @@ func TestRenderEditorIsStateIdempotent(t *testing.T) {
 
 func TestMovingCursorReusesHighlightedDisplayLines(t *testing.T) {
 	model := mouseTestModel(320)
-	model.renderer = newAnnotationRenderer(false)
+	model.renderer = newCommentRenderer(false)
 	display := render.NewDisplayContext()
 	box := layout.NewBox(layout.Rect(0, 0, 60, 10))
 	model.ViewRect(display, box)
@@ -49,7 +49,7 @@ func TestMovingCursorReusesHighlightedDisplayLines(t *testing.T) {
 
 func TestLargeDiffDoesNotThrashHighlightCacheOnLayoutChange(t *testing.T) {
 	model := mouseTestModel(320)
-	model.renderer = newAnnotationRenderer(false)
+	model.renderer = newCommentRenderer(false)
 	box := layout.NewBox(layout.Rect(0, 0, 40, 10))
 	model.ViewRect(render.NewDisplayContext(), box)
 	require.Equal(t, 320, model.renderer.highlighter.highlightMisses)
@@ -69,7 +69,7 @@ func TestThemeChangeInvalidatesRenderedData(t *testing.T) {
 	theme.DefaultPalette.Update(map[string]config.Color{"syntax keyword": {Fg: "#123456"}})
 	model := mouseTestModel(1)
 	model.document.files[0].Patch.Lines[0].Content = "package main"
-	model.renderer = newAnnotationRenderer(false)
+	model.renderer = newCommentRenderer(false)
 	box := layout.NewBox(layout.Rect(0, 0, 40, 3))
 	before := render.NewDisplayContext()
 	model.ViewRect(before, box)
@@ -86,7 +86,7 @@ func TestThemeChangeInvalidatesRenderedData(t *testing.T) {
 
 func BenchmarkCachedLargeDiffCursorRender(b *testing.B) {
 	model := mouseTestModel(1000)
-	model.renderer = newAnnotationRenderer(false)
+	model.renderer = newCommentRenderer(false)
 	box := layout.NewBox(layout.Rect(0, 0, 80, 24))
 	model.ViewRect(render.NewDisplayContext(), box)
 	missesBefore := model.renderer.highlighter.highlightMisses

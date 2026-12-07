@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/idursun/jjui/internal/ui/annotation"
+	"github.com/idursun/jjui/internal/ui/comment"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/diff"
 	"github.com/idursun/jjui/internal/ui/file_view"
@@ -14,7 +14,7 @@ import (
 // layer is a view opened over the revisions view. Layers are ordered bottom
 // to top, and the same order drives rendering, key routing and closing.
 //
-// A screen (oplog, file view, diff, annotation) takes the whole view and hides the layers
+// A screen (oplog, file view, diff, comment) takes the whole view and hides the layers
 // below it. A dialog is drawn over the layers below it and is the only layer
 // that receives keys while it is on top.
 type layer struct {
@@ -103,8 +103,8 @@ func (m *Model) openScreen(model common.StackedModel) {
 		case *diff.Model:
 			_, ok := model.(*diff.Model)
 			return ok
-		case *annotation.Model:
-			_, ok := model.(*annotation.Model)
+		case *comment.Model:
+			_, ok := model.(*comment.Model)
 			return ok
 		case *file_view.Model:
 			_, ok := model.(*file_view.Model)
@@ -115,12 +115,12 @@ func (m *Model) openScreen(model common.StackedModel) {
 	m.layers = append(m.layers, layer{model: model, screen: true})
 }
 
-// closeTopLayer closes the top layer. An annotation with unsaved comments can
+// closeTopLayer closes the top layer. A comment view with unsaved comments can
 // refuse to close unless the close was applied.
 func (m *Model) closeTopLayer(msg common.CloseViewMsg) tea.Cmd {
 	top, _ := m.topLayer()
-	if annotationModel, ok := top.model.(*annotation.Model); ok && !msg.Applied {
-		if cmd, canClose := annotationModel.RequestClose(); !canClose {
+	if commentModel, ok := top.model.(*comment.Model); ok && !msg.Applied {
+		if cmd, canClose := commentModel.RequestClose(); !canClose {
 			return cmd
 		}
 	}
@@ -136,7 +136,7 @@ func (m *Model) closeTopLayer(msg common.CloseViewMsg) tea.Cmd {
 // a root dialog. Revisions operations open their own target pickers.
 func (m *Model) acceptsTargets() bool {
 	switch m.screen().(type) {
-	case *diff.Model, *annotation.Model:
+	case *diff.Model, *comment.Model:
 		return true
 	}
 	return false

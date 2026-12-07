@@ -157,11 +157,11 @@ func DiffRange(from string, to string) CommandArgs {
 	return append(args, "--color", "always", "--ignore-working-copy")
 }
 
-func AnnotationDiff(revision string) CommandArgs {
+func CommentDiff(revision string) CommandArgs {
 	return []string{"diff", "-r", revision, "--git", "--color", "never", "--ignore-working-copy"}
 }
 
-func AnnotationDiffRange(from string, to string) CommandArgs {
+func CommentDiffRange(from string, to string) CommandArgs {
 	return []string{"diff", "--from", from, "--to", to, "--git", "--color", "never", "--ignore-working-copy"}
 }
 

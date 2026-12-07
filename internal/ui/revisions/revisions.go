@@ -1060,8 +1060,8 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return m.startEvolog(intent), true
 	case intents.ShowDiff:
 		return m.showDiff(intent), true
-	case intents.OpenAnnotation:
-		return m.openAnnotation(intent), true
+	case intents.OpenComments:
+		return m.openComments(intent), true
 	case intents.StartSplit:
 		return m.startSplit(intent), true
 	case intents.OpenRebase:
@@ -1464,7 +1464,7 @@ func (m *Model) showDiff(intent intents.ShowDiff) tea.Cmd {
 	}
 }
 
-func (m *Model) openAnnotation(intent intents.OpenAnnotation) tea.Cmd {
+func (m *Model) openComments(intent intents.OpenComments) tea.Cmd {
 	commit := intent.Selected
 	if commit == nil {
 		commit = m.SelectedRevision()
@@ -1472,15 +1472,15 @@ func (m *Model) openAnnotation(intent intents.OpenAnnotation) tea.Cmd {
 	if commit == nil || commit.IsRoot() {
 		return nil
 	}
-	show := intents.AnnotationShow{ChangeID: commit.GetChangeId()}
+	show := intents.CommentShow{ChangeID: commit.GetChangeId()}
 	if bookmark, ok := m.focusedBookmark(); intent.Selected == nil && ok {
-		show = intents.AnnotationShow{ChangeID: bookmark, From: jj.BookmarkForkPoint(bookmark)}
+		show = intents.CommentShow{ChangeID: bookmark, From: jj.BookmarkForkPoint(bookmark)}
 	}
 	return func() tea.Msg { return show }
 }
 
 // focusedBookmark returns the revset of the focused bookmark, whose branch the
-// diff and annotation views show in place of the revision. Conflicted
+// diff and comment views show in place of the revision. Conflicted
 // bookmarks have no single target, so they are left out.
 func (m *Model) focusedBookmark() (string, bool) {
 	obj := m.focusedTextObject()

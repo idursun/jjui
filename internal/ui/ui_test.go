@@ -21,8 +21,8 @@ import (
 	"github.com/idursun/jjui/internal/jj/source"
 	"github.com/idursun/jjui/internal/scripting"
 	"github.com/idursun/jjui/internal/ui/actions"
-	"github.com/idursun/jjui/internal/ui/annotation"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
+	"github.com/idursun/jjui/internal/ui/comment"
 	"github.com/idursun/jjui/internal/ui/common"
 	appContext "github.com/idursun/jjui/internal/ui/context"
 	"github.com/idursun/jjui/internal/ui/diff"
@@ -571,12 +571,12 @@ func TestRedoDialogRawConfirmationKeysStillWork(t *testing.T) {
 	assert.False(t, ok, "pressing n should close the redo confirmation")
 }
 
-func Test_AnnotationWithExpandedStatus_EscClosesStatusFirst(t *testing.T) {
+func Test_CommentWithExpandedStatus_EscClosesStatusFirst(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
 
-	model.openScreen(annotation.New(ctx, "change"))
+	model.openScreen(comment.New(ctx, "change"))
 	model.status.SetStatusExpanded(true)
 
 	cmd, handled := dispatchAction(model, keybindings.Action("ui.cancel"), nil)
@@ -584,27 +584,27 @@ func Test_AnnotationWithExpandedStatus_EscClosesStatusFirst(t *testing.T) {
 	test.SimulateModel(model, cmd)
 
 	assert.False(t, model.status.StatusExpanded(), "expanded status should close first")
-	assert.NotNil(t, layerOf[*annotation.Model](model), "annotation view should remain open")
+	assert.NotNil(t, layerOf[*comment.Model](model), "comment view should remain open")
 
 	cmd, handled = dispatchAction(model, keybindings.Action("ui.cancel"), nil)
 	require.True(t, handled)
 	test.SimulateModel(model, cmd)
 
-	assert.Nil(t, layerOf[*annotation.Model](model), "annotation view should close after expanded status")
+	assert.Nil(t, layerOf[*comment.Model](model), "comment view should close after expanded status")
 }
 
-func Test_AnnotationWithExpandedStatus_AppliedCloseStillClosesAnnotation(t *testing.T) {
+func Test_CommentWithExpandedStatus_AppliedCloseStillClosesComment(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
 
-	model.openScreen(annotation.New(ctx, "change"))
+	model.openScreen(comment.New(ctx, "change"))
 	model.status.SetStatusExpanded(true)
 
 	model.Update(common.CloseApplied())
 
 	assert.True(t, model.status.StatusExpanded(), "applied close should not collapse expanded status")
-	assert.Nil(t, layerOf[*annotation.Model](model), "applied close should close annotation")
+	assert.Nil(t, layerOf[*comment.Model](model), "applied close should close comment")
 }
 
 func Test_Update_GlobalBindingsFromConfigOverrideLegacyGlobalKeys(t *testing.T) {
@@ -1266,26 +1266,26 @@ func Test_Update_DispatchedDiffShowUpdatesExistingDiff(t *testing.T) {
 	assert.Equal(t, "new", test.Stripped(test.RenderImmediate(layerOf[*diff.Model](model), 20, 3)))
 }
 
-func Test_Update_AnnotationShowOpensTopLevelAnnotationView(t *testing.T) {
+func Test_Update_CommentShowOpensTopLevelCommentView(t *testing.T) {
 	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
 	model := NewUI(ctx)
 	commit := jj.Commit{ChangeId: "change", CommitId: "commit"}
 
-	cmd := model.Update(intents.AnnotationShow{
+	cmd := model.Update(intents.CommentShow{
 		ChangeID: commit.ChangeId,
 	})
 
 	require.NotNil(t, cmd)
-	require.NotNil(t, layerOf[*annotation.Model](model))
-	firstAnnotation := layerOf[*annotation.Model](model)
+	require.NotNil(t, layerOf[*comment.Model](model))
+	firstComment := layerOf[*comment.Model](model)
 	model.Update(common.CloseViewMsg{})
-	assert.Nil(t, layerOf[*annotation.Model](model))
+	assert.Nil(t, layerOf[*comment.Model](model))
 
-	model.Update(intents.AnnotationShow{
+	model.Update(intents.CommentShow{
 		ChangeID: commit.ChangeId,
 	})
-	require.NotNil(t, layerOf[*annotation.Model](model))
-	assert.NotSame(t, firstAnnotation, layerOf[*annotation.Model](model))
+	require.NotNil(t, layerOf[*comment.Model](model))
+	assert.NotSame(t, firstComment, layerOf[*comment.Model](model))
 }
 
 func Test_Update_DiffEscClosesDiffAndRestoresDetails(t *testing.T) {
@@ -1364,13 +1364,13 @@ func Test_Update_DiffTargetPickerClosesOnSelectionAndCancel(t *testing.T) {
 	assert.Nil(t, model.dialog())
 }
 
-func Test_Update_OpenTargetPickerWhileAnnotationActiveCreatesRootOverlay(t *testing.T) {
+func Test_Update_OpenTargetPickerWhileCommentActiveCreatesRootOverlay(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	defer commandRunner.Verify()
 
 	ctx := test.NewTestContext(commandRunner)
 	model := NewUI(ctx)
-	model.openScreen(annotation.New(ctx, ""))
+	model.openScreen(comment.New(ctx, ""))
 
 	cmd := model.Update(common.OpenTargetPickerMsg{
 		Sources: []source.Source{source.FileSource{Files: []jj.FileName{jj.NewFileName("a.go")}}},
@@ -1384,7 +1384,7 @@ func Test_Update_OpenTargetPickerWhileAnnotationActiveCreatesRootOverlay(t *test
 
 	model.Update(target_picker.TargetPickerCancelMsg{})
 	assert.Nil(t, model.dialog())
-	assert.NotNil(t, layerOf[*annotation.Model](model))
+	assert.NotNil(t, layerOf[*comment.Model](model))
 }
 
 func Test_Update_DispatchedPreviewShowUpdatesVisiblePreview(t *testing.T) {

@@ -320,7 +320,7 @@ func Test_DefaultStatusBindingsFollowEmptyAndRootRevisionState(t *testing.T) {
 	h.Text("?")
 	if _, err := h.session.WaitForStableScreen(h.ctx, 3, func(screen []string) bool {
 		return statusHasEntry(screen, "d", "diff") &&
-			statusHasEntry(screen, "shift+c", "annotate") &&
+			statusHasEntry(screen, "shift+c", "comment") &&
 			statusHasEntry(screen, "s", "split") &&
 			statusHasEntry(screen, "alt+s", "split") &&
 			statusHasEntry(screen, "shift+a", "absorb") &&
@@ -334,7 +334,7 @@ func Test_DefaultStatusBindingsFollowEmptyAndRootRevisionState(t *testing.T) {
 	h.Text("?")
 	if _, err := h.session.WaitForStableScreen(h.ctx, 3, func(screen []string) bool {
 		return statusHasEntry(screen, "d", "diff") &&
-			statusHasEntry(screen, "shift+c", "annotate") &&
+			statusHasEntry(screen, "shift+c", "comment") &&
 			statusHasEntry(screen, "s", "split") &&
 			statusHasEntry(screen, "alt+s", "split") &&
 			statusHasEntry(screen, "shift+a", "absorb") &&
@@ -348,7 +348,7 @@ func Test_DefaultStatusBindingsFollowEmptyAndRootRevisionState(t *testing.T) {
 	h.Text("?")
 	if _, err := h.session.WaitForStableScreen(h.ctx, 3, func(screen []string) bool {
 		return statusHasEntry(screen, "d", "diff") &&
-			statusHasEntry(screen, "shift+c", "annotate") &&
+			statusHasEntry(screen, "shift+c", "comment") &&
 			statusHasEntry(screen, "shift+m", "set parents") &&
 			statusHasEntry(screen, "shift+j", "jump to parent")
 	}); err != nil {

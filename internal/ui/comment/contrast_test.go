@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"testing"
@@ -74,7 +74,7 @@ func TestContrastBackgroundUsesSurfacePolarity(t *testing.T) {
 			assert.Nil(t, blank.foreground)
 		})
 	}
-	// Respect an explicit annotation surface, even when the terminal uses the
+	// Respect an explicit comment surface, even when the terminal uses the
 	// opposite mode; transparent/default surfaces follow the terminal instead.
 	explicit := NewHighlightContrast(lipgloss.Color("#fafafa"), "#282a35", nil, true)
 	assert.Equal(t, theme.RGB{250, 250, 250}, explicit.surface)

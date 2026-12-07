@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"fmt"
@@ -49,8 +49,8 @@ func (s pickerSource) Fetch(_ source.Runner) ([]source.Item, error) {
 type Model struct {
 	context         *appContext.MainContext
 	document        reviewDocument
-	annotations     annotationStore
-	loader          annotationLoader
+	comments        commentStore
+	loader          commentLoader
 	clipboardWriter func(string) error
 	copiedVersion   uint64
 	confirmation    *confirmation.Model
@@ -73,7 +73,7 @@ type Model struct {
 	// size.
 	editorLayoutWidth int
 
-	focusedAnnotationID int
+	focusedCommentID int
 
 	viewportWidth  int
 	viewportHeight int
@@ -81,7 +81,7 @@ type Model struct {
 	// revision, file, presentation, and loaded content.
 	sourceVersion uint64
 
-	renderer annotationRenderer
+	renderer commentRenderer
 }
 
 var _ common.ImmediateModel = (*Model)(nil)
@@ -96,9 +96,9 @@ func New(ctx *appContext.MainContext, revision string) *Model {
 			loading:  revision != "",
 		},
 		selectionAnchor: -1,
-		loader:          annotationLoader{context: ctx},
+		loader:          commentLoader{context: ctx},
 		clipboardWriter: clipboard.WriteAll,
-		renderer:        newAnnotationRenderer(dark, terminalPalette),
+		renderer:        newCommentRenderer(dark, terminalPalette),
 	}
 }
 
@@ -116,13 +116,13 @@ func (m *Model) Init() tea.Cmd {
 
 // RequestClose returns whether the view can close, opening a confirmation otherwise.
 func (m *Model) RequestClose() (tea.Cmd, bool) {
-	if len(m.annotations.All()) == 0 || m.annotations.version == m.copiedVersion {
+	if len(m.comments.All()) == 0 || m.comments.version == m.copiedVersion {
 		return nil, true
 	}
 	if m.confirmation == nil {
 		m.confirmation = confirmation.New(
 			[]string{"Discard uncopied comments?"},
-			confirmation.WithStyleScope("annotation"),
+			confirmation.WithStyleScope("comment"),
 			confirmation.WithZIndex(10),
 			confirmation.WithOption("Keep reviewing", confirmation.Close,
 				key.NewBinding(key.WithKeys("esc"))),
@@ -139,20 +139,20 @@ func (m *Model) IsEditing() bool {
 func (m *Model) Scopes() []common.Scope {
 	if m.confirmation != nil {
 		return []common.Scope{{
-			Name:    actions.ScopeAnnotationConfirmation,
+			Name:    actions.ScopeCommentConfirmation,
 			Leak:    common.LeakNone,
 			Handler: m,
 		}}
 	}
 	if m.editing {
 		return []common.Scope{{
-			Name:    actions.ScopeAnnotationEditor,
+			Name:    actions.ScopeCommentEditor,
 			Leak:    common.LeakNone,
 			Handler: m,
 		}}
 	}
 	return []common.Scope{{
-		Name:    actions.ScopeAnnotation,
+		Name:    actions.ScopeComment,
 		Leak:    common.LeakGlobal,
 		Handler: m,
 	}}
@@ -160,12 +160,12 @@ func (m *Model) Scopes() []common.Scope {
 
 func (m *Model) QueryState(name string) (any, bool) {
 	switch name {
-	case "can_annotate":
-		return len(m.annotationAtCursor()) > 0 || m.currentCommentable(), true
-	case "has_annotation_at_cursor":
-		return len(m.annotationAtCursor()) > 0, true
-	case "has_annotations":
-		return len(m.annotations.All()) > 0, true
+	case "can_comment":
+		return len(m.commentAtCursor()) > 0 || m.currentCommentable(), true
+	case "has_comment_at_cursor":
+		return len(m.commentAtCursor()) > 0, true
+	case "has_comments":
+		return len(m.comments.All()) > 0, true
 	case "can_navigate_revisions":
 		return m.document.from == "", true
 	}
@@ -183,12 +183,12 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			return nil, true
 		}
 		return common.Close, true
-	case intents.AnnotationEditorCancel:
+	case intents.CommentEditorCancel:
 		m.cancelEditor()
 		return nil, true
-	case intents.AnnotationEditorSave:
+	case intents.CommentEditorSave:
 		return m.saveEditor(), true
-	case intents.AnnotationMove:
+	case intents.CommentMove:
 		delta := intent.Delta
 		switch {
 		case intent.Page:
@@ -198,82 +198,82 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		m.moveCursor(delta, intent.Select)
 		return nil, true
-	case intents.AnnotationMoveBoundary:
+	case intents.CommentMoveBoundary:
 		m.moveBoundary(intent.Last)
 		return nil, true
-	case intents.AnnotationFileNavigate:
+	case intents.CommentFileNavigate:
 		return m.navigateFile(intent.Delta), true
-	case intents.AnnotationOpenTargetPicker:
+	case intents.CommentOpenTargetPicker:
 		return m.openTargetPicker(), true
-	case intents.AnnotationOpenCommentPicker:
+	case intents.CommentOpenPicker:
 		return m.openCommentPicker(), true
-	case intents.AnnotationNavigateParent:
+	case intents.CommentNavigateParent:
 		return m.navigateRevision(revisionParent), true
-	case intents.AnnotationNavigateChild:
+	case intents.CommentNavigateChild:
 		return m.navigateRevision(revisionChild), true
-	case intents.AnnotationScrollHorizontal:
+	case intents.CommentScrollHorizontal:
 		if !m.wrap {
 			m.scrollX = max(0, m.scrollX+intent.Delta)
 		}
 		return nil, true
-	case intents.AnnotationTogglePresentation:
+	case intents.CommentTogglePresentation:
 		if m.document.presentation == diffPresentation {
 			m.document.presentation = filePresentation
-			m.clearFocusedAnnotation()
+			m.clearFocusedComment()
 			m.resetPosition()
 			return m.loadCurrentFile(), true
 		}
 		m.document.presentation = diffPresentation
-		m.clearFocusedAnnotation()
+		m.clearFocusedComment()
 		m.resetPosition()
 		return nil, true
-	case intents.AnnotationToggleWrap:
+	case intents.CommentToggleWrap:
 		m.wrap = !m.wrap
 		m.scrollX = 0
 		m.ensureCursorVisible()
 		return nil, true
-	case intents.AnnotationAdd:
-		annotations := m.annotationAtCursor()
-		switch len(annotations) {
+	case intents.CommentAdd:
+		comments := m.commentAtCursor()
+		switch len(comments) {
 		case 1:
-			m.focusedAnnotationID = annotations[0].ID
-			m.startEditorFor(annotations[0])
+			m.focusedCommentID = comments[0].ID
+			m.startEditorFor(comments[0])
 		case 0:
 			if m.currentCommentable() {
 				m.startEditor()
 			}
 		default:
-			return m.openCommentPickerFor(annotations), true
+			return m.openCommentPickerFor(comments), true
 		}
 		return nil, true
-	case intents.AnnotationDelete:
-		annotations := m.annotationAtCursor()
-		switch len(annotations) {
+	case intents.CommentDelete:
+		comments := m.commentAtCursor()
+		switch len(comments) {
 		case 1:
-			m.removeAnnotation(annotations[0].ID)
-			m.focusedAnnotationID = 0
+			m.removeComment(comments[0].ID)
+			m.focusedCommentID = 0
 			m.ensureCursorVisible()
 		case 0:
 			return nil, true
 		default:
-			return m.openCommentPickerFor(annotations), true
+			return m.openCommentPickerFor(comments), true
 		}
 		return nil, true
-	case intents.AnnotationClear:
-		count := m.annotations.Clear()
-		m.focusedAnnotationID = 0
-		return intents.Invoke(intents.AddMessage{Text: fmt.Sprintf("Cleared %d annotations", count)}), true
-	case intents.AnnotationCopy:
-		annotations := m.annotations.All()
-		if len(annotations) == 0 {
-			return intents.Invoke(intents.AddMessage{Text: "No annotations to copy"}), true
+	case intents.CommentClear:
+		count := m.comments.Clear()
+		m.focusedCommentID = 0
+		return intents.Invoke(intents.AddMessage{Text: fmt.Sprintf("Cleared %d comments", count)}), true
+	case intents.CommentCopy:
+		comments := m.comments.All()
+		if len(comments) == 0 {
+			return intents.Invoke(intents.AddMessage{Text: "No comments to copy"}), true
 		}
-		label := "annotations"
-		if len(annotations) == 1 {
-			label = "annotation"
+		label := "comments"
+		if len(comments) == 1 {
+			label = "comment"
 		}
-		m.copiedVersion = m.annotations.version
-		text := formatAnnotationsMarkdown(annotations)
+		m.copiedVersion = m.comments.version
+		text := formatCommentsMarkdown(comments)
 		return func() tea.Msg {
 			if err := m.clipboardWriter(text); err != nil {
 				return intents.AddMessage{
@@ -281,7 +281,7 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 					Err:  err,
 				}
 			}
-			return intents.AddMessage{Text: fmt.Sprintf("Copied %d %s", len(annotations), label)}
+			return intents.AddMessage{Text: fmt.Sprintf("Copied %d %s", len(comments), label)}
 		}, true
 	}
 	return nil, false
@@ -291,7 +291,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case common.ThemeChangedMsg:
 		dark := theme.DefaultPalette.IsDark()
-		m.renderer = newAnnotationRenderer(dark)
+		m.renderer = newCommentRenderer(dark)
 		m.renderer.highlighter = newSourceHighlighter(dark, theme.DefaultPalette.TerminalPalette())
 		return nil
 	case intents.Intent:
@@ -327,7 +327,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			return revisionNavigationBlockedMessage()
 		}
 		if msg.Err != nil && pendingLoad {
-			m.clearFocusedAnnotation()
+			m.clearFocusedComment()
 			return intents.Invoke(intents.AddMessage{Text: msg.Err.Error()})
 		}
 		if pendingLoad {
@@ -343,8 +343,8 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		m.document.files = msg.Files
 		m.document.file = 0
 		m.resetPosition()
-		if m.focusedAnnotationID != 0 {
-			return m.jumpToFocusedAnnotation()
+		if m.focusedCommentID != 0 {
+			return m.jumpToFocusedComment()
 		}
 		if m.document.presentation == filePresentation {
 			return m.loadCurrentFile()
@@ -365,7 +365,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		case 0:
 			return nil
 		case 1:
-			m.clearFocusedAnnotation()
+			m.clearFocusedComment()
 			return m.selectRevision(targets[0].ChangeID)
 		default:
 			items := make([]source.Item, 0, len(targets))
@@ -392,10 +392,10 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			m.document.files[index].Content = splitFileLines(msg.Content)
 		}
 		m.sourceVersion++
-		if m.focusedAnnotationID != 0 && m.document.presentation == filePresentation {
-			annotation, ok := m.annotationByID(m.focusedAnnotationID)
-			if ok && annotation.File == msg.Path {
-				return m.jumpToFocusedAnnotation()
+		if m.focusedCommentID != 0 && m.document.presentation == filePresentation {
+			comment, ok := m.commentByID(m.focusedCommentID)
+			if ok && comment.File == msg.Path {
+				return m.jumpToFocusedComment()
 			}
 		}
 		return nil
@@ -413,7 +413,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 				return nil
 			}
 			m.document.file = index
-			m.clearFocusedAnnotation()
+			m.clearFocusedComment()
 			m.resetPosition()
 			if m.document.presentation == filePresentation {
 				return m.loadCurrentFile()
@@ -432,8 +432,8 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		if !m.editing && m.commentable(msg.SourceIndex) {
 			m.cursor = msg.SourceIndex
 			m.selectionAnchor = -1
-			if _, ok := m.focusedAnnotationAtCursor(); !ok {
-				m.clearFocusedAnnotation()
+			if _, ok := m.focusedCommentAtCursor(); !ok {
+				m.clearFocusedComment()
 			}
 		}
 		return nil
@@ -473,7 +473,7 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	m.viewportHeight = max(box.R.Dy()-headerHeight, 0)
 	dark := theme.DefaultPalette.IsDark()
 	if m.renderer.highlighter == nil || dark != m.renderer.highlighterDark {
-		m.renderer = newAnnotationRenderer(dark)
+		m.renderer = newCommentRenderer(dark)
 		m.renderer.highlighter = newSourceHighlighter(dark, theme.DefaultPalette.TerminalPalette())
 	}
 	if m.editing {
@@ -493,10 +493,10 @@ func (m *Model) buildDisplayLines(width int) ([]displayLine, int) {
 	return m.renderer.buildDisplayLines(m.viewState(), width)
 }
 
-func (m *Model) viewState() annotationViewState {
-	state := annotationViewState{
+func (m *Model) viewState() commentViewState {
+	state := commentViewState{
 		document:        &m.document,
-		annotations:     &m.annotations,
+		comments:        &m.comments,
 		cursor:          m.cursor,
 		selectionAnchor: m.selectionAnchor,
 		scrollY:         m.scrollY,
@@ -511,36 +511,36 @@ func (m *Model) viewState() annotationViewState {
 	return state
 }
 
-func (m *Model) addAnnotation(annotation Annotation) Annotation {
-	return m.annotations.Add(annotation)
+func (m *Model) addComment(comment Comment) Comment {
+	return m.comments.Add(comment)
 }
 
-func (m *Model) annotationByID(id int) (Annotation, bool) {
-	return m.annotations.Find(id)
+func (m *Model) commentByID(id int) (Comment, bool) {
+	return m.comments.Find(id)
 }
 
-func (m *Model) updateAnnotationComment(id int, comment string) bool {
-	return m.annotations.UpdateComment(id, comment)
+func (m *Model) updateCommentText(id int, comment string) bool {
+	return m.comments.UpdateComment(id, comment)
 }
 
-func (m *Model) removeAnnotation(id int) bool {
-	return m.annotations.Remove(id)
+func (m *Model) removeComment(id int) bool {
+	return m.comments.Remove(id)
 }
 
 func (m *Model) startEditor() {
-	m.clearFocusedAnnotation()
-	m.startEditorFor(Annotation{})
+	m.clearFocusedComment()
+	m.startEditorFor(Comment{})
 }
 
-func (m *Model) startEditorFor(annotation Annotation) {
+func (m *Model) startEditorFor(comment Comment) {
 	editor := textarea.New()
 	editor.Placeholder = "Add review comment"
 	editor.ShowLineNumbers = false
 	editor.EndOfBufferCharacter = ' '
 	editor.SetVirtualCursor(false)
 	editor.SetHeight(4)
-	if annotation.ID != 0 {
-		editor.SetValue(annotation.Comment)
+	if comment.ID != 0 {
+		editor.SetValue(comment.Text)
 	}
 	editor.Focus()
 	m.editor = editor
@@ -569,12 +569,12 @@ func (m *Model) saveEditor() tea.Cmd {
 		return nil
 	}
 	comment := strings.TrimSpace(m.editor.Value())
-	if m.focusedAnnotationID != 0 {
+	if m.focusedCommentID != 0 {
 		if comment != "" {
-			m.updateAnnotationComment(m.focusedAnnotationID, comment)
+			m.updateCommentText(m.focusedCommentID, comment)
 		}
 	} else if comment != "" {
-		m.addAnnotation(m.newAnnotation(comment))
+		m.addComment(m.newComment(comment))
 	}
 	m.editing = false
 	m.selectionAnchor = -1
@@ -582,21 +582,21 @@ func (m *Model) saveEditor() tea.Cmd {
 	return nil
 }
 
-func (m *Model) newAnnotation(comment string) Annotation {
+func (m *Model) newComment(text string) Comment {
 	start, end := m.cursor, m.cursor
 	if m.selectionAnchor >= 0 {
 		start, end = min(m.selectionAnchor, m.cursor), max(m.selectionAnchor, m.cursor)
 	}
-	oldLines, newLines, snippet := m.document.source().AnnotationLocation(start, end)
-	annotation := Annotation{
+	oldLines, newLines, snippet := m.document.source().CommentLocation(start, end)
+	comment := Comment{
 		ChangeID: m.changeID(),
 		File:     m.currentFile().Path,
 		OldLines: oldLines,
 		NewLines: newLines,
 		Snippet:  snippet,
-		Comment:  comment,
+		Text:     text,
 	}
-	return annotation
+	return comment
 }
 
 func (m *Model) moveCursor(delta int, selecting bool) {
@@ -624,8 +624,8 @@ func (m *Model) moveCursor(delta int, selecting bool) {
 		m.selectionAnchor = -1
 	}
 	if m.cursor != origin {
-		if _, ok := m.focusedAnnotationAtCursor(); !ok {
-			m.clearFocusedAnnotation()
+		if _, ok := m.focusedCommentAtCursor(); !ok {
+			m.clearFocusedComment()
 		}
 	}
 	m.ensureCursorVisible()
@@ -644,8 +644,8 @@ func (m *Model) moveBoundary(last bool) {
 	}
 	m.cursor = m.nextCommentable(start, step)
 	m.selectionAnchor = -1
-	if _, ok := m.focusedAnnotationAtCursor(); !ok {
-		m.clearFocusedAnnotation()
+	if _, ok := m.focusedCommentAtCursor(); !ok {
+		m.clearFocusedComment()
 	}
 	m.ensureCursorVisible()
 }
@@ -672,50 +672,50 @@ func (m *Model) currentCommentable() bool {
 	return m.commentable(m.cursor)
 }
 
-func (m *Model) clearFocusedAnnotation() {
-	m.focusedAnnotationID = 0
+func (m *Model) clearFocusedComment() {
+	m.focusedCommentID = 0
 }
 
-func (m *Model) focusedAnnotationAtCursor() (Annotation, bool) {
-	if m.focusedAnnotationID == 0 {
-		return Annotation{}, false
+func (m *Model) focusedCommentAtCursor() (Comment, bool) {
+	if m.focusedCommentID == 0 {
+		return Comment{}, false
 	}
-	annotation, ok := m.annotationByID(m.focusedAnnotationID)
+	comment, ok := m.commentByID(m.focusedCommentID)
 	if !ok {
-		m.clearFocusedAnnotation()
-		return Annotation{}, false
+		m.clearFocusedComment()
+		return Comment{}, false
 	}
-	if !m.annotationContainsCursor(annotation) {
-		return Annotation{}, false
+	if !m.commentContainsCursor(comment) {
+		return Comment{}, false
 	}
-	return annotation, true
+	return comment, true
 }
 
-func (m *Model) annotationAtCursor() []Annotation {
-	if annotation, ok := m.focusedAnnotationAtCursor(); ok {
-		return []Annotation{annotation}
+func (m *Model) commentAtCursor() []Comment {
+	if comment, ok := m.focusedCommentAtCursor(); ok {
+		return []Comment{comment}
 	}
 
 	path := ""
 	if file := m.currentFile(); file != nil {
 		path = file.Path
 	}
-	var matches []Annotation
-	for _, annotation := range m.annotations.ForFile(m.changeID(), path) {
-		if !m.annotationContainsCursor(annotation) {
+	var matches []Comment
+	for _, comment := range m.comments.ForFile(m.changeID(), path) {
+		if !m.commentContainsCursor(comment) {
 			continue
 		}
-		matches = append(matches, annotation)
+		matches = append(matches, comment)
 	}
 	return matches
 }
 
-func (m *Model) annotationContainsCursor(annotation Annotation) bool {
+func (m *Model) commentContainsCursor(comment Comment) bool {
 	file := m.currentFile()
-	if file == nil || annotation.ChangeID != m.changeID() || annotation.File != file.Path {
+	if file == nil || comment.ChangeID != m.changeID() || comment.File != file.Path {
 		return false
 	}
-	return m.document.source().Contains(m.cursor, annotation)
+	return m.document.source().Contains(m.cursor, comment)
 }
 
 func (m *Model) navigateFile(delta int) tea.Cmd {
@@ -726,7 +726,7 @@ func (m *Model) navigateFile(delta int) tea.Cmd {
 	if m.document.file < 0 {
 		m.document.file += len(m.document.files)
 	}
-	m.clearFocusedAnnotation()
+	m.clearFocusedComment()
 	m.resetPosition()
 	if m.document.presentation == filePresentation {
 		return m.loadCurrentFile()
@@ -749,32 +749,32 @@ func (m *Model) openTargetPicker() tea.Cmd {
 }
 
 func (m *Model) openCommentPicker() tea.Cmd {
-	return m.openCommentPickerFor(m.annotations.All())
+	return m.openCommentPickerFor(m.comments.All())
 }
 
-func (m *Model) openCommentPickerFor(annotations []Annotation) tea.Cmd {
+func (m *Model) openCommentPickerFor(comments []Comment) tea.Cmd {
 	payload := commentPickerPayload{}
-	items := make([]source.Item, 0, len(annotations))
-	labels := make(map[string]struct{}, len(annotations))
-	for _, annotation := range annotations {
-		preview := ansi.Truncate(strings.Join(strings.Fields(annotation.Comment), " "), 48, "…")
-		lineRange := annotation.OldLines
-		if annotation.NewLines.Start != 0 {
-			lineRange = annotation.NewLines
+	items := make([]source.Item, 0, len(comments))
+	labels := make(map[string]struct{}, len(comments))
+	for _, comment := range comments {
+		preview := ansi.Truncate(strings.Join(strings.Fields(comment.Text), " "), 48, "…")
+		lineRange := comment.OldLines
+		if comment.NewLines.Start != 0 {
+			lineRange = comment.NewLines
 		}
-		label := fmt.Sprintf("%s · %s:%s · %s", shortRevision(annotation.ChangeID), annotation.File, formatLineRange(lineRange), preview)
+		label := fmt.Sprintf("%s · %s:%s · %s", shortRevision(comment.ChangeID), comment.File, formatLineRange(lineRange), preview)
 		if _, exists := labels[label]; exists {
-			label = fmt.Sprintf("%s [%d]", label, annotation.ID)
+			label = fmt.Sprintf("%s [%d]", label, comment.ID)
 		}
 		labels[label] = struct{}{}
 		items = append(items, source.Item{
 			Name:  label,
-			Value: strconv.Itoa(annotation.ID),
+			Value: strconv.Itoa(comment.ID),
 			Kind:  source.KindComment,
 		})
 	}
 	if len(items) == 0 {
-		return intents.Invoke(intents.AddMessage{Text: "No annotations"})
+		return intents.Invoke(intents.AddMessage{Text: "No comments"})
 	}
 	return common.OpenTargetPickerWithPayload(payload, pickerSource{items: items})
 }
@@ -782,61 +782,61 @@ func (m *Model) openCommentPickerFor(annotations []Annotation) tea.Cmd {
 func (m *Model) selectCommentPickerTarget(_ commentPickerPayload, target string) tea.Cmd {
 	id, err := strconv.Atoi(target)
 	if err != nil {
-		return intents.Invoke(intents.AddMessage{Text: "Annotation not found"})
+		return intents.Invoke(intents.AddMessage{Text: "Comment not found"})
 	}
-	annotation, ok := m.annotationByID(id)
+	comment, ok := m.commentByID(id)
 	if !ok {
-		return intents.Invoke(intents.AddMessage{Text: "Annotation not found"})
+		return intents.Invoke(intents.AddMessage{Text: "Comment not found"})
 	}
-	if annotation.ChangeID != m.changeID() && m.editing {
+	if comment.ChangeID != m.changeID() && m.editing {
 		return revisionNavigationBlockedMessage()
 	}
 	m.document.presentation = diffPresentation
 	m.sourceVersion++
-	m.focusedAnnotationID = annotation.ID
-	if annotation.ChangeID == m.changeID() && !m.document.loading {
-		return m.jumpToFocusedAnnotation()
+	m.focusedCommentID = comment.ID
+	if comment.ChangeID == m.changeID() && !m.document.loading {
+		return m.jumpToFocusedComment()
 	}
-	return m.selectRevision(annotation.ChangeID)
+	return m.selectRevision(comment.ChangeID)
 }
 
-func (m *Model) jumpToFocusedAnnotation() tea.Cmd {
-	annotation, ok := m.annotationByID(m.focusedAnnotationID)
-	if !ok || annotation.ChangeID != m.changeID() {
-		m.clearFocusedAnnotation()
+func (m *Model) jumpToFocusedComment() tea.Cmd {
+	comment, ok := m.commentByID(m.focusedCommentID)
+	if !ok || comment.ChangeID != m.changeID() {
+		m.clearFocusedComment()
 		return nil
 	}
 	file := slices.IndexFunc(m.document.files, func(candidate fileItem) bool {
-		return candidate.Path == annotation.File
+		return candidate.Path == comment.File
 	})
 	if file < 0 {
-		m.clearFocusedAnnotation()
-		return intents.Invoke(intents.AddMessage{Text: "Annotation file is unavailable"})
+		m.clearFocusedComment()
+		return intents.Invoke(intents.AddMessage{Text: "Comment file is unavailable"})
 	}
 	m.document.file = file
 	m.sourceVersion++
 	index, ok := 0, false
-	if current := m.currentFile(); current != nil && annotation.ChangeID == m.changeID() && annotation.File == current.Path {
-		index, ok = m.document.source().Anchor(annotation)
+	if current := m.currentFile(); current != nil && comment.ChangeID == m.changeID() && comment.File == current.Path {
+		index, ok = m.document.source().Anchor(comment)
 	}
 	if !ok {
 		if m.document.presentation == diffPresentation {
 			m.document.presentation = filePresentation
 			m.resetPosition()
 			if m.currentFile().ContentLoaded {
-				return m.jumpToFocusedAnnotation()
+				return m.jumpToFocusedComment()
 			}
 			if cmd := m.loadCurrentFile(); cmd != nil {
 				return cmd
 			}
 		}
-		m.clearFocusedAnnotation()
+		m.clearFocusedComment()
 		if current := m.currentFile(); current != nil && current.ContentErr != nil {
 			return intents.Invoke(intents.AddMessage{
-				Text: fmt.Sprintf("Annotation file could not be loaded: %v", current.ContentErr),
+				Text: fmt.Sprintf("Comment file could not be loaded: %v", current.ContentErr),
 			})
 		}
-		return intents.Invoke(intents.AddMessage{Text: "Annotation location is unavailable"})
+		return intents.Invoke(intents.AddMessage{Text: "Comment location is unavailable"})
 	}
 	m.cursor = index
 	m.selectionAnchor = -1
@@ -870,7 +870,7 @@ func (m *Model) selectRevisionPickerTarget(_ revisionPickerPayload, target strin
 	if target != m.changeID() && m.editing {
 		return revisionNavigationBlockedMessage()
 	}
-	m.clearFocusedAnnotation()
+	m.clearFocusedComment()
 	return m.selectRevision(target)
 }
 

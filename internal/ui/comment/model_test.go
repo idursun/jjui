@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"errors"
@@ -26,7 +26,7 @@ func TestModelLoadsStructuredDiffAndCompleteFile(t *testing.T) {
 	defer runner.Verify()
 	commit := jj.Commit{ChangeId: "change", CommitId: "commit"}
 	runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Replace old with new"))
-	runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
+	runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
 --- a/a.go
 +++ b/a.go
 @@ -1 +1 @@
@@ -48,7 +48,7 @@ func TestModelLoadsStructuredDiffAndCompleteFile(t *testing.T) {
 	assert.Contains(t, diffView, "new")
 	assert.Contains(t, diffView, "1")
 
-	cmd, handled := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, handled := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	require.Nil(t, model.Update(cmd()))
@@ -62,7 +62,7 @@ func TestFullFileViewLoadsFileWithSpacesInPath(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Update file"))
-	runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/a file.go b/a file.go
+	runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/a file.go b/a file.go
 --- a/a file.go	
 +++ b/a file.go	
 @@ -1 +1 @@
@@ -73,7 +73,7 @@ func TestFullFileViewLoadsFileWithSpacesInPath(t *testing.T) {
 	model := New(test.NewTestContext(runner), "change")
 	require.Nil(t, model.Update(model.Init()()))
 
-	cmd, handled := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, handled := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	require.Nil(t, model.Update(cmd()))
@@ -86,7 +86,7 @@ func TestFullFileViewLoadsEmptyFileWithSpacesInPath(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Add file"))
-	runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/hello world.txt b/hello world.txt
+	runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/hello world.txt b/hello world.txt
 new file mode 100644
 index 0000000000..e69de29bb2`))
 	runner.Expect(jj.FileShow("change", "hello world.txt")).SetOutput([]byte("loaded content"))
@@ -94,7 +94,7 @@ index 0000000000..e69de29bb2`))
 	model := New(test.NewTestContext(runner), "change")
 	require.Nil(t, model.Update(model.Init()()))
 
-	cmd, handled := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, handled := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	require.Nil(t, model.Update(cmd()))
@@ -107,7 +107,7 @@ func TestFullFileViewLoadsDeletedFileWithSpacesFromParent(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Delete file"))
-	runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/hello world.txt b/hello world.txt
+	runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/hello world.txt b/hello world.txt
 deleted file mode 100644
 index e69de29bb2..0000000000`))
 	runner.Expect(jj.FileShow("change-", "hello world.txt")).SetOutput([]byte(""))
@@ -115,7 +115,7 @@ index e69de29bb2..0000000000`))
 	model := New(test.NewTestContext(runner), "change")
 	require.Nil(t, model.Update(model.Init()()))
 
-	cmd, handled := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, handled := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	require.Nil(t, model.Update(cmd()))
@@ -124,13 +124,13 @@ index e69de29bb2..0000000000`))
 	assert.Equal(t, []string{""}, model.document.currentFile().Content)
 }
 
-func TestAnnotationsRenderOnUnchangedLines(t *testing.T) {
+func TestCommentsRenderOnUnchangedLines(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	commit := jj.Commit{ChangeId: "change", CommitId: "commit"}
 	expectRevisionLoad := func() {
 		runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Keep unchanged lines visible"))
-		runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
+		runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
 --- a/a.go
 +++ b/a.go
 @@ -1 +1 @@
@@ -141,35 +141,35 @@ func TestAnnotationsRenderOnUnchangedLines(t *testing.T) {
 
 	model := New(test.NewTestContext(runner), commit.ChangeId)
 	require.Nil(t, model.Update(model.Init()()))
-	cmd, _ := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, _ := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.Nil(t, model.Update(cmd()))
 	model.startEditor()
 	model.editor.SetValue("review this unchanged line")
 	require.Nil(t, model.saveEditor())
-	assert.Len(t, model.annotations.All(), 1)
+	assert.Len(t, model.comments.All(), 1)
 	rendered := test.Stripped(ansi.Strip(test.RenderImmediate(model, 70, 12)))
 	assert.Contains(t, rendered, "comment: review this unchanged line")
 }
 
-func TestNavigateRevisionMovesToSingleDirectChildAndKeepsModelAnnotations(t *testing.T) {
+func TestNavigateRevisionMovesToSingleDirectChildAndKeepsModelComments(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	first := jj.Commit{ChangeId: "first", CommitId: "111111111111"}
 	second := jj.Commit{ChangeId: "second", CommitId: "222222222222"}
 	runner.Expect(jj.GetDescription(first.ChangeId)).SetOutput([]byte("First revision"))
 	runner.Expect(jj.GetDescription(second.ChangeId)).SetOutput([]byte("Second revision"))
-	runner.Expect(jj.AnnotationDiff(first.ChangeId)).SetOutput([]byte("diff --git a/a.go b/a.go\n"))
-	runner.Expect(jj.AnnotationDiff(second.ChangeId)).SetOutput([]byte("diff --git a/b.go b/b.go\n"))
+	runner.Expect(jj.CommentDiff(first.ChangeId)).SetOutput([]byte("diff --git a/a.go b/a.go\n"))
+	runner.Expect(jj.CommentDiff(second.ChangeId)).SetOutput([]byte("diff --git a/b.go b/b.go\n"))
 	runner.Expect(jj.GetRevisionSummariesFromRevset(first.ChangeId + "+")).SetOutput([]byte(
 		"second\tSecond revision\n",
 	))
 
 	model := New(test.NewTestContext(runner), first.ChangeId)
-	model.addAnnotation(Annotation{ChangeID: first.ChangeId, File: "a.go", Comment: "first note"})
+	model.addComment(Comment{ChangeID: first.ChangeId, File: "a.go", Text: "first note"})
 	require.Nil(t, model.Update(model.Init()()))
 	beforeLoad := test.RenderImmediate(model, 80, 10)
 
-	cmd, handled := model.HandleIntent(intents.AnnotationNavigateChild{})
+	cmd, handled := model.HandleIntent(intents.CommentNavigateChild{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	load := model.Update(cmd())
@@ -180,7 +180,7 @@ func TestNavigateRevisionMovesToSingleDirectChildAndKeepsModelAnnotations(t *tes
 	require.Nil(t, model.Update(load()))
 
 	assert.Equal(t, second.ChangeId, model.changeID())
-	assert.Len(t, model.annotations.All(), 1)
+	assert.Len(t, model.comments.All(), 1)
 	assert.Equal(t, "b.go", model.currentFile().Path)
 }
 
@@ -195,7 +195,7 @@ func TestNavigateRevisionOpensPickerForMultipleDirectParents(t *testing.T) {
 	))
 
 	model := New(test.NewTestContext(runner), current.ChangeId)
-	cmd, handled := model.HandleIntent(intents.AnnotationNavigateParent{})
+	cmd, handled := model.HandleIntent(intents.CommentNavigateParent{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	openPicker := model.Update(cmd())
@@ -230,7 +230,7 @@ func TestNavigateRevisionStaysPutWhenThereAreNoDirectTargets(t *testing.T) {
 	runner.Expect(jj.GetRevisionSummariesFromRevset(current.ChangeId + "-")).SetOutput(nil)
 
 	model := New(test.NewTestContext(runner), current.ChangeId)
-	cmd, handled := model.HandleIntent(intents.AnnotationNavigateParent{})
+	cmd, handled := model.HandleIntent(intents.CommentNavigateParent{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	assert.Nil(t, model.Update(cmd()))
@@ -241,9 +241,9 @@ func TestFailedRevisionLoadKeepsCurrentRevisionVisible(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("current")).SetOutput([]byte("Current revision"))
-	runner.Expect(jj.AnnotationDiff("current")).SetOutput([]byte("diff --git a/a.go b/a.go\n"))
+	runner.Expect(jj.CommentDiff("current")).SetOutput([]byte("diff --git a/a.go b/a.go\n"))
 	runner.Expect(jj.GetDescription("target")).SetOutput([]byte("Target revision"))
-	runner.Expect(jj.AnnotationDiff("target")).SetError(errors.New("target load failed"))
+	runner.Expect(jj.CommentDiff("target")).SetError(errors.New("target load failed"))
 
 	model := New(test.NewTestContext(runner), "current")
 	require.Nil(t, model.Update(model.Init()()))
@@ -320,7 +320,7 @@ func TestStaleRevisionLoadResponseCannotReplaceLatestRevision(t *testing.T) {
 	defer runner.Verify()
 	for _, revision := range []string{"first", "second"} {
 		runner.Expect(jj.GetDescription(revision)).SetOutput([]byte(revision + " description"))
-		runner.Expect(jj.AnnotationDiff(revision)).SetOutput([]byte("diff --git a/" + revision + ".go b/" + revision + ".go\n"))
+		runner.Expect(jj.CommentDiff(revision)).SetOutput([]byte("diff --git a/" + revision + ".go b/" + revision + ".go\n"))
 	}
 
 	model := New(test.NewTestContext(runner), "current")
@@ -350,9 +350,9 @@ func TestRevisionNavigationDoesNotDiscardEditorDraft(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("target")).SetOutput([]byte("Target"))
-	runner.Expect(jj.AnnotationDiff("target")).SetOutput([]byte("diff --git a/target.go b/target.go\n"))
+	runner.Expect(jj.CommentDiff("target")).SetOutput([]byte("diff --git a/target.go b/target.go\n"))
 
-	model := annotationTestModel()
+	model := commentTestModel()
 	model.context = test.NewTestContext(runner)
 	model.loader.context = model.context
 	model.startEditor()
@@ -384,19 +384,19 @@ func TestRevisionNavigationDoesNotDiscardEditorDraft(t *testing.T) {
 	assert.Equal(t, "draft while loading", model.editor.Value())
 }
 
-func TestHeaderShowsFileCountsAnnotationsAndRevisionOnOneRow(t *testing.T) {
+func TestHeaderShowsFileCountsCommentsAndRevisionOnOneRow(t *testing.T) {
 	current := jj.Commit{ChangeId: "current", CommitId: "222222222222"}
 	model := New(nil, current.ChangeId)
 	model.document.description = "Current revision description"
 	model.document.files = []fileItem{{Path: "a.go"}, {Path: "b.go"}}
 	model.document.file = 1
-	model.addAnnotation(Annotation{ChangeID: current.ChangeId})
-	model.addAnnotation(Annotation{ChangeID: current.ChangeId})
+	model.addComment(Comment{ChangeID: current.ChangeId})
+	model.addComment(Comment{ChangeID: current.ChangeId})
 	rendered := ansi.Strip(test.RenderImmediate(model, 80, 2))
 	header := strings.TrimSpace(strings.SplitN(rendered, "\n", 2)[0])
 	assert.Equal(
 		t,
-		"b.go · file 2/2 · 2 annotations │ current · Current revision description",
+		"b.go · file 2/2 · 2 comments │ current · Current revision description",
 		header,
 	)
 }
@@ -426,7 +426,7 @@ func TestTargetPickerListsChangedFilesAndSelectsOne(t *testing.T) {
 		},
 	}
 
-	cmd, handled := model.HandleIntent(intents.AnnotationOpenTargetPicker{})
+	cmd, handled := model.HandleIntent(intents.CommentOpenTargetPicker{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(common.OpenTargetPickerMsg)
@@ -440,15 +440,15 @@ func TestTargetPickerListsChangedFilesAndSelectsOne(t *testing.T) {
 	assert.Equal(t, 1, model.document.file)
 }
 
-func TestCommentPickerListsModelAnnotationsWithDistinctTargets(t *testing.T) {
+func TestCommentPickerListsModelCommentsWithDistinctTargets(t *testing.T) {
 	first := jj.Commit{ChangeId: "first-change", CommitId: "first"}
 	second := jj.Commit{ChangeId: "second-change", CommitId: "second"}
 	model := New(nil, first.ChangeId)
-	model.addAnnotation(Annotation{ChangeID: first.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Comment: "same note"})
-	model.addAnnotation(Annotation{ChangeID: first.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Comment: "same note"})
-	model.addAnnotation(Annotation{ChangeID: second.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Comment: "same note"})
+	model.addComment(Comment{ChangeID: first.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Text: "same note"})
+	model.addComment(Comment{ChangeID: first.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Text: "same note"})
+	model.addComment(Comment{ChangeID: second.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Text: "same note"})
 
-	cmd, handled := model.HandleIntent(intents.AnnotationOpenCommentPicker{})
+	cmd, handled := model.HandleIntent(intents.CommentOpenPicker{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(common.OpenTargetPickerMsg)
@@ -467,27 +467,27 @@ func TestCommentPickerListsModelAnnotationsWithDistinctTargets(t *testing.T) {
 	assert.NotEqual(t, items[0].Name, items[1].Name)
 }
 
-func TestCommentPickerSelectionNavigatesToAnnotationAnchor(t *testing.T) {
+func TestCommentPickerSelectionNavigatesToCommentAnchor(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	first := jj.Commit{ChangeId: "first", CommitId: "first"}
 	second := jj.Commit{ChangeId: "second", CommitId: "second"}
 	runner.Expect(jj.GetDescription(second.ChangeId)).SetOutput([]byte("Second revision"))
-	runner.Expect(jj.AnnotationDiff(second.ChangeId)).SetOutput([]byte(`diff --git a/b.go b/b.go
+	runner.Expect(jj.CommentDiff(second.ChangeId)).SetOutput([]byte(`diff --git a/b.go b/b.go
 --- a/b.go
 +++ b/b.go
 @@ -1,2 +1,2 @@
  one
  two`))
 	model := New(test.NewTestContext(runner), first.ChangeId)
-	annotation := model.addAnnotation(Annotation{
+	comment := model.addComment(Comment{
 		ChangeID: second.ChangeId,
 		File:     "b.go",
 		NewLines: lineRange{Start: 2, End: 2},
-		Comment:  "review second line",
+		Text:     "review second line",
 	})
 	cmd := model.Update(target_picker.TargetSelectedMsg{
-		Target:  strconv.Itoa(annotation.ID),
+		Target:  strconv.Itoa(comment.ID),
 		Payload: commentPickerPayload{},
 	})
 	require.NotNil(t, cmd)
@@ -497,14 +497,14 @@ func TestCommentPickerSelectionNavigatesToAnnotationAnchor(t *testing.T) {
 	assert.Equal(t, diffPresentation, model.document.presentation)
 	assert.Equal(t, "b.go", model.currentFile().Path)
 	assert.Equal(t, 2, model.cursor)
-	assert.Equal(t, annotation.ID, model.focusedAnnotationID)
+	assert.Equal(t, comment.ID, model.focusedCommentID)
 }
 
 func TestCommentPickerSelectionFallsBackToFullFileOutsideDiff(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("change")).SetOutput([]byte("Current revision"))
-	runner.Expect(jj.AnnotationDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
+	runner.Expect(jj.CommentDiff("change")).SetOutput([]byte(`diff --git a/a.go b/a.go
 --- a/a.go
 +++ b/a.go
 @@ -1 +1 @@
@@ -513,15 +513,15 @@ func TestCommentPickerSelectionFallsBackToFullFileOutsideDiff(t *testing.T) {
 
 	model := New(test.NewTestContext(runner), "change")
 	require.Nil(t, model.Update(model.Init()()))
-	annotation := model.addAnnotation(Annotation{
+	comment := model.addComment(Comment{
 		ChangeID: "change",
 		File:     "a.go",
 		NewLines: lineRange{Start: 2, End: 2},
-		Comment:  "review unchanged line",
+		Text:     "review unchanged line",
 	})
 
 	load := model.Update(target_picker.TargetSelectedMsg{
-		Target:  strconv.Itoa(annotation.ID),
+		Target:  strconv.Itoa(comment.ID),
 		Payload: commentPickerPayload{},
 	})
 	require.NotNil(t, load)
@@ -530,14 +530,14 @@ func TestCommentPickerSelectionFallsBackToFullFileOutsideDiff(t *testing.T) {
 
 	assert.Equal(t, "a.go", model.currentFile().Path)
 	assert.Equal(t, 1, model.cursor)
-	assert.Equal(t, annotation.ID, model.focusedAnnotationID)
+	assert.Equal(t, comment.ID, model.focusedCommentID)
 }
 
 func TestCommentPickerSelectionLoadsFullFileAfterRevisionChange(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
 	runner.Expect(jj.GetDescription("target")).SetOutput([]byte("Target revision"))
-	runner.Expect(jj.AnnotationDiff("target")).SetOutput([]byte(`diff --git a/a.go b/a.go
+	runner.Expect(jj.CommentDiff("target")).SetOutput([]byte(`diff --git a/a.go b/a.go
 --- a/a.go
 +++ b/a.go
 @@ -1 +1 @@
@@ -545,15 +545,15 @@ func TestCommentPickerSelectionLoadsFullFileAfterRevisionChange(t *testing.T) {
 	runner.Expect(jj.FileShow("target", "a.go")).SetOutput([]byte("one\noutside the hunk"))
 
 	model := New(test.NewTestContext(runner), "current")
-	annotation := model.addAnnotation(Annotation{
+	comment := model.addComment(Comment{
 		ChangeID: "target",
 		File:     "a.go",
 		NewLines: lineRange{Start: 2, End: 2},
-		Comment:  "review target line",
+		Text:     "review target line",
 	})
 
 	loadRevision := model.Update(target_picker.TargetSelectedMsg{
-		Target:  strconv.Itoa(annotation.ID),
+		Target:  strconv.Itoa(comment.ID),
 		Payload: commentPickerPayload{},
 	})
 	require.NotNil(t, loadRevision)
@@ -565,7 +565,7 @@ func TestCommentPickerSelectionLoadsFullFileAfterRevisionChange(t *testing.T) {
 
 	assert.Equal(t, "a.go", model.currentFile().Path)
 	assert.Equal(t, 1, model.cursor)
-	assert.Equal(t, annotation.ID, model.focusedAnnotationID)
+	assert.Equal(t, comment.ID, model.focusedCommentID)
 }
 
 func TestCommentPickerSelectionReportsInvalidFullFileRange(t *testing.T) {
@@ -578,124 +578,124 @@ func TestCommentPickerSelectionReportsInvalidFullFileRange(t *testing.T) {
 	model := New(nil, "change")
 	model.document.loading = false
 	model.document.files = []fileItem{file}
-	annotation := model.addAnnotation(Annotation{
+	comment := model.addComment(Comment{
 		ChangeID: "change",
 		File:     "a.go",
 		NewLines: lineRange{Start: 3, End: 3},
-		Comment:  "invalid range",
+		Text:     "invalid range",
 	})
 
 	message := model.Update(target_picker.TargetSelectedMsg{
-		Target:  strconv.Itoa(annotation.ID),
+		Target:  strconv.Itoa(comment.ID),
 		Payload: commentPickerPayload{},
 	})
 	require.NotNil(t, message)
-	assert.Zero(t, model.focusedAnnotationID)
+	assert.Zero(t, model.focusedCommentID)
 	result, ok := message().(intents.AddMessage)
 	require.True(t, ok)
-	assert.Equal(t, "Annotation location is unavailable", result.Text)
+	assert.Equal(t, "Comment location is unavailable", result.Text)
 }
 
-func TestFocusedAnnotationCanBeEditedOrDeleted(t *testing.T) {
-	model := annotationTestModel()
-	annotation := model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Comment: "before"})
+func TestFocusedCommentCanBeEditedOrDeleted(t *testing.T) {
+	model := commentTestModel()
+	comment := model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Text: "before"})
 
-	_, handled := model.HandleIntent(intents.AnnotationAdd{})
+	_, handled := model.HandleIntent(intents.CommentAdd{})
 	assert.True(t, handled)
 	assert.True(t, model.editing)
-	assert.Equal(t, annotation.ID, model.focusedAnnotationID)
+	assert.Equal(t, comment.ID, model.focusedCommentID)
 	assert.Equal(t, "before", model.editor.Value())
 	model.editor.SetValue("after")
 	require.Nil(t, model.saveEditor())
-	updated, ok := model.annotationByID(annotation.ID)
+	updated, ok := model.commentByID(comment.ID)
 	require.True(t, ok)
-	assert.Equal(t, "after", updated.Comment)
-	assert.Len(t, model.annotations.All(), 1)
+	assert.Equal(t, "after", updated.Text)
+	assert.Len(t, model.comments.All(), 1)
 
-	_, handled = model.HandleIntent(intents.AnnotationDelete{})
+	_, handled = model.HandleIntent(intents.CommentDelete{})
 	assert.True(t, handled)
-	assert.Empty(t, model.annotations.All())
+	assert.Empty(t, model.comments.All())
 }
 
-func TestFocusedAnnotationDoesNotApplyOutsideItsRange(t *testing.T) {
-	model := annotationTestModel()
-	annotation := model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Comment: "before"})
-	model.focusedAnnotationID = annotation.ID
+func TestFocusedCommentDoesNotApplyOutsideItsRange(t *testing.T) {
+	model := commentTestModel()
+	comment := model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Text: "before"})
+	model.focusedCommentID = comment.ID
 	model.cursor = 1
 
-	_, handled := model.HandleIntent(intents.AnnotationDelete{})
+	_, handled := model.HandleIntent(intents.CommentDelete{})
 	assert.True(t, handled)
-	assert.Len(t, model.annotations.All(), 1)
-	_, handled = model.HandleIntent(intents.AnnotationAdd{})
+	assert.Len(t, model.comments.All(), 1)
+	_, handled = model.HandleIntent(intents.CommentAdd{})
 	assert.True(t, handled)
 	assert.True(t, model.editing)
-	assert.Zero(t, model.focusedAnnotationID)
+	assert.Zero(t, model.focusedCommentID)
 }
 
-func TestMovingAwayClearsFocusedAnnotation(t *testing.T) {
-	model := annotationTestModel()
-	annotation := model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Comment: "before"})
-	model.focusedAnnotationID = annotation.ID
+func TestMovingAwayClearsFocusedComment(t *testing.T) {
+	model := commentTestModel()
+	comment := model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 1}, Text: "before"})
+	model.focusedCommentID = comment.ID
 
 	model.moveCursor(1, false)
 
-	assert.Zero(t, model.focusedAnnotationID)
+	assert.Zero(t, model.focusedCommentID)
 }
 
-func TestFocusedAnnotationRemainsActiveAcrossItsRange(t *testing.T) {
-	model := annotationTestModel()
-	annotation := model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Comment: "before"})
-	model.focusedAnnotationID = annotation.ID
+func TestFocusedCommentRemainsActiveAcrossItsRange(t *testing.T) {
+	model := commentTestModel()
+	comment := model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Text: "before"})
+	model.focusedCommentID = comment.ID
 
 	model.moveCursor(1, false)
 
-	assert.Equal(t, annotation.ID, model.focusedAnnotationID)
-	_, handled := model.HandleIntent(intents.AnnotationDelete{})
+	assert.Equal(t, comment.ID, model.focusedCommentID)
+	_, handled := model.HandleIntent(intents.CommentDelete{})
 	assert.True(t, handled)
-	assert.Empty(t, model.annotations.All())
+	assert.Empty(t, model.comments.All())
 }
 
-func TestDeleteFindsSingleAnnotationAtCursorWithoutPickerFocus(t *testing.T) {
-	model := annotationTestModel()
-	model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Comment: "before"})
+func TestDeleteFindsSingleCommentAtCursorWithoutPickerFocus(t *testing.T) {
+	model := commentTestModel()
+	model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Text: "before"})
 	model.cursor = 1
 
-	_, handled := model.HandleIntent(intents.AnnotationDelete{})
+	_, handled := model.HandleIntent(intents.CommentDelete{})
 
 	assert.True(t, handled)
-	assert.Empty(t, model.annotations.All())
+	assert.Empty(t, model.comments.All())
 }
 
-func TestAnnotationAtCursorDistinguishesMatchCount(t *testing.T) {
-	model := annotationTestModel()
+func TestCommentAtCursorDistinguishesMatchCount(t *testing.T) {
+	model := commentTestModel()
 	model.cursor = 1
 
-	assert.Empty(t, model.annotationAtCursor())
+	assert.Empty(t, model.commentAtCursor())
 
-	model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Comment: "first"})
-	assert.Len(t, model.annotationAtCursor(), 1)
+	model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Text: "first"})
+	assert.Len(t, model.commentAtCursor(), 1)
 
-	model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 2, End: 2}, Comment: "second"})
-	assert.Len(t, model.annotationAtCursor(), 2)
+	model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 2, End: 2}, Text: "second"})
+	assert.Len(t, model.commentAtCursor(), 2)
 }
 
-func TestQueryStateTracksAnnotationActionAvailability(t *testing.T) {
-	model := annotationTestModel()
+func TestQueryStateTracksCommentActionAvailability(t *testing.T) {
+	model := commentTestModel()
 	for name, want := range map[string]bool{
-		"can_annotate":             true,
-		"has_annotation_at_cursor": false,
-		"has_annotations":          false,
+		"can_comment":           true,
+		"has_comment_at_cursor": false,
+		"has_comments":          false,
 	} {
 		value, ok := model.QueryState(name)
 		assert.True(t, ok, name)
 		assert.Equal(t, want, value, name)
 	}
 	model.cursor = 1
-	model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Comment: "note"})
+	model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Text: "note"})
 	for name, want := range map[string]bool{
-		"can_annotate":             true,
-		"has_annotation_at_cursor": true,
-		"has_annotations":          true,
+		"can_comment":           true,
+		"has_comment_at_cursor": true,
+		"has_comments":          true,
 	} {
 		value, ok := model.QueryState(name)
 		assert.True(t, ok, name)
@@ -703,22 +703,22 @@ func TestQueryStateTracksAnnotationActionAvailability(t *testing.T) {
 	}
 }
 
-func TestAmbiguousAnnotationActionsOpenCommentPicker(t *testing.T) {
+func TestAmbiguousCommentActionsOpenCommentPicker(t *testing.T) {
 	tests := []struct {
 		name   string
 		intent intents.Intent
 	}{
-		{name: "add", intent: intents.AnnotationAdd{}},
-		{name: "delete", intent: intents.AnnotationDelete{}},
+		{name: "add", intent: intents.CommentAdd{}},
+		{name: "delete", intent: intents.CommentDelete{}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			model := annotationTestModel()
+			model := commentTestModel()
 			model.cursor = 1
-			model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Comment: "first"})
-			model.addAnnotation(Annotation{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 2, End: 2}, Comment: "second"})
-			model.addAnnotation(Annotation{ChangeID: "commit", File: "other.go", NewLines: lineRange{Start: 2, End: 2}, Comment: "unrelated"})
+			model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 1, End: 2}, Text: "first"})
+			model.addComment(Comment{ChangeID: "commit", File: "a.go", NewLines: lineRange{Start: 2, End: 2}, Text: "second"})
+			model.addComment(Comment{ChangeID: "commit", File: "other.go", NewLines: lineRange{Start: 2, End: 2}, Text: "unrelated"})
 
 			cmd, handled := model.HandleIntent(tt.intent)
 
@@ -732,13 +732,13 @@ func TestAmbiguousAnnotationActionsOpenCommentPicker(t *testing.T) {
 			require.NoError(t, err)
 			assert.Len(t, items, 2)
 			assert.Equal(t, []string{"1", "2"}, []string{items[0].Value, items[1].Value})
-			assert.Len(t, model.annotations.All(), 3)
+			assert.Len(t, model.comments.All(), 3)
 			assert.False(t, model.editing)
 		})
 	}
 }
 
-func annotationTestModel() *Model {
+func commentTestModel() *Model {
 	file := patchFile{NewPath: "a.go", Lines: []patchLine{
 		{Kind: lineContext, Raw: " one", Content: "one", OldLine: 1, NewLine: 1},
 		{Kind: lineContext, Raw: " two", Content: "two", OldLine: 2, NewLine: 2},
@@ -751,7 +751,7 @@ func annotationTestModel() *Model {
 	}
 }
 
-func TestAnnotationHalfPageNavigation(t *testing.T) {
+func TestCommentHalfPageNavigation(t *testing.T) {
 	lines := make([]patchLine, 10)
 	for i := range lines {
 		lines[i] = patchLine{
@@ -768,84 +768,84 @@ func TestAnnotationHalfPageNavigation(t *testing.T) {
 			revision: "commit",
 			files:    []fileItem{{Path: "a.go", Patch: &file}},
 		},
-		renderer:       newAnnotationRenderer(false),
+		renderer:       newCommentRenderer(false),
 		viewportWidth:  80,
 		viewportHeight: 6,
 	}
 
-	_, handled := model.HandleIntent(intents.AnnotationMove{Delta: 1, HalfPage: true})
+	_, handled := model.HandleIntent(intents.CommentMove{Delta: 1, HalfPage: true})
 	assert.True(t, handled)
 	assert.Equal(t, 3, model.cursor)
 
-	_, handled = model.HandleIntent(intents.AnnotationMove{Delta: -1, HalfPage: true})
+	_, handled = model.HandleIntent(intents.CommentMove{Delta: -1, HalfPage: true})
 	assert.True(t, handled)
 	assert.Zero(t, model.cursor)
 }
 
-func TestClearAnnotationsOnlyOnExplicitAction(t *testing.T) {
+func TestClearCommentsOnlyOnExplicitAction(t *testing.T) {
 	model := New(nil, "")
-	model.addAnnotation(Annotation{ChangeID: "one", File: "a.go", Comment: "one"})
-	model.addAnnotation(Annotation{ChangeID: "two", File: "b.go", Comment: "two"})
+	model.addComment(Comment{ChangeID: "one", File: "a.go", Text: "one"})
+	model.addComment(Comment{ChangeID: "two", File: "b.go", Text: "two"})
 
-	_, handled := model.HandleIntent(intents.AnnotationClear{})
+	_, handled := model.HandleIntent(intents.CommentClear{})
 
 	assert.True(t, handled)
-	assert.Empty(t, model.annotations.All())
+	assert.Empty(t, model.comments.All())
 }
 
-func TestCopyAnnotationsCopiesAllAnnotationsAndShowsConfirmation(t *testing.T) {
+func TestCopyCommentsCopiesAllCommentsAndShowsConfirmation(t *testing.T) {
 	model := New(nil, "")
 	var copied string
 	model.clipboardWriter = func(text string) error {
 		copied = text
 		return nil
 	}
-	model.addAnnotation(Annotation{
+	model.addComment(Comment{
 		File:     "a.go",
 		NewLines: lineRange{Start: 2, End: 2},
 		Snippet:  "+new",
-		Comment:  "note",
+		Text:     "note",
 	})
 
-	cmd, handled := model.HandleIntent(intents.AnnotationCopy{})
+	cmd, handled := model.HandleIntent(intents.CommentCopy{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	flash, ok := cmd().(intents.AddMessage)
 	require.True(t, ok)
-	assert.Equal(t, formatAnnotationsMarkdown(model.annotations.All()), copied)
-	assert.Equal(t, "Copied 1 annotation", flash.Text)
+	assert.Equal(t, formatCommentsMarkdown(model.comments.All()), copied)
+	assert.Equal(t, "Copied 1 comment", flash.Text)
 	assert.NoError(t, flash.Err)
 }
 
-func TestCopyAnnotationsReportsClipboardError(t *testing.T) {
+func TestCopyCommentsReportsClipboardError(t *testing.T) {
 	model := New(nil, "")
 	expectedErr := errors.New("clipboard unavailable")
 	model.clipboardWriter = func(string) error {
 		return expectedErr
 	}
-	model.addAnnotation(Annotation{Comment: "note"})
+	model.addComment(Comment{Text: "note"})
 
-	cmd, handled := model.HandleIntent(intents.AnnotationCopy{})
+	cmd, handled := model.HandleIntent(intents.CommentCopy{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(intents.AddMessage)
 	require.True(t, ok)
-	assert.Equal(t, "Failed to copy annotation: clipboard unavailable", message.Text)
+	assert.Equal(t, "Failed to copy comment: clipboard unavailable", message.Text)
 	assert.ErrorIs(t, message.Err, expectedErr)
 }
 
-func TestCopyAnnotationsReportsNoAnnotations(t *testing.T) {
+func TestCopyCommentsReportsNoComments(t *testing.T) {
 	model := New(nil, "")
 
-	cmd, handled := model.HandleIntent(intents.AnnotationCopy{})
+	cmd, handled := model.HandleIntent(intents.CommentCopy{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(intents.AddMessage)
 	require.True(t, ok)
-	assert.Equal(t, "No annotations to copy", message.Text)
+	assert.Equal(t, "No comments to copy", message.Text)
 }
 
-func TestFullFileAnnotationUsesDiffContextSnippet(t *testing.T) {
+func TestFullFileCommentUsesDiffContextSnippet(t *testing.T) {
 	model := &Model{
 		document: reviewDocument{
 			revision:     "commit",
@@ -856,9 +856,9 @@ func TestFullFileAnnotationUsesDiffContextSnippet(t *testing.T) {
 		selectionAnchor: 0,
 	}
 
-	annotation := model.newAnnotation("note")
+	comment := model.newComment("note")
 
-	assert.Equal(t, " one\n two", annotation.Snippet)
+	assert.Equal(t, " one\n two", comment.Snippet)
 }
 
 func TestMouseClickMovesCursorToVisibleSourceLine(t *testing.T) {
@@ -879,7 +879,7 @@ func TestMouseClickMovesCursorToVisibleSourceLine(t *testing.T) {
 	assert.Equal(t, -1, model.selectionAnchor)
 }
 
-func TestMouseWheelScrollsAnnotationViewport(t *testing.T) {
+func TestMouseWheelScrollsCommentViewport(t *testing.T) {
 	model := mouseTestModel(10)
 	display := render.NewDisplayContext()
 	model.ViewRect(display, layout.NewBox(layout.Rect(0, 0, 40, 5)))
@@ -930,20 +930,20 @@ func TestWrappedPatchLinePaintsVisibleRowsDirectly(t *testing.T) {
 	assert.Equal(t, lineClickedMsg{SourceIndex: 0}, message)
 }
 
-func TestWrappedLinesAndAnnotationsPositionCursorAndScroll(t *testing.T) {
+func TestWrappedLinesAndCommentsPositionCursorAndScroll(t *testing.T) {
 	model := mouseTestModel(2)
-	model.renderer = newAnnotationRenderer(false)
+	model.renderer = newCommentRenderer(false)
 	model.document.files[0].Patch.Lines[0].Content = "abcdefghijk"
 	model.document.files[0].Patch.Lines[1].Content = "second"
 	model.wrap = true
 	model.viewportWidth = 17
 	model.viewportHeight = 2
 	model.cursor = 1
-	model.addAnnotation(Annotation{
+	model.addComment(Comment{
 		ChangeID: "commit",
 		File:     "a.go",
 		NewLines: lineRange{Start: 1, End: 1},
-		Comment:  "x",
+		Text:     "x",
 	})
 
 	model.ensureCursorVisible()
@@ -977,7 +977,7 @@ func TestHorizontalScrollOnlySlicesPatchContent(t *testing.T) {
 }
 
 func TestViewRectResizesEditorBeforeRendering(t *testing.T) {
-	model := annotationTestModel()
+	model := commentTestModel()
 	model.startEditor()
 	model.editor.SetValue("a comment long enough to wrap")
 	model.editor.MoveToEnd()
@@ -1039,12 +1039,12 @@ func TestDiffSelectionSkipsHeadersAndCreatesSideAwareRange(t *testing.T) {
 	}
 
 	model.moveCursor(1, true)
-	annotation := model.newAnnotation("note")
+	comment := model.newComment("note")
 
 	assert.Equal(t, 2, model.cursor)
-	assert.Equal(t, lineRange{Start: 10, End: 11}, annotation.OldLines)
-	assert.Equal(t, lineRange{Start: 10, End: 10}, annotation.NewLines)
-	assert.Equal(t, " same\n-old", annotation.Snippet)
+	assert.Equal(t, lineRange{Start: 10, End: 11}, comment.OldLines)
+	assert.Equal(t, lineRange{Start: 10, End: 10}, comment.NewLines)
+	assert.Equal(t, " same\n-old", comment.Snippet)
 }
 
 func TestRequestCloseTracksCopyAndChanges(t *testing.T) {
@@ -1052,24 +1052,24 @@ func TestRequestCloseTracksCopyAndChanges(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			model := New(nil, "")
 			if scenario != "empty" {
-				first := model.addAnnotation(Annotation{Comment: "first"})
-				second := model.addAnnotation(Annotation{Comment: "second"})
+				first := model.addComment(Comment{Text: "first"})
+				second := model.addComment(Comment{Text: "second"})
 				if scenario != "uncopied" {
 					// Invoking copy is the completion boundary; no command result is needed.
-					model.HandleIntent(intents.AnnotationCopy{})
+					model.HandleIntent(intents.CommentCopy{})
 				}
 				switch scenario {
 				case "added":
-					model.addAnnotation(Annotation{Comment: "third"})
+					model.addComment(Comment{Text: "third"})
 				case "edited":
-					model.updateAnnotationComment(first.ID, "updated")
+					model.updateCommentText(first.ID, "updated")
 				case "deleted":
-					model.removeAnnotation(first.ID)
+					model.removeComment(first.ID)
 				case "deleted all":
-					model.removeAnnotation(first.ID)
-					model.removeAnnotation(second.ID)
+					model.removeComment(first.ID)
+					model.removeComment(second.ID)
 				case "cleared":
-					model.HandleIntent(intents.AnnotationClear{})
+					model.HandleIntent(intents.CommentClear{})
 				}
 			}
 			_, canClose := model.RequestClose()
@@ -1083,10 +1083,10 @@ func TestRequestCloseTracksCopyAndChanges(t *testing.T) {
 func TestCloseConfirmationKeepsReviewByDefaultAndOnEscape(t *testing.T) {
 	for _, intent := range []intents.Intent{intents.Apply{}, intents.Cancel{}} {
 		model := New(nil, "")
-		model.addAnnotation(Annotation{Comment: "keep me"})
+		model.addComment(Comment{Text: "keep me"})
 		_, canClose := model.RequestClose()
 		require.False(t, canClose)
-		assert.Equal(t, "annotation.confirmation", string(model.Scopes()[0].Name))
+		assert.Equal(t, "comment.confirmation", string(model.Scopes()[0].Name))
 		assert.Contains(t, test.Stripped(test.RenderImmediate(model, 80, 20)), "Discard uncopied comments?")
 
 		cmd, handled := model.HandleIntent(intent)
@@ -1094,8 +1094,8 @@ func TestCloseConfirmationKeepsReviewByDefaultAndOnEscape(t *testing.T) {
 		require.NotNil(t, cmd)
 		model.Update(cmd())
 		assert.Nil(t, model.confirmation)
-		require.Len(t, model.annotations.All(), 1)
-		assert.Equal(t, "keep me", model.annotations.All()[0].Comment)
+		require.Len(t, model.comments.All(), 1)
+		assert.Equal(t, "keep me", model.comments.All()[0].Text)
 		_, canClose = model.RequestClose()
 		assert.False(t, canClose, "keeping the review must not mark comments as copied")
 	}
@@ -1103,14 +1103,14 @@ func TestCloseConfirmationKeepsReviewByDefaultAndOnEscape(t *testing.T) {
 
 func TestCloseConfirmationDiscardsOnlyWhenSelected(t *testing.T) {
 	model := New(nil, "")
-	model.addAnnotation(Annotation{Comment: "note"})
+	model.addComment(Comment{Text: "note"})
 	model.RequestClose()
-	for _, intent := range []intents.Intent{intents.AnnotationClear{}, intents.AnnotationCopy{}, intents.AnnotationAdd{}} {
+	for _, intent := range []intents.Intent{intents.CommentClear{}, intents.CommentCopy{}, intents.CommentAdd{}} {
 		cmd, handled := model.HandleIntent(intent)
 		assert.True(t, handled)
 		assert.Nil(t, cmd)
 	}
-	assert.Len(t, model.annotations.All(), 1)
+	assert.Len(t, model.comments.All(), 1)
 	assert.Zero(t, model.copiedVersion)
 	assert.False(t, model.editing)
 
@@ -1124,7 +1124,7 @@ func TestCloseConfirmationDiscardsOnlyWhenSelected(t *testing.T) {
 func TestRangeReviewsTheChangesBetweenTwoRevisions(t *testing.T) {
 	runner := test.NewTestCommandRunner(t)
 	defer runner.Verify()
-	runner.Expect(jj.AnnotationDiffRange("fork", "feature")).SetOutput([]byte(`diff --git a/gone.go b/gone.go
+	runner.Expect(jj.CommentDiffRange("fork", "feature")).SetOutput([]byte(`diff --git a/gone.go b/gone.go
 deleted file mode 100644
 --- a/gone.go
 +++ /dev/null
@@ -1136,13 +1136,13 @@ deleted file mode 100644
 	require.Nil(t, model.Update(model.Init()()))
 	assert.Contains(t, test.Stripped(test.RenderImmediate(model, 80, 10)), "feature · fork..feature")
 
-	cmd, _ := model.HandleIntent(intents.AnnotationTogglePresentation{})
+	cmd, _ := model.HandleIntent(intents.CommentTogglePresentation{})
 	require.Nil(t, model.Update(cmd()))
 	assert.Equal(t, []string{"old"}, model.currentFile().Content, "a deleted file is read where the range starts")
 
 	canNavigate, _ := model.QueryState("can_navigate_revisions")
 	assert.Equal(t, false, canNavigate)
-	cmd, handled := model.HandleIntent(intents.AnnotationNavigateParent{})
+	cmd, handled := model.HandleIntent(intents.CommentNavigateParent{})
 	assert.True(t, handled)
 	assert.Nil(t, cmd, "a range has no parent to move to")
 }

@@ -19,7 +19,7 @@ func TestSyntaxStyleUsesThemeAndTerminalPalette(t *testing.T) {
 		"syntax text":    {Fg: "#eeeeee"},
 		"syntax string":  {Fg: "#123456"},
 	})
-	style := Style(true, "annotation", map[int]string{5: "#abcdef"})
+	style := Style(true, "comment", map[int]string{5: "#abcdef"})
 	assert.Equal(t, chroma.MustParseColour("#abcdef"), style.Get(chroma.KeywordDeclaration).Colour)
 	assert.Equal(t, chroma.No, style.Get(chroma.KeywordDeclaration).Bold)
 	assert.False(t, style.Get(chroma.KeywordDeclaration).Background.IsSet())
@@ -52,7 +52,7 @@ func TestSyntaxClassFallsBackToType(t *testing.T) {
 				colors["syntax class"] = tc.class
 			}
 			theme.DefaultPalette.Update(colors)
-			style := Style(true, "annotation", nil)
+			style := Style(true, "comment", nil)
 			assert.Equal(t, chroma.MustParseColour(tc.wantColour), style.Get(chroma.NameClass).Colour)
 			assert.Equal(t, chroma.MustParseColour("#123456"), style.Get(chroma.KeywordType).Colour)
 			if tc.name == "partial" {

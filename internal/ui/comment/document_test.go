@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"testing"
@@ -16,15 +16,15 @@ func TestDeletedFileFullPresentationUsesOldCoordinates(t *testing.T) {
 	}
 	source := reviewSource{file: &file, presentation: filePresentation}
 
-	oldLines, newLines, snippet := source.AnnotationLocation(1, 1)
+	oldLines, newLines, snippet := source.CommentLocation(1, 1)
 	assert.Equal(t, lineRange{Start: 2, End: 2}, oldLines)
 	assert.Empty(t, newLines)
 	assert.Equal(t, " removed", snippet)
 
-	annotation := Annotation{OldLines: oldLines}
-	assert.True(t, source.Contains(1, annotation))
-	assert.False(t, source.Contains(1, Annotation{NewLines: oldLines}))
-	assert.Equal(t, 1, mustAnchor(t, source, annotation))
+	comment := Comment{OldLines: oldLines}
+	assert.True(t, source.Contains(1, comment))
+	assert.False(t, source.Contains(1, Comment{NewLines: oldLines}))
+	assert.Equal(t, 1, mustAnchor(t, source, comment))
 
 	diffFile := fileItem{
 		Path: "deleted.go",
@@ -37,8 +37,8 @@ func TestDeletedFileFullPresentationUsesOldCoordinates(t *testing.T) {
 		},
 	}
 	diffSource := reviewSource{file: &diffFile, presentation: diffPresentation}
-	assert.True(t, diffSource.Contains(1, annotation))
-	assert.Equal(t, 1, mustAnchor(t, diffSource, annotation))
+	assert.True(t, diffSource.Contains(1, comment))
+	assert.Equal(t, 1, mustAnchor(t, diffSource, comment))
 }
 
 func TestFullPresentationKeepsNewCoordinatesForNonDeletedFiles(t *testing.T) {
@@ -49,14 +49,14 @@ func TestFullPresentationKeepsNewCoordinatesForNonDeletedFiles(t *testing.T) {
 	}
 	source := reviewSource{file: &file, presentation: filePresentation}
 
-	oldLines, newLines, _ := source.AnnotationLocation(1, 1)
+	oldLines, newLines, _ := source.CommentLocation(1, 1)
 	assert.Empty(t, oldLines)
 	assert.Equal(t, lineRange{Start: 2, End: 2}, newLines)
-	assert.True(t, source.Contains(1, Annotation{NewLines: newLines}))
-	assert.Equal(t, 1, mustAnchor(t, source, Annotation{NewLines: newLines}))
+	assert.True(t, source.Contains(1, Comment{NewLines: newLines}))
+	assert.Equal(t, 1, mustAnchor(t, source, Comment{NewLines: newLines}))
 }
 
-func TestDeletedFileAnnotationRendersInFullPresentation(t *testing.T) {
+func TestDeletedFileCommentRendersInFullPresentation(t *testing.T) {
 	file := fileItem{
 		Path:    "deleted.go",
 		Patch:   &patchFile{OldPath: "deleted.go"},
@@ -67,18 +67,18 @@ func TestDeletedFileAnnotationRendersInFullPresentation(t *testing.T) {
 		files:        []fileItem{file},
 		presentation: filePresentation,
 	}
-	annotations := annotationStore{}
-	annotations.Add(Annotation{
+	comments := commentStore{}
+	comments.Add(Comment{
 		ChangeID: "change",
 		File:     "deleted.go",
 		OldLines: lineRange{Start: 2, End: 2},
-		Comment:  "review removed line",
+		Text:     "review removed line",
 	})
 
-	renderer := newAnnotationRenderer(false)
-	lines, _ := renderer.buildFileLines(annotationViewState{
-		document:    &document,
-		annotations: &annotations,
+	renderer := newCommentRenderer(false)
+	lines, _ := renderer.buildFileLines(commentViewState{
+		document: &document,
+		comments: &comments,
 	}, file, 80)
 
 	var rendered string
@@ -88,9 +88,9 @@ func TestDeletedFileAnnotationRendersInFullPresentation(t *testing.T) {
 	assert.Contains(t, rendered, "comment: review removed line")
 }
 
-func mustAnchor(t *testing.T, source reviewSource, annotation Annotation) int {
+func mustAnchor(t *testing.T, source reviewSource, comment Comment) int {
 	t.Helper()
-	index, ok := source.Anchor(annotation)
+	index, ok := source.Anchor(comment)
 	require.True(t, ok)
 	return index
 }

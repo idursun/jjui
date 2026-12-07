@@ -18,9 +18,9 @@ import (
 	"github.com/idursun/jjui/internal/scripting"
 	"github.com/idursun/jjui/internal/ui/actionmeta"
 	"github.com/idursun/jjui/internal/ui/actions"
-	"github.com/idursun/jjui/internal/ui/annotation"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/choose"
+	"github.com/idursun/jjui/internal/ui/comment"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/context"
 	"github.com/idursun/jjui/internal/ui/diff"
@@ -144,8 +144,8 @@ func (m *Model) QueryState(name string) (any, bool) {
 			return m.splitContainer.Size(), true
 		}
 	}
-	if annotationModel, ok := findLayer[*annotation.Model](m); ok && strings.HasPrefix(name, "annotation.") {
-		return annotationModel.QueryState(strings.TrimPrefix(name, "annotation."))
+	if commentModel, ok := findLayer[*comment.Model](m); ok && strings.HasPrefix(name, "comment.") {
+		return commentModel.QueryState(strings.TrimPrefix(name, "comment."))
 	}
 
 	if after, ok := strings.CutPrefix(name, "revset."); ok {
@@ -650,11 +650,11 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		m.openScreen(model)
 		return model.Update(intent), true
-	case intents.AnnotationShow:
+	case intents.CommentShow:
 		if intent.ChangeID == "" {
 			return nil, true
 		}
-		model := annotation.NewRange(m.context, intent.From, intent.ChangeID)
+		model := comment.NewRange(m.context, intent.From, intent.ChangeID)
 		m.openScreen(model)
 		return model.Init(), true
 	// --- Status ---

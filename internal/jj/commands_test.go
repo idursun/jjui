@@ -43,10 +43,10 @@ func TestDiffRangeOmitsEmptyToRevision(t *testing.T) {
 	)
 }
 
-func TestAnnotationCommandsUseStableMachineReadableOutput(t *testing.T) {
+func TestCommentCommandsUseStableMachineReadableOutput(t *testing.T) {
 	assert.Equal(t,
 		CommandArgs{"diff", "-r", "abc123", "--git", "--color", "never", "--ignore-working-copy"},
-		AnnotationDiff("abc123"),
+		CommentDiff("abc123"),
 	)
 	assert.Equal(t,
 		CommandArgs{

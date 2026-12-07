@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"strings"
@@ -35,21 +35,21 @@ type fileLoadedMsg struct {
 	Err      error
 }
 
-type annotationLoader struct {
+type commentLoader struct {
 	context *appContext.MainContext
 }
 
 // LoadRevision loads the changes of changeID, or from from to changeID when
 // from is set.
-func (l annotationLoader) LoadRevision(from, changeID string, fullFile bool, requestID uint64) tea.Cmd {
+func (l commentLoader) LoadRevision(from, changeID string, fullFile bool, requestID uint64) tea.Cmd {
 	if l.context == nil || changeID == "" {
 		return nil
 	}
 	return func() tea.Msg {
-		diffArgs := jj.AnnotationDiff(changeID)
+		diffArgs := jj.CommentDiff(changeID)
 		description := from + ".." + changeID
 		if from != "" {
-			diffArgs = jj.AnnotationDiffRange(from, changeID)
+			diffArgs = jj.CommentDiffRange(from, changeID)
 		} else if output, err := l.context.RunCommandImmediate(jj.GetDescription(changeID)); err == nil {
 			description = descriptionSummary(string(output))
 		} else {
@@ -85,7 +85,7 @@ func (l annotationLoader) LoadRevision(from, changeID string, fullFile bool, req
 	}
 }
 
-func (l annotationLoader) LoadFile(from, changeID string, file *fileItem) tea.Cmd {
+func (l commentLoader) LoadFile(from, changeID string, file *fileItem) tea.Cmd {
 	if l.context == nil || file == nil || file.ContentLoaded || file.ContentErr != nil {
 		return nil
 	}
@@ -102,7 +102,7 @@ func (l annotationLoader) LoadFile(from, changeID string, file *fileItem) tea.Cm
 	}
 }
 
-func (l annotationLoader) LoadRevisionTargets(
+func (l commentLoader) LoadRevisionTargets(
 	changeID string,
 	direction revisionDirection,
 	requestID uint64,

@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import "strings"
 
@@ -76,7 +76,7 @@ func (s reviewSource) Commentable(index int) bool {
 	return s.file.Patch.Lines[index].commentable()
 }
 
-func (s reviewSource) AnnotationLocation(start, end int) (lineRange, lineRange, string) {
+func (s reviewSource) CommentLocation(start, end int) (lineRange, lineRange, string) {
 	if s.file == nil || start < 0 || end < start || end >= s.Len() {
 		return lineRange{}, lineRange{}, ""
 	}
@@ -102,21 +102,21 @@ func (s reviewSource) AnnotationLocation(start, end int) (lineRange, lineRange, 
 	return oldLines, newLines, strings.Join(snippet, "\n")
 }
 
-func (s reviewSource) Contains(index int, annotation Annotation) bool {
+func (s reviewSource) Contains(index int, comment Comment) bool {
 	if index < 0 || index >= s.Len() {
 		return false
 	}
 	if s.presentation == filePresentation {
-		return lineInRange(index+1, s.annotationLines(annotation))
+		return lineInRange(index+1, s.commentLines(comment))
 	}
 	line := s.file.Patch.Lines[index]
-	return lineInRange(line.NewLine, annotation.NewLines) ||
-		lineInRange(line.OldLine, annotation.OldLines)
+	return lineInRange(line.NewLine, comment.NewLines) ||
+		lineInRange(line.OldLine, comment.OldLines)
 }
 
-func (s reviewSource) Anchor(annotation Annotation) (int, bool) {
+func (s reviewSource) Anchor(comment Comment) (int, bool) {
 	if s.presentation == filePresentation {
-		lines := s.annotationLines(annotation)
+		lines := s.commentLines(comment)
 		if lines.End <= 0 || lines.End > s.Len() {
 			return 0, false
 		}
@@ -126,12 +126,12 @@ func (s reviewSource) Anchor(annotation Annotation) (int, bool) {
 		return 0, false
 	}
 	for index, line := range s.file.Patch.Lines {
-		if annotation.NewLines.End > 0 && annotation.NewLines.End == line.NewLine {
+		if comment.NewLines.End > 0 && comment.NewLines.End == line.NewLine {
 			return index, true
 		}
-		if annotation.NewLines.End == 0 &&
-			annotation.OldLines.End > 0 &&
-			annotation.OldLines.End == line.OldLine {
+		if comment.NewLines.End == 0 &&
+			comment.OldLines.End > 0 &&
+			comment.OldLines.End == line.OldLine {
 			return index, true
 		}
 	}
@@ -145,11 +145,11 @@ func (s reviewSource) usesOldLines() bool {
 		s.file.Patch.NewPath == ""
 }
 
-func (s reviewSource) annotationLines(annotation Annotation) lineRange {
+func (s reviewSource) commentLines(comment Comment) lineRange {
 	if s.usesOldLines() {
-		return annotation.OldLines
+		return comment.OldLines
 	}
-	return annotation.NewLines
+	return comment.NewLines
 }
 
 func diffContextSnippet(lines []string) string {

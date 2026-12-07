@@ -1,4 +1,4 @@
-package annotation
+package comment
 
 import (
 	"slices"
@@ -12,7 +12,7 @@ import (
 
 type sourceHighlighter struct {
 	syntax *syntax.Highlighter
-	// cache is kept for the active source and reset by annotationRenderer when
+	// cache is kept for the active source and reset by commentRenderer when
 	// that source changes, so a large source does not evict itself while rendering.
 	cache           map[string]string
 	highlightMisses int
@@ -24,7 +24,7 @@ func newSourceHighlighter(dark bool, terminalPalettes ...map[int]string) *source
 		terminalPalette = terminalPalettes[0]
 	}
 	return &sourceHighlighter{
-		syntax: syntax.New(dark, "annotation", terminalPalette),
+		syntax: syntax.New(dark, "comment", terminalPalette),
 		cache:  make(map[string]string),
 	}
 }

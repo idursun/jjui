@@ -102,45 +102,6 @@ function wait_close() end
 ---Yield and wait for revisions to be updated
 function wait_refresh() end
 
----@class jjui.annotation
----@field confirmation jjui.annotation.confirmation
----@field editor jjui.annotation.editor
----@field add fun()
----@field cancel fun()
----@field clear fun()
----@field comment_picker fun()
----@field copy fun()
----@field delete fun()
----@field go_to_bottom fun()
----@field go_to_top fun()
----@field half_page_down fun()
----@field half_page_up fun()
----@field jump_to_children fun()
----@field jump_to_parent fun()
----@field left fun()
----@field next fun()
----@field next_file fun()
----@field page_down fun()
----@field page_up fun()
----@field prev fun()
----@field prev_file fun()
----@field right fun()
----@field select_down fun()
----@field select_up fun()
----@field target_picker fun()
----@field toggle_presentation fun()
----@field toggle_wrap fun()
-
----@class jjui.annotation.confirmation
----@field apply fun(args: {force?: boolean})
----@field cancel fun()
----@field next fun()
----@field prev fun()
-
----@class jjui.annotation.editor
----@field cancel fun()
----@field save fun()
-
 ---@class jjui.choose
 ---@field filter_input jjui.choose.filter_input
 ---@field apply fun()
@@ -157,6 +118,45 @@ function wait_refresh() end
 ---@field delete_selected fun()
 ---@field next fun()
 ---@field prev fun()
+
+---@class jjui.comment
+---@field confirmation jjui.comment.confirmation
+---@field editor jjui.comment.editor
+---@field add fun()
+---@field cancel fun()
+---@field clear fun()
+---@field copy fun()
+---@field delete fun()
+---@field go_to_bottom fun()
+---@field go_to_top fun()
+---@field half_page_down fun()
+---@field half_page_up fun()
+---@field jump_to_children fun()
+---@field jump_to_parent fun()
+---@field left fun()
+---@field next fun()
+---@field next_file fun()
+---@field page_down fun()
+---@field page_up fun()
+---@field picker fun()
+---@field prev fun()
+---@field prev_file fun()
+---@field right fun()
+---@field select_down fun()
+---@field select_up fun()
+---@field target_picker fun()
+---@field toggle_presentation fun()
+---@field toggle_wrap fun()
+
+---@class jjui.comment.confirmation
+---@field apply fun(args: {force?: boolean})
+---@field cancel fun()
+---@field next fun()
+---@field prev fun()
+
+---@class jjui.comment.editor
+---@field cancel fun()
+---@field save fun()
 
 ---@class jjui.diff
 ---@field cancel fun()
@@ -313,7 +313,7 @@ function wait_refresh() end
 ---@field open_abandon fun()
 ---@field open_absorb fun()
 ---@field open_add_workspace fun(args: {value?: string})
----@field open_annotation fun()
+---@field open_comments fun()
 ---@field open_details fun()
 ---@field open_diff_range fun()
 ---@field open_duplicate fun()
@@ -642,8 +642,8 @@ function wait_refresh() end
 ---@field revisions jjui.revisions
 ---@field revset jjui.revset
 ---@field context jjui.context
----@field annotation jjui.annotation
 ---@field command_history jjui.command_history
+---@field comment jjui.comment
 ---@field diff jjui.diff
 ---@field file_view jjui.file_view
 ---@field help jjui.help
@@ -670,9 +670,9 @@ function wait_refresh() end
 ---@field wait_refresh fun()
 
 ---@class jjui.builtin
----@field annotation jjui.annotation
 ---@field choose jjui.choose
 ---@field command_history jjui.command_history
+---@field comment jjui.comment
 ---@field diff jjui.diff
 ---@field file_view jjui.file_view
 ---@field help jjui.help
