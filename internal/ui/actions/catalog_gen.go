@@ -622,7 +622,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeInlineDescribe:
 		switch action {
 		case keybindings.Action("revisions.inline_describe.apply"):
-			return intents.InlineDescribeAccept{Force: actionargs.BoolArg(args, "force", false)}, true
+			return intents.InlineDescribeApply{Force: actionargs.BoolArg(args, "force", false)}, true
 		case keybindings.Action("revisions.inline_describe.cancel"):
 			return intents.Cancel{}, true
 		case keybindings.Action("revisions.inline_describe.clear"):
@@ -630,7 +630,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.inline_describe.editor"):
 			return intents.InlineDescribeEditor{}, true
 		case keybindings.Action("revisions.inline_describe.force_apply"):
-			return intents.InlineDescribeAccept{Force: true}, true
+			return intents.InlineDescribeApply{Force: true}, true
 		case keybindings.Action("revisions.inline_describe.new_line"):
 			return intents.InlineDescribeNewLine{}, true
 		}

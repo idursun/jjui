@@ -183,8 +183,8 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		o.input.Reset()
 		return nil, true
-	case intents.InlineDescribeAccept:
-		return o.runInlineDescribeAccept(intent.Force), true
+	case intents.InlineDescribeApply:
+		return o.runInlineDescribeApply(intent.Force), true
 	}
 	return nil, false
 }
@@ -217,7 +217,7 @@ func (o *Operation) runInlineDescribeEditor() tea.Cmd {
 	)
 }
 
-func (o *Operation) runInlineDescribeAccept(force bool) tea.Cmd {
+func (o *Operation) runInlineDescribeApply(force bool) tea.Cmd {
 	cmd := jj.SetDescription(o.revision.GetChangeId(), o.input.Value(), force)
 	return o.context.RunCommandWithInput(cmd.Args, cmd.Input, common.CloseApplied, common.Refresh)
 }

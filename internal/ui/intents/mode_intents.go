@@ -89,11 +89,11 @@ func (SquashOpenTargetPicker) isIntent() {}
 
 //jjui:bind scope=revisions.inline_describe action=apply set=Force:$bool(force)
 //jjui:bind scope=revisions.inline_describe action=force_apply set=Force:true
-type InlineDescribeAccept struct {
+type InlineDescribeApply struct {
 	Force bool
 }
 
-func (InlineDescribeAccept) isIntent() {}
+func (InlineDescribeApply) isIntent() {}
 
 //jjui:bind scope=revisions.inline_describe action=editor
 type InlineDescribeEditor struct{}
