@@ -256,6 +256,24 @@ The small inline dialog for confirmations (e.g., "Abandon all?").
 *   The message uses the global `text` style.
 *   Options use `confirmation:selected` for the highlighted choice and `confirmation dimmed` for other choices.
 
+#### Syntax Highlighting
+
+Source code in the [File View](/jjui/file-view) and the [Comment View](/jjui/revisions/comment) is highlighted with these selectors.
+
+| Selector | Applies to | Default |
+| -------- | ---------- | ------- |
+| `syntax keyword` | Keywords | `{ fg = "magenta", bold = true }` |
+| `syntax string` | String literals | `"green"` |
+| `syntax number` | Number literals | `"yellow"` |
+| `syntax comment` | Code comments | `{ fg = "bright black", italic = true }` |
+| `syntax function` | Function names | `"blue"` |
+| `syntax type` | Type keywords, such as `int` | `"cyan"` |
+| `syntax class` | Class names; falls back to `syntax type` | |
+| `syntax text` | Everything else | The view's `text` style, e.g. `file_view text` |
+| `syntax` | Properties a token's own selector leaves unset | |
+
+Only `fg`, `bold`, `italic` and `underline` apply; backgrounds come from the view, diff and selection styles. A custom theme that leaves these selectors out still gets the defaults above. Only `syntax` selectors apply to code: a bare `comment` selector styles the Comment View, not code comments.
+
 ### Example "Fire" theme
 
 <img alt="fire theme screenshot" src="https://github.com/user-attachments/assets/36be82ac-d489-4c85-9485-05af6983f5c8" />
