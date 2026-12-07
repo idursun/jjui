@@ -96,7 +96,6 @@ var builtInActionScopes = map[string][]string{
 	"file_view.toggle_wrap":                         {"file_view"},
 	"help.apply":                                    {"help"},
 	"help.cancel":                                   {"help"},
-	"help.close":                                    {"help"},
 	"help.filter":                                   {"help"},
 	"help.filter_input.cancel":                      {"help.filter_input"},
 	"help.go_to_bottom":                             {"help"},

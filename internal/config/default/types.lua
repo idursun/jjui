@@ -216,7 +216,6 @@ function wait_refresh() end
 ---@field filter_input jjui.help.filter_input
 ---@field apply fun()
 ---@field cancel fun()
----@field close fun()
 ---@field filter fun()
 ---@field go_to_bottom fun()
 ---@field go_to_top fun()

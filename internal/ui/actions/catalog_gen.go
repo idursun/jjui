@@ -278,8 +278,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Apply{}, true
 		case keybindings.Action("help.cancel"):
 			return intents.Cancel{}, true
-		case keybindings.Action("help.close"):
-			return intents.HelpClose{}, true
 		case keybindings.Action("help.filter"):
 			return intents.HelpFilter{}, true
 		case keybindings.Action("help.go_to_bottom"):

@@ -47,11 +47,6 @@ type OpenHelp struct{}
 
 func (OpenHelp) isIntent() {}
 
-//jjui:bind scope=help action=close
-type HelpClose struct{}
-
-func (HelpClose) isIntent() {}
-
 //jjui:bind scope=help action=filter
 type HelpFilter struct{}
 

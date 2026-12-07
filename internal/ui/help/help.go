@@ -161,8 +161,6 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			return nil, true
 		}
 		return nil, false
-	case intents.HelpClose:
-		return common.Close, true
 	case intents.HelpFilter:
 		m.filtering = true
 		return m.input.Focus(), true

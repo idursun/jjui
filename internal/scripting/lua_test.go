@@ -612,5 +612,5 @@ func TestGeneratedActions_CancelHasNoCloseAlias(t *testing.T) {
 
 	assert.Equal(t, "function", vals[0].String())
 	assert.Equal(t, "nil", vals[1].String())
-	assert.Equal(t, "function", vals[2].String(), "help.close is its own action")
+	assert.Equal(t, "nil", vals[2].String())
 }
