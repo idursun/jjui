@@ -29,6 +29,7 @@ type Model struct {
 	statusTruncated bool
 	checkedCount    int
 	conditionCache  map[string]actionmeta.Condition
+	actionEnabled   func(keybindings.Action) bool
 }
 
 func (m *Model) Init() tea.Cmd {
@@ -100,6 +101,12 @@ func (m *Model) renderExpandedStatus(dl *render.DisplayContext, box layout.Box, 
 	}
 }
 
+// SetActionEnabled sets how the help asks whether an action is available, so
+// it hides what a key press would not run.
+func (m *Model) SetActionEnabled(enabled func(keybindings.Action) bool) {
+	m.actionEnabled = enabled
+}
+
 func (m *Model) SetCheckedCount(count int) {
 	m.checkedCount = count
 }
@@ -150,8 +157,7 @@ func (m *Model) setHelpFromScopes(scopes []common.Scope) {
 		}
 	}
 	groups := help.BuildGroupedFromBindingsWithAvailability(scopeNames, visibleBindings, func(binding config.BindingConfig) bool {
-		actionCondition, valid := m.condition(config.Current.ActionWhen(binding.Action))
-		if !valid || !actionCondition.Matches(m.context) {
+		if m.actionEnabled != nil && !m.actionEnabled(keybindings.Action(strings.TrimSpace(binding.Action))) {
 			return false
 		}
 		condition, valid := m.condition(binding.When)

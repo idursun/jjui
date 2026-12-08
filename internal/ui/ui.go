@@ -858,6 +858,7 @@ func NewUI(c *context.MainContext) *Model {
 		return ui
 	}
 	dispatcher.SetStateProvider(ui)
+	ui.status.SetActionEnabled(dispatcher.ActionEnabled)
 	ui.resolver = dispatch.NewResolver(dispatcher)
 	return ui
 }

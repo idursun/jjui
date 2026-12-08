@@ -9,11 +9,13 @@ import (
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/context"
+	"github.com/idursun/jjui/internal/ui/dispatch"
 	"github.com/idursun/jjui/internal/ui/help"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type statusTestState map[string]any
@@ -42,6 +44,10 @@ func TestSync_KeepsUnavailableBindingsCrossedOutInExpandedHelp(t *testing.T) {
 	ctx := &context.MainContext{Histories: config.NewHistories()}
 	ctx.SetStateProvider(state)
 	m := New(ctx)
+	dispatcher, err := dispatch.NewDispatcher(config.BindingsToRuntime(config.Current.Bindings))
+	require.NoError(t, err)
+	dispatcher.SetStateProvider(state)
+	m.SetActionEnabled(dispatcher.ActionEnabled)
 	m.Sync([]common.Scope{{Name: actions.ScopeRevisions}}, nil)
 
 	entries := m.Help()[0].Entries

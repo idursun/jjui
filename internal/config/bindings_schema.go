@@ -2,7 +2,6 @@ package config
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/idursun/jjui/internal/ui/actionmeta"
@@ -69,18 +68,6 @@ func (c *Config) ValidateBindingsAndActions() error {
 
 // ActionWhen returns the action-level availability condition. A configured
 // action can add or override the generated built-in condition.
-func (c *Config) ActionWhen(action string) string {
-	for _, v := range slices.Backward(c.Actions) {
-		if strings.TrimSpace(v.Name) == strings.TrimSpace(action) {
-			if when := strings.TrimSpace(v.When); when != "" {
-				return when
-			}
-			return actionmeta.ActionWhen(action)
-		}
-	}
-	return actionmeta.ActionWhen(action)
-}
-
 func validateActions(actions []ActionConfig) error {
 	for i, action := range actions {
 		name := strings.TrimSpace(action.Name)

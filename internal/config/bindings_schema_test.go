@@ -242,7 +242,6 @@ when = "ui.preview.can_expand"`, "")
 	assert.Equal(t, "revisions.has_selection", cfg.Actions[0].When)
 	assert.Empty(t, cfg.Bindings[0].When)
 	assert.Equal(t, "ui.preview.can_expand", cfg.Bindings[1].When)
-	assert.Equal(t, "revisions.has_selection", cfg.ActionWhen("custom"))
 }
 
 func TestLoad_RejectsInvalidBindingWhenCondition(t *testing.T) {
