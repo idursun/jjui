@@ -70,6 +70,8 @@ func drawCells(buf uv.Screen, area layout.Rectangle, text string, style *uv.Styl
 // drawing src rendered to a string into area would place them.
 func drawBuffer(dst, src uv.Screen, area layout.Rectangle, from image.Point, preserveBackground bool) {
 	srcBounds := src.Bounds()
+	// dst copies the cell it is given, so one scratch cell serves every merge.
+	var merged uv.Cell
 	for y := area.Min.Y; y < area.Max.Y; y++ {
 		sy := from.Y + y - area.Min.Y
 		for x := area.Min.X; x < area.Max.X; x++ {
@@ -92,7 +94,7 @@ func drawBuffer(dst, src uv.Screen, area layout.Rectangle, from image.Point, pre
 				}
 				if cell.Style.Bg == nil {
 					if under := dst.CellAt(x, y); under != nil {
-						merged := *cell
+						merged = *cell
 						merged.Style.Bg = under.Style.Bg
 						dst.SetCell(x, y, &merged)
 						continue
