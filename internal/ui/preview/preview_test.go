@@ -8,6 +8,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/internal/ui/theme"
 
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
@@ -295,4 +296,38 @@ func TestUpdate_PreviewShowClearsCommandLine(t *testing.T) {
 	model.Update(intents.PreviewShow{Content: "manual"})
 
 	assert.Empty(t, model.commandLine)
+}
+
+func TestView_ReusesTheFrameUntilContentScrollOrSizeChanges(t *testing.T) {
+	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
+	model.SetContent("one\ntwo\nthree\nfour")
+
+	assert.Equal(t, "one\ntwo", test.Stripped(test.RenderImmediate(model, 10, 2)))
+	first := model.frame.buf.RenderBuffer
+	assert.Equal(t, "one\ntwo", test.Stripped(test.RenderImmediate(model, 10, 2)))
+	assert.Same(t, first, model.frame.buf.RenderBuffer, "an unchanged preview should reuse its frame")
+
+	model.Scroll(1)
+	assert.Equal(t, "two\nthree", test.Stripped(test.RenderImmediate(model, 10, 2)))
+
+	model.SetContent("five\nsix")
+	assert.Equal(t, "five\nsix", test.Stripped(test.RenderImmediate(model, 10, 2)))
+
+	assert.Equal(t, "five", test.Stripped(test.RenderImmediate(model, 10, 1)))
+	assert.Equal(t, "fi\nsi", test.Stripped(test.RenderImmediate(model, 2, 2)))
+}
+
+func TestView_DrawsTheSameCellsAsTheViewportString(t *testing.T) {
+	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
+	model.SetContent("\x1b[31mred\x1b[0m plain\n\x1b[1;44mbold on blue\x1b[0m\nlast")
+	model.Scroll(1)
+
+	box := layout.NewBox(layout.Rect(0, 0, 12, 2))
+	test.RenderImmediate(model, 12, 2)
+	got := test.RenderImmediate(model, 12, 2) // drawn from the reused frame
+
+	want := render.NewDisplayContext()
+	want.AddFill(box.R, ' ', theme.DefaultPalette.Get("preview", "", "", false), common.ZPreview)
+	want.AddDraw(box.R, model.view.View(), common.ZPreview, render.PreserveBackground())
+	assert.Equal(t, test.RenderDisplay(want, 12, 2), got)
 }

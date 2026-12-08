@@ -1,12 +1,14 @@
 package preview
 
 import (
+	"image"
 	"strconv"
 	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
@@ -26,6 +28,19 @@ type Model struct {
 	commandLine string
 	contentItem common.SelectedItem
 	context     *context.MainContext
+	frame       frame
+}
+
+// frame is the viewport output of the last frame as cells, so it is not built
+// and parsed again while the content, scroll and size stay the same.
+type frame struct {
+	key frameKey
+	buf uv.ScreenBuffer
+}
+
+type frameKey struct {
+	content                         string
+	yOffset, xOffset, width, height int
 }
 
 const (
@@ -202,10 +217,21 @@ func (m *Model) ViewRect(dl *render.DisplayContext, box layout.Box) {
 	}
 	m.view.SetWidth(body.Dx())
 	m.view.SetHeight(body.Dy())
-	dl.AddDraw(body, m.view.View(), common.ZPreview, render.PreserveBackground())
+	dl.AddBuffer(body, m.frameBuffer(), image.Point{}, common.ZPreview, render.PreserveBackground())
 
 	scrollRect := layout.Rect(box.R.Min.X, box.R.Min.Y, box.R.Dx(), box.R.Dy())
 	dl.AddInteractionFn(scrollRect, newScrollMsg, render.InteractionScroll, common.ZPreview)
+}
+
+func (m *Model) frameBuffer() uv.ScreenBuffer {
+	key := frameKey{m.content, m.view.YOffset(), m.view.XOffset(), m.view.Width(), m.view.Height()}
+	if m.frame.buf.RenderBuffer != nil && m.frame.key == key {
+		return m.frame.buf
+	}
+	buf := render.ReuseScreenBuffer(m.frame.buf, key.width, key.height)
+	uv.NewStyledString(m.view.View()).Draw(buf, buf.Bounds())
+	m.frame = frame{key: key, buf: buf}
+	return buf
 }
 
 func (m *Model) reset() {
