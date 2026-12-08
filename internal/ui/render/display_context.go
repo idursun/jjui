@@ -1,8 +1,9 @@
 package render
 
 import (
+	"cmp"
 	"image"
-	"sort"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
@@ -238,11 +239,8 @@ func (dl *DisplayContext) Render(buf uv.Screen) {
 		ops = append(ops, renderOp{z: op.z, order: op.order, index: i})
 	}
 
-	sort.SliceStable(ops, func(i, j int) bool {
-		if ops[i].z != ops[j].z {
-			return ops[i].z < ops[j].z
-		}
-		return ops[i].order < ops[j].order
+	slices.SortStableFunc(ops, func(a, b renderOp) int {
+		return cmp.Or(cmp.Compare(a.z, b.z), cmp.Compare(a.order, b.order))
 	})
 	dl.ops = ops
 
@@ -299,11 +297,8 @@ func (dl *DisplayContext) ProcessMouseEvent(msg tea.MouseMsg) (tea.Msg, bool) {
 
 	sorted := make([]interactionOp, len(dl.interactions))
 	copy(sorted, dl.interactions)
-	sort.SliceStable(sorted, func(i, j int) bool {
-		if sorted[i].Z != sorted[j].Z {
-			return sorted[i].Z > sorted[j].Z
-		}
-		return sorted[i].order < sorted[j].order
+	slices.SortStableFunc(sorted, func(a, b interactionOp) int {
+		return cmp.Or(cmp.Compare(b.Z, a.Z), cmp.Compare(a.order, b.order))
 	})
 
 	return processMouseEvent(sorted, msg)
