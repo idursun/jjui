@@ -2,6 +2,7 @@ package common
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"github.com/idursun/jjui/internal/screen"
 )
@@ -48,6 +49,24 @@ func MatchRanges(text, query string) [][2]int {
 	}
 	lowerText := strings.ToLower(text)
 	lowerQuery := strings.ToLower(query)
+
+	// Lowercasing can change a rune's byte length. Walk both strings together
+	// to translate each match boundary back to the original text.
+	unchanged := lowerText == text
+	originalOffset, lowerOffset := 0, 0
+	toOriginalOffset := func(target int) int {
+		if unchanged {
+			return target
+		}
+		for lowerOffset < target {
+			_, lowerSize := utf8.DecodeRuneInString(lowerText[lowerOffset:])
+			_, originalSize := utf8.DecodeRuneInString(text[originalOffset:])
+			lowerOffset += lowerSize
+			originalOffset += originalSize
+		}
+		return originalOffset
+	}
+
 	var ranges [][2]int
 	for start := 0; ; {
 		idx := strings.Index(lowerText[start:], lowerQuery)
@@ -56,7 +75,8 @@ func MatchRanges(text, query string) [][2]int {
 		}
 		idx += start
 		start = idx + len(lowerQuery)
-		ranges = append(ranges, [2]int{idx, start})
+		matchStart := toOriginalOffset(idx)
+		ranges = append(ranges, [2]int{matchStart, toOriginalOffset(start)})
 	}
 }
 

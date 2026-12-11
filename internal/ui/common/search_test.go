@@ -140,6 +140,12 @@ func TestMatchRanges(t *testing.T) {
 	assert.Equal(t, [][2]int{{0, 2}, {2, 4}}, MatchRanges("aaaa", "aa"))
 }
 
+func TestMatchRangesUsesOriginalUnicodeByteOffsets(t *testing.T) {
+	assert.Equal(t, [][2]int{{2, 3}, {5, 6}}, MatchRanges("İxİx", "X"))
+	assert.Equal(t, [][2]int{{2, 3}}, MatchRanges("Ⱥx", "X"))
+	assert.Equal(t, [][2]int{{2, 5}}, MatchRanges("İȺx", "ⱥX"))
+}
+
 func TestSplitByRanges(t *testing.T) {
 	type piece struct {
 		text    string
