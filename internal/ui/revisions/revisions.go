@@ -1138,6 +1138,7 @@ func (m *Model) refresh(intent intents.Refresh) tea.Cmd {
 		m.checked = slices.DeleteFunc(m.checked, func(c checkedObject) bool { return c.kind != textObjectFile || !detailsOpen })
 	}
 	m.isLoading = true
+	m.pendingSeek = nil
 	currentTag := m.tag.Add(1)
 	selected := intent.SelectedRevision
 	if selected == "" {
@@ -1341,38 +1342,23 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	}
 
 	if intent.ChangeID != "" {
-		idx := m.selectRevisionExact(intent.ChangeID)
-		if idx == -1 {
-			if output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(intent.ChangeID)); err == nil {
-				for _, candidate := range strings.SplitN(string(output), ";", 2) {
-					if idx = m.selectRevisionExact(strings.TrimSpace(candidate)); idx != -1 {
-						break
-					}
-				}
-			}
-		}
-		if idx == -1 {
-			return nil
+		revision := intent.ChangeID
+		if m.selectRevisionExact(revision) == -1 {
+			revision = m.resolveNavigationRevision(revision)
 		}
 		m.ensureCursorView = ensureView
-		m.SetCursor(idx)
-		return nil
+		return m.selectOrSeek(revision)
 	}
 
 	switch intent.Target {
 	case intents.TargetParent:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetParent(m.SelectedRevisions()))
-		if parentIndex := m.selectRevisionExact(string(immediate)); parentIndex != -1 {
-			m.SetCursor(parentIndex)
-		}
 		m.ensureCursorView = ensureView
-		return nil
+		return m.selectOrSeek(string(immediate))
 	case intents.TargetWorkingCopy:
-		if idx := m.selectRevisionExact("@"); idx != -1 {
-			m.SetCursor(idx)
-		}
+		cmd := m.selectOrSeek("@")
 		m.ensureCursorView = ensureView
-		return nil
+		return cmd
 	case intents.TargetChild:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetFirstChild(m.SelectedRevision()))
 		if idx := m.selectRevisionExact(string(immediate)); idx != -1 {
@@ -1410,6 +1396,17 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 		return nil, false
 	}
 	return m.seekRow(moveTo)
+}
+
+// resolveNavigationRevision asks jj for the change id behind a revset expression.
+// It returns "" when the revset does not resolve.
+func (m *Model) resolveNavigationRevision(revision string) string {
+	output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(revision))
+	if err != nil {
+		return ""
+	}
+	changeID, _, _ := strings.Cut(string(output), ";")
+	return strings.TrimSpace(changeID)
 }
 
 func (m *Model) startDescribe(intent intents.Describe) tea.Cmd {
@@ -1705,6 +1702,15 @@ func (m *Model) seekBookmark(bookmark *textObject, fallback func(more bool) (tea
 		}
 		return nil, true
 	}
+}
+
+// selectOrSeek moves the cursor to revision, or keeps streaming rows until it shows up.
+func (m *Model) selectOrSeek(revision string) tea.Cmd {
+	if revision == "" {
+		return nil
+	}
+	// shortcut: a revision outside the revset streams the whole log before giving up, add a cap if that proves too slow
+	return m.seekRow(m.seekRevision(revision))
 }
 
 func (m *Model) seekRevision(revision string) func(more bool) (tea.Cmd, bool) {
