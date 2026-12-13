@@ -80,16 +80,19 @@ lua = """
    error("no evolog commit selected")
  end
 
- local change_id, err = jj({
+ -- not shortest(): the commit created below can make a shortest prefix ambiguous
+ local ids, err = jj({
    "log",
    "--ignore-working-copy",
    "--no-graph",
    "-r", historical_commit,
-   "-T", "change_id.shortest()",
+   "-T", 'change_id.short() ++ " " ++ commit_id.short()',
  })
  if err then
    error(err)
  end
+ local change_id
+ change_id, historical_commit = ids:match("(%S+) (%S+)")
 
  local current_commit
  current_commit, err = jj({
@@ -97,7 +100,7 @@ lua = """
    "--ignore-working-copy",
    "--no-graph",
    "-r", change_id,
-   "-T", "commit_id.shortest()",
+   "-T", "commit_id.short()",
  })
  if err then
    error(err)
@@ -115,6 +118,8 @@ lua = """
  end
 
  run({ "duplicate", "-r", change_id, "--insert-after", change_id })
+ -- duplicate re-applies the changes, which conflicts on a resolved merge; take the files as they are
+ run({ "restore", "--from", change_id, "--into", change_id .. "+" })
  run({ "restore", "--from", historical_commit, "--into", change_id, "--restore-descendants" })
 
  jjui.builtin.revisions.evolog.cancel()
