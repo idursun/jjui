@@ -8,15 +8,14 @@ import (
 
 func TestParseColorSelector_NormalizesSelectedSyntax(t *testing.T) {
 	tests := map[string]string{
-		"selected":                          ":selected",
 		":selected":                         ":selected",
-		"revisions selected":                "revisions:selected",
 		"revisions:selected":                "revisions:selected",
-		"revisions selected text":           "revisions text:selected",
 		"revisions text:selected":           "revisions text:selected",
-		"revset completion selected dimmed": "revset completion dimmed:selected",
 		"revset completion dimmed:selected": "revset completion dimmed:selected",
 		"revisions text":                    "revisions text",
+		// "selected" is an ordinary word, not a way to spell the variant.
+		"selected":                "selected",
+		"revisions selected text": "revisions selected text",
 	}
 
 	for input, expected := range tests {
@@ -24,17 +23,6 @@ func TestParseColorSelector_NormalizesSelectedSyntax(t *testing.T) {
 			assert.Equal(t, expected, ParseColorSelector(input).Key())
 		})
 	}
-}
-
-func TestNormalizeColorSelectors_SuffixSyntaxWinsWithinLayer(t *testing.T) {
-	colors := NormalizeColorSelectors(map[string]Color{
-		"menu selected text": {Fg: "red"},
-		"menu text:selected": {Fg: "blue"},
-	})
-
-	assert.Equal(t, map[string]Color{
-		"menu text:selected": {Fg: "blue"},
-	}, colors)
 }
 
 func TestParseColorSelector_LeavesUnknownStateSuffixUntouched(t *testing.T) {

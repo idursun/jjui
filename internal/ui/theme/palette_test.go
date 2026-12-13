@@ -227,18 +227,6 @@ func TestPaletteGet_ExplicitFalseOverridesInheritedTrue(t *testing.T) {
 	assert.False(t, got.GetBold())
 }
 
-func TestPaletteGet_LegacyAndSuffixThemeSelectorsNormalizeIdentically(t *testing.T) {
-	legacy := NewPalette()
-	legacy.Update(map[string]config.Color{"revisions details selected text": {Fg: Yellow}})
-	suffix := NewPalette()
-	suffix.Update(map[string]config.Color{"revisions details text:selected": {Fg: Yellow}})
-
-	assert.Equal(t,
-		legacy.Get("revisions", "details", "text", true),
-		suffix.Get("revisions", "details", "text", true),
-	)
-}
-
 func TestPaletteUpdate_AddsDiffRoleAliases(t *testing.T) {
 	p := NewPalette()
 	p.Update(map[string]config.Color{

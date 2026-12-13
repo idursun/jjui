@@ -77,27 +77,6 @@ func TestPaletteBlendBackgroundCustom_ResolvesTerminalPalette(t *testing.T) {
 	assert.Equal(t, lipgloss.Color("#005d00"), blended.GetBackground())
 }
 
-func TestPaletteGetBlended_SelectedSuffixSyntaxMatchesLegacySyntax(t *testing.T) {
-	legacy := NewPalette()
-	legacy.Update(map[string]config.Color{
-		"picker selected text": {Bg: "#363646"},
-		"picker border":        {Bg: "#202020"},
-	})
-	legacy.SetBackgroundBlend(0.25)
-	suffix := NewPalette()
-	suffix.Update(map[string]config.Color{
-		"picker text:selected": {Bg: "#363646"},
-		"picker border":        {Bg: "#202020"},
-	})
-	suffix.SetBackgroundBlend(0.25)
-
-	assert.Equal(
-		t,
-		legacy.GetBlended("picker", "", "text", true),
-		suffix.GetBlended("picker", "", "text", true),
-	)
-}
-
 func TestPaletteGetBlended_UsesContainingSurfaceBackground(t *testing.T) {
 	for _, tt := range []struct {
 		name               string

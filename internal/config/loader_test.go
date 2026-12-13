@@ -15,7 +15,7 @@ import (
 func TestLoadTheme(t *testing.T) {
 	themeData := []byte(`
 title = { fg = "blue", bold = true }
-selected = { fg = "white", bg = "blue" }
+":selected" = { fg = "white", bg = "blue" }
 error = "red"
 `)
 
@@ -39,12 +39,12 @@ title = "magenta"
 [light]
 background_blend = 0.2
 [light.colors]
-selected = { bg = "white" }
+":selected" = { bg = "white" }
 
 [dark]
 background_blend = 0.6
 [dark.colors]
-selected = { bg = "bright black" }
+":selected" = { bg = "bright black" }
 `)
 
 	light, err := loadTheme(themeData, false)

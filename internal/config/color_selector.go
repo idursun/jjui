@@ -7,12 +7,11 @@ type ColorVariant string
 const SelectedVariant ColorVariant = "selected"
 
 type ColorSelector struct {
-	fields            []string
-	variant           ColorVariant
-	usesVariantSuffix bool
+	fields  []string
+	variant ColorVariant
 }
 
-// ParseColorSelector accepts both "text:selected" and the legacy "selected text" syntax.
+// ParseColorSelector reads selectors such as "revisions text:selected".
 func ParseColorSelector(value string) ColorSelector {
 	fields := strings.Fields(value)
 	selector := ColorSelector{fields: fields}
@@ -24,24 +23,11 @@ func ParseColorSelector(value string) ColorSelector {
 	if last == ":"+string(SelectedVariant) {
 		selector.fields = fields[:len(fields)-1]
 		selector.variant = SelectedVariant
-		selector.usesVariantSuffix = true
 		return selector
 	}
 	if base, ok := strings.CutSuffix(last, ":"+string(SelectedVariant)); ok && base != "" {
 		selector.fields = append([]string(nil), fields...)
 		selector.fields[len(selector.fields)-1] = base
-		selector.variant = SelectedVariant
-		selector.usesVariantSuffix = true
-		return selector
-	}
-
-	for i, field := range fields {
-		if field != string(SelectedVariant) {
-			continue
-		}
-		selector.fields = make([]string, 0, len(fields)-1)
-		selector.fields = append(selector.fields, fields[:i]...)
-		selector.fields = append(selector.fields, fields[i+1:]...)
 		selector.variant = SelectedVariant
 		return selector
 	}
@@ -62,23 +48,13 @@ func (s ColorSelector) Key() string {
 }
 
 // NormalizeColorSelectors returns a copy keyed by normalized selectors.
-// When both spellings occur in one layer, the suffix spelling wins.
 func NormalizeColorSelectors(colors map[string]Color) map[string]Color {
 	if colors == nil {
 		return nil
 	}
 	result := make(map[string]Color, len(colors))
 	for key, color := range colors {
-		selector := ParseColorSelector(key)
-		if !selector.usesVariantSuffix {
-			result[selector.Key()] = color
-		}
-	}
-	for key, color := range colors {
-		selector := ParseColorSelector(key)
-		if selector.usesVariantSuffix {
-			result[selector.Key()] = color
-		}
+		result[ParseColorSelector(key).Key()] = color
 	}
 	return result
 }
