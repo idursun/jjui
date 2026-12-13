@@ -224,6 +224,18 @@ Two keys were added:
 
 The Annotation View keys were renamed with the view: `annotation header`, `annotation dimmed`, `annotation error` and `annotation:selected` are now `comment header`, `comment dimmed`, `comment error` and `comment:selected`. The same goes for any other `annotation` key in your theme.
 
+### Selected styles use the `:selected` suffix
+
+`selected` written as a separate word is no longer recognised. Move it to a `:selected` suffix on the last word of the selector:
+
+| Before | After |
+|--------|-------|
+| `selected` | `:selected` |
+| `revisions selected` | `revisions:selected` |
+| `revset completion selected text` | `revset completion text:selected` |
+
+Keys in the old spelling are ignored without a warning, so if your selection highlight disappears, check your theme file, `[ui.colors]` and any `config.ui.colors` in Lua. Third-party themes may need the same change. The suffix form also works in v0.10.14, so you can update before upgrading.
+
 ---
 
 ## Breaking changes in this release
@@ -272,3 +284,4 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor!: rename the annotation view to the comment view` | [Renamed](#renamed), [Lua](#lua), [Theme](#theme) |
 | `refactor(help)!: drop help.close in favour of cancel` | [Removed](#removed), [Lua](#lua) |
 | `refactor(command history)!: close with cancel only` | [Key changes](#key-changes) |
+| `feat(theme)!: drop the "selected" word spelling of selectors` | [Theme](#theme) |

@@ -172,7 +172,7 @@ Selected variants use a `:selected` suffix:
 
 More-specific styles take precedence, while broader selectors fill properties that were not set. This lets `:selected` provide a global selected background while a role-specific selected style overrides only its foreground.
 
-The legacy form with `selected` as a selector word, such as `"revset completion selected text"`, remains supported. Prefer the suffix form; if both spellings occur in the same theme layer, the suffix form wins.
+The suffix is the only way to select the variant. A key with `selected` as a separate word, such as `"revset completion selected text"`, matches nothing and has no effect.
 
 ## UI Elements & Selectors
 

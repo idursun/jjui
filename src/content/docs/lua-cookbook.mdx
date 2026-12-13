@@ -320,11 +320,11 @@ function M.setup(primary, config)
   config.ui.colors.title    = { fg = primary, bold = true }
   config.ui.colors.dimmed   = { fg = mid }
   config.ui.colors.shortcut = { fg = bright, bold = true }
-  config.ui.colors.selected = { fg = bright, bg = selected_bg, bold = true }
+  config.ui.colors[":selected"] = { fg = bright, bg = selected_bg, bold = true }
   config.ui.colors.success  = { fg = lighten(primary, 55), bold = true }
   config.ui.colors.error    = { fg = lighten(primary, 52), bold = true }
 
-  config.ui.colors["revisions selected"] = { fg = bright, bg = selected_bg, bold = true }
+  config.ui.colors["revisions:selected"] = { fg = bright, bg = selected_bg, bold = true }
   config.ui.colors["revisions dimmed"]   = { fg = mid }
 end
 
