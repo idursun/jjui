@@ -566,8 +566,6 @@ function wait_refresh() end
 ---@field leave fun()
 ---@field next fun()
 ---@field prev fun()
----@field push fun()
----@field push_all_deleted fun()
 ---@field push_deleted fun()
 ---@field push_tracked fun()
 ---@field remove fun()

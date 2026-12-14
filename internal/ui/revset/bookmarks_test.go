@@ -267,27 +267,22 @@ func TestBookmarks_PushToFocusedRemote(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	defer commandRunner.Verify()
 	commandRunner.Expect(jj.GitRemoteList()).SetOutput([]byte("origin https://a\n"))
-	commandRunner.Expect(jj.GitPush("--remote", "origin"))
+	commandRunner.Expect(jj.GitPush("--tracked", "--remote", "*"))
+	commandRunner.Expect(jj.GitPush("--deleted", "--remote", "*"))
 	commandRunner.Expect(jj.GitPush("--tracked", "--remote", "origin"))
 	commandRunner.Expect(jj.GitPush("--deleted", "--remote", "origin"))
-	commandRunner.Expect(jj.GitPush("--all", "--deleted", "--remote", "origin"))
 
 	model := New(test.NewTestContext(commandRunner))
 	revsets := &[]string{}
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarks{}))
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFocusRemotes{}))
-	for _, remote := range []string{"all", "local"} {
+	for _, remote := range []string{"all", "local", "origin"} {
 		canPush, _ := model.QueryState("bookmarks.can_push")
-		assert.Equal(t, false, canPush, "jj pushes to one remote, so %s offers no push", remote)
+		assert.Equal(t, remote != "local", canPush, remote)
 		simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{}))
+		simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{Deleted: true}))
 		simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksCycleRemote{Delta: 1}))
 	}
-	canPush, _ := model.QueryState("bookmarks.can_push")
-	assert.Equal(t, true, canPush)
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{}))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{Tracked: true}))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{Deleted: true}))
-	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksRemotesPush{All: true, Deleted: true}))
 }
 
 func TestBookmarks_FocusedRemoteIdentifiesThePreviewObject(t *testing.T) {

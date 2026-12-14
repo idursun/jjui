@@ -213,7 +213,7 @@ func Test_BookmarksView_PushesDeletionsToTheFocusedRemote(t *testing.T) {
 	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, `remote=exact:"origin"`) }); err != nil {
 		t.Fatalf("l did not move to origin: %v", err)
 	}
-	if err := session.SendKey(ghostty.KeyD, "d", 0); err != nil {
+	if err := session.SendKey(ghostty.KeyD, "D", ghostty.ModShift); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, ctx, func() (bool, error) {

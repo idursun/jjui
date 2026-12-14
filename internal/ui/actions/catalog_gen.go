@@ -861,14 +861,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.RevsetBookmarksCycleRemote{Delta: 1}, true
 		case keybindings.Action("revset.bookmarks.remotes.prev"):
 			return intents.RevsetBookmarksCycleRemote{Delta: -1}, true
-		case keybindings.Action("revset.bookmarks.remotes.push"):
-			return intents.RevsetBookmarksRemotesPush{}, true
-		case keybindings.Action("revset.bookmarks.remotes.push_all_deleted"):
-			return intents.RevsetBookmarksRemotesPush{All: true, Deleted: true}, true
 		case keybindings.Action("revset.bookmarks.remotes.push_deleted"):
 			return intents.RevsetBookmarksRemotesPush{Deleted: true}, true
 		case keybindings.Action("revset.bookmarks.remotes.push_tracked"):
-			return intents.RevsetBookmarksRemotesPush{Tracked: true}, true
+			return intents.RevsetBookmarksRemotesPush{}, true
 		case keybindings.Action("revset.bookmarks.remotes.remove"):
 			return intents.RevsetBookmarksRemotesRemove{}, true
 		case keybindings.Action("revset.bookmarks.remotes.rename"):

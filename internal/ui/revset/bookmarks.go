@@ -190,10 +190,10 @@ func (m *Model) IsStaleRevset(revset string) bool {
 
 func (m *Model) QueryState(name string) (any, bool) {
 	switch name {
-	case "bookmarks.can_fetch":
+	case "bookmarks.can_fetch", "bookmarks.can_push":
 		v := m.bookmarks
 		return v != nil && v.focused && v.remotes[v.remoteIdx] != remoteLocal, true
-	case "bookmarks.can_push", "bookmarks.can_edit_remote":
+	case "bookmarks.can_edit_remote":
 		if m.bookmarks == nil {
 			return false, true
 		}
@@ -330,21 +330,17 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return m.context.RunCommand(jj.GitFetch(flags...), common.Refresh), true
 	case intents.RevsetBookmarksRemotesPush:
 		remote := v.remotes[v.remoteIdx]
-		if remote == remoteLocal || remote == remoteAll {
+		switch remote {
+		case remoteLocal:
 			return nil, true
+		case remoteAll:
+			remote = "*"
 		}
-		var flags []string
-		if intent.All {
-			flags = append(flags, "--all")
-		}
-		if intent.Tracked {
-			flags = append(flags, "--tracked")
-		}
+		flag := "--tracked"
 		if intent.Deleted {
-			flags = append(flags, "--deleted")
+			flag = "--deleted"
 		}
-		flags = append(flags, "--remote", remote)
-		return m.context.RunCommand(jj.GitPush(flags...), common.Refresh), true
+		return m.context.RunCommand(jj.GitPush(flag, "--remote", remote), common.Refresh), true
 	case intents.RevsetBookmarksFilter:
 		v.filtering = true
 		v.filterBefore = v.filter.Value()

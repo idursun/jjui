@@ -107,18 +107,13 @@ type RevsetBookmarksRemotesFetch struct {
 
 func (RevsetBookmarksRemotesFetch) isIntent() {}
 
-// RevsetBookmarksRemotesPush pushes to the focused remote: jj's default
-// bookmarks, the tracked ones, the deleted ones, or all of them with the
-// deleted ones.
+// RevsetBookmarksRemotesPush pushes the tracked or the deleted bookmarks to the
+// focused remote, or to every remote on all.
 //
-//jjui:bind scope=revset.bookmarks.remotes action=push when="revset.bookmarks.can_push"
-//jjui:bind scope=revset.bookmarks.remotes action=push_tracked set=Tracked:true when="revset.bookmarks.can_push"
+//jjui:bind scope=revset.bookmarks.remotes action=push_tracked when="revset.bookmarks.can_push"
 //jjui:bind scope=revset.bookmarks.remotes action=push_deleted set=Deleted:true when="revset.bookmarks.can_push"
-//jjui:bind scope=revset.bookmarks.remotes action=push_all_deleted set=All:true,Deleted:true when="revset.bookmarks.can_push"
 type RevsetBookmarksRemotesPush struct {
-	Tracked bool
 	Deleted bool
-	All     bool
 }
 
 func (RevsetBookmarksRemotesPush) isIntent() {}
