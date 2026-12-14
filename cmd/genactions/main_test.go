@@ -201,3 +201,19 @@ func TestStringsArg(t *testing.T) {
 	require.Contains(t, string(src), `case "strings":`)
 	require.Contains(t, string(src), "actionargs.Strings(value)")
 }
+
+func TestGeneratedLuaTypes_ArgsTableOptionalOnlyWithoutRequiredArgs(t *testing.T) {
+	generated, err := generateLuaTypesSource(
+		[]string{"ui.push", "ui.move"},
+		map[string]map[string]string{
+			"ui.push": {"options": "strings"},
+			"ui.move": {"from": "string", "to": "string"},
+		},
+		map[string][]string{"ui.move": {"from", "to"}},
+	)
+	require.NoError(t, err)
+
+	content := string(generated)
+	require.Contains(t, content, "---@field push fun(args?: {options?: string[]})")
+	require.Contains(t, content, "---@field move fun(args: {from: string, to: string})")
+}

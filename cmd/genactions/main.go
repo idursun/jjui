@@ -1649,7 +1649,11 @@ func writeActionFunction(b *bytes.Buffer, action luaActionSpec) {
 		// Can be called with just the value or a table
 		b.WriteString(fmt.Sprintf("---@field %s fun(value?: %s|{%s})\n", action.Token, schemaTypeToLua(action.PositionalType), strings.Join(params, ", ")))
 	} else {
-		b.WriteString(fmt.Sprintf("---@field %s fun(args: {%s})\n", action.Token, strings.Join(params, ", ")))
+		argsOptional := ""
+		if len(action.Required) == 0 {
+			argsOptional = "?"
+		}
+		b.WriteString(fmt.Sprintf("---@field %s fun(args%s: {%s})\n", action.Token, argsOptional, strings.Join(params, ", ")))
 	}
 }
 

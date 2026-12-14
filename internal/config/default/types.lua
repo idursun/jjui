@@ -149,7 +149,7 @@ function wait_refresh() end
 ---@field toggle_wrap fun()
 
 ---@class jjui.comment.confirmation
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field next fun()
 ---@field prev fun()
@@ -293,7 +293,7 @@ function wait_refresh() end
 ---@field workspace jjui.revisions.workspace
 ---@field ace_jump fun()
 ---@field add_to_revset fun()
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field commit fun()
 ---@field describe fun()
@@ -317,7 +317,7 @@ function wait_refresh() end
 ---@field object_revision fun()
 ---@field open_abandon fun()
 ---@field open_absorb fun()
----@field open_add_workspace fun(args: {value?: string})
+---@field open_add_workspace fun(args?: {value?: string})
 ---@field open_comments fun()
 ---@field open_details fun()
 ---@field open_diff_range fun()
@@ -329,9 +329,9 @@ function wait_refresh() end
 ---@field open_quick_search fun()
 ---@field open_rebase fun()
 ---@field open_revert fun()
----@field open_set_bookmark fun(args: {value?: string})
+---@field open_set_bookmark fun(args?: {value?: string})
 ---@field open_set_parents fun()
----@field open_set_tag fun(args: {value?: string})
+---@field open_set_tag fun(args?: {value?: string})
 ---@field open_squash fun()
 ---@field page_down fun()
 ---@field page_up fun()
@@ -344,7 +344,7 @@ function wait_refresh() end
 ---@field toggle_select fun()
 
 ---@class jjui.revisions.abandon
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field select_descendants fun()
@@ -373,20 +373,20 @@ function wait_refresh() end
 ---@field fetch fun()
 ---@field forget fun()
 ---@field move fun()
----@field push fun(args: {options?: string[]})
+---@field push fun(args?: {options?: string[]})
 ---@field rename fun()
 ---@field track fun()
 ---@field untrack fun()
 
 ---@class jjui.revisions.bookmark_target
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 
 ---@class jjui.revisions.change_id
 ---@field cancel fun()
 ---@field force_rewrite fun()
----@field push fun(args: {options?: string[]})
+---@field push fun(args?: {options?: string[]})
 
 ---@class jjui.revisions.description
 ---@field edit fun()
@@ -414,7 +414,7 @@ function wait_refresh() end
 ---@field toggle_select fun()
 
 ---@class jjui.revisions.details.confirmation
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field next fun()
@@ -436,7 +436,7 @@ function wait_refresh() end
 ---@field update_change_id fun()
 
 ---@class jjui.revisions.duplicate
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field set_target fun(args: {target: "onto"|"after"|"before"|"insert"})
@@ -446,7 +446,7 @@ function wait_refresh() end
 ---@field show_all fun()
 
 ---@class jjui.revisions.evolog
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field diff fun()
 ---@field move_down fun()
@@ -458,7 +458,7 @@ function wait_refresh() end
 
 ---@class jjui.revisions.inline_describe
 ---@field confirmation jjui.revisions.inline_describe.confirmation
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field clear fun()
 ---@field editor fun()
@@ -467,7 +467,7 @@ function wait_refresh() end
 ---@field content fun(): string|nil
 
 ---@class jjui.revisions.inline_describe.confirmation
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field next fun()
 ---@field prev fun()
@@ -493,7 +493,7 @@ function wait_refresh() end
 ---@field cancel fun()
 
 ---@class jjui.revisions.rebase
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field set_source fun(args: {source: "revision"|"branch"|"source"})
@@ -512,7 +512,7 @@ function wait_refresh() end
 ---@field cancel fun()
 
 ---@class jjui.revisions.revert
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field set_target fun(args: {target: "onto"|"after"|"before"|"insert"})
@@ -534,7 +534,7 @@ function wait_refresh() end
 ---@field cancel fun()
 
 ---@class jjui.revisions.squash
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field interactive fun()
@@ -544,12 +544,12 @@ function wait_refresh() end
 
 ---@class jjui.revisions.tag
 ---@field delete fun()
----@field push fun(args: {options?: string[]})
+---@field push fun(args?: {options?: string[]})
 ---@field track fun()
 ---@field untrack fun()
 
 ---@class jjui.revisions.target_picker
----@field apply fun(args: {force?: boolean})
+---@field apply fun(args?: {force?: boolean})
 ---@field autocomplete fun()
 ---@field autocomplete_back fun()
 ---@field cancel fun()
@@ -574,7 +574,7 @@ function wait_refresh() end
 ---@field autocomplete fun()
 ---@field autocomplete_back fun()
 ---@field cancel fun()
----@field edit fun(args: {clear?: boolean})
+---@field edit fun(args?: {clear?: boolean})
 ---@field move_down fun()
 ---@field move_up fun()
 ---@field reset fun()
