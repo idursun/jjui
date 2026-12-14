@@ -5,8 +5,8 @@ type CommandHistoryOpen struct{}
 
 func (CommandHistoryOpen) isIntent() {}
 
-//jjui:bind scope=command_history action=prev set=Delta:-1
-//jjui:bind scope=command_history action=next set=Delta:1
+//jjui:bind scope=command_history action=move_up set=Delta:-1
+//jjui:bind scope=command_history action=move_down set=Delta:1
 type CommandHistoryNavigate struct{ Delta int }
 
 func (CommandHistoryNavigate) isIntent() {}

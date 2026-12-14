@@ -17,8 +17,8 @@ type CommentShow struct {
 
 func (CommentShow) isIntent() {}
 
-//jjui:bind scope=comment action=prev set=Delta:-1
-//jjui:bind scope=comment action=next set=Delta:1
+//jjui:bind scope=comment action=move_up set=Delta:-1
+//jjui:bind scope=comment action=move_down set=Delta:1
 //jjui:bind scope=comment action=select_up set=Delta:-1,Select:true
 //jjui:bind scope=comment action=select_down set=Delta:1,Select:true
 //jjui:bind scope=comment action=page_up set=Delta:-1,Page:true

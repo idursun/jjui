@@ -107,8 +107,8 @@ function wait_refresh() end
 ---@field apply fun()
 ---@field cancel fun()
 ---@field filter fun()
----@field next fun()
----@field prev fun()
+---@field move_down fun()
+---@field move_up fun()
 
 ---@class jjui.choose.filter_input
 ---@field cancel fun()
@@ -116,8 +116,8 @@ function wait_refresh() end
 ---@class jjui.command_history
 ---@field cancel fun()
 ---@field delete_selected fun()
----@field next fun()
----@field prev fun()
+---@field move_down fun()
+---@field move_up fun()
 
 ---@class jjui.comment
 ---@field confirmation jjui.comment.confirmation
@@ -134,12 +134,12 @@ function wait_refresh() end
 ---@field jump_to_children fun()
 ---@field jump_to_parent fun()
 ---@field left fun()
----@field next fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field next_file fun()
 ---@field page_down fun()
 ---@field page_up fun()
 ---@field picker fun()
----@field prev fun()
 ---@field prev_file fun()
 ---@field right fun()
 ---@field select_down fun()
@@ -188,14 +188,14 @@ function wait_refresh() end
 ---@field half_page_up fun()
 ---@field jump_to_change fun()
 ---@field left fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field newer fun()
----@field next fun()
 ---@field next_change fun()
 ---@field next_match fun()
 ---@field older fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 ---@field prev_change fun()
 ---@field prev_match fun()
 ---@field right fun()
@@ -205,8 +205,8 @@ function wait_refresh() end
 ---@class jjui.file_view.path
 ---@field apply fun()
 ---@field cancel fun()
----@field next fun()
----@field prev fun()
+---@field move_down fun()
+---@field move_up fun()
 
 ---@class jjui.file_view.search_input
 ---@field apply fun()
@@ -235,11 +235,11 @@ function wait_refresh() end
 ---@field quick_search jjui.oplog.quick_search
 ---@field cancel fun()
 ---@field diff fun()
----@field next fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field open_quick_search fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 ---@field restore fun()
 ---@field revert fun()
 
@@ -302,8 +302,9 @@ function wait_refresh() end
 ---@field jump_to_children fun()
 ---@field jump_to_parent fun()
 ---@field jump_to_working_copy fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field new fun()
----@field next fun()
 ---@field object_cycle fun(value?: string|{kind: string})
 ---@field object_focus fun(value?: string|{kind: string})
 ---@field object_next fun()
@@ -329,7 +330,6 @@ function wait_refresh() end
 ---@field open_squash fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 ---@field refresh fun()
 ---@field split fun()
 ---@field split_parallel fun()
@@ -380,10 +380,10 @@ function wait_refresh() end
 ---@field filter fun()
 ---@field invert_selection fun()
 ---@field leave fun()
----@field next fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 ---@field refresh fun()
 ---@field restore fun()
 ---@field select_file fun(value?: string|{file: string})
@@ -420,10 +420,10 @@ function wait_refresh() end
 ---@field apply fun(args: {force?: boolean})
 ---@field cancel fun()
 ---@field diff fun()
----@field next fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 ---@field restore fun()
 
 ---@class jjui.revisions.inline_describe
@@ -522,8 +522,8 @@ function wait_refresh() end
 ---@field autocomplete_back fun()
 ---@field cancel fun()
 ---@field force_apply fun()
----@field next fun()
----@field prev fun()
+---@field move_down fun()
+---@field move_up fun()
 
 ---@class jjui.revisions.workspace
 ---@field remove fun()
@@ -537,8 +537,8 @@ function wait_refresh() end
 ---@field autocomplete_back fun()
 ---@field cancel fun()
 ---@field edit fun(args: {clear?: boolean})
----@field next fun()
----@field prev fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field reset fun()
 ---@field set fun(value?: string|{value: string})
 ---@field show_bookmarks fun()
@@ -593,10 +593,10 @@ function wait_refresh() end
 ---@field apply fun()
 ---@field autocomplete fun()
 ---@field cancel fun()
----@field next fun()
+---@field move_down fun()
+---@field move_up fun()
 ---@field page_down fun()
 ---@field page_up fun()
----@field prev fun()
 
 ---@class jjui.ui
 ---@field overlay jjui.ui.overlay

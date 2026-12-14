@@ -163,7 +163,7 @@ lua = """
  jjui.builtin.revisions.toggle_select()
  local object = context.object()
  if object == nil or object.kind == "revision" then
-   jjui.builtin.revisions.next()
+   jjui.builtin.revisions.move_down()
  else
    jjui.builtin.revisions.object.jump_next()
  end
