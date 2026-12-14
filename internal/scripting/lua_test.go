@@ -614,3 +614,17 @@ func TestGeneratedActions_CancelHasNoCloseAlias(t *testing.T) {
 	assert.Equal(t, "nil", vals[1].String())
 	assert.Equal(t, "nil", vals[2].String())
 }
+
+func TestGetters_ReturnNilWithoutASelection(t *testing.T) {
+	for _, getter := range []string{
+		"revisions.current",
+		"context.change_id",
+		"context.commit_id",
+		"context.file",
+		"context.operation_id",
+		"context.object",
+	} {
+		got := runScriptAndGetGlobal(t, &uicontext.MainContext{}, `result = tostring(`+getter+`())`, "result")
+		assert.Equal(t, lua.LString("nil"), got, getter)
+	}
+}

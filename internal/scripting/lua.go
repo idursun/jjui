@@ -148,7 +148,7 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 			L.Push(lua.LString(rev.ChangeId))
 			return 1
 		}
-		return 0
+		return pushNil(L)
 	}))
 	revisionsTable.RawSetString("checked", L.NewFunction(func(L *lua.LState) int {
 		tbl := L.NewTable()
@@ -193,7 +193,7 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 			L.Push(lua.LString(item.ChangeId))
 			return 1
 		}
-		return 0
+		return pushNil(L)
 	}))
 	contextTable.RawSetString("commit_id", L.NewFunction(func(L *lua.LState) int {
 		switch item := ctx.Selection().Highlighted.(type) {
@@ -207,21 +207,21 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 			L.Push(lua.LString(item.CommitId))
 			return 1
 		}
-		return 0
+		return pushNil(L)
 	}))
 	contextTable.RawSetString("file", L.NewFunction(func(L *lua.LState) int {
 		if item, ok := ctx.Selection().Highlighted.(uicontext.SelectedFile); ok {
 			L.Push(lua.LString(item.File.Path()))
 			return 1
 		}
-		return 0
+		return pushNil(L)
 	}))
 	contextTable.RawSetString("operation_id", L.NewFunction(func(L *lua.LState) int {
 		if item, ok := ctx.Selection().Highlighted.(uicontext.SelectedOperation); ok {
 			L.Push(lua.LString(item.OperationId))
 			return 1
 		}
-		return 0
+		return pushNil(L)
 	}))
 	contextTable.RawSetString("object", L.NewFunction(func(L *lua.LState) int {
 		var object common.SelectedRevision
@@ -233,7 +233,7 @@ func registerAPI(L *lua.LState, ctx *uicontext.MainContext) {
 		case uicontext.SelectedCommit:
 			object = common.SelectedRevision{CommitId: item.CommitId, ObjectKind: "commit", ObjectText: item.CommitId}
 		default:
-			return 0
+			return pushNil(L)
 		}
 		L.Push(objectTable(L, object))
 		return 1
@@ -486,6 +486,11 @@ func navigateIntent(payload map[string]any) intents.Navigate {
 		}
 	}
 	return intent
+}
+
+func pushNil(L *lua.LState) int {
+	L.Push(lua.LNil)
+	return 1
 }
 
 func pushQueriedState(L *lua.LState, value any, ok bool) int {
