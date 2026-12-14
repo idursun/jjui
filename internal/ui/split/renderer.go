@@ -72,8 +72,7 @@ func (s *SplitRenderer) renderBoth(
 			primary.ViewRect(dl, boxes[0])
 			secondary.ViewRect(dl, secondaryBox)
 			dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
-			drawRect, line := separatorLine(sepRect, s.vertical)
-			dl.AddFill(drawRect, line, style.Style{}, common.ZPreview)
+			s.drawSeparator(dl, sepRect)
 			return
 		}
 		primary.ViewRect(dl, boxes[0])
@@ -104,8 +103,7 @@ func (s *SplitRenderer) renderBoth(
 		primary.ViewRect(dl, boxes[0])
 		secondary.ViewRect(dl, secondaryBox)
 		dl.AddInteractionFn(sepRect, s.dragStartMsg, render.InteractionDrag, 0)
-		drawRect, line := separatorLine(sepRect, s.vertical)
-		dl.AddFill(drawRect, line, style.Style{}, common.ZPreview)
+		s.drawSeparator(dl, sepRect)
 		return
 	}
 	primary.ViewRect(dl, boxes[0])
@@ -130,12 +128,21 @@ func (s *SplitRenderer) dragStartMsg(msg tea.MouseMsg) tea.Msg {
 	return SplitDragMsg{Renderer: s, X: mouse.X, Y: mouse.Y}
 }
 
-// separatorLine is a line across the middle of sepRect, along the split.
-func separatorLine(sepRect layout.Rectangle, vertical bool) (layout.Rectangle, rune) {
+func (s *SplitRenderer) drawSeparator(dl *render.DisplayContext, sepRect layout.Rectangle) {
+	lineRect, line, gripRect, grip := separatorLine(sepRect, s.vertical)
+	dl.AddFill(lineRect, line, style.Style{}, common.ZPreview)
+	dl.AddFill(gripRect, grip, style.Style{}, common.ZPreview)
+}
+
+// separatorLine is a line across the middle of sepRect, along the split,
+// with a grip at its midpoint to show where it can be dragged.
+func separatorLine(sepRect layout.Rectangle, vertical bool) (layout.Rectangle, rune, layout.Rectangle, rune) {
 	if vertical {
 		centerY := sepRect.Min.Y + sepRect.Dy()/2
-		return layout.Rect(sepRect.Min.X, centerY, sepRect.Dx(), 1), '─'
+		centerX := sepRect.Min.X + sepRect.Dx()/2
+		return layout.Rect(sepRect.Min.X, centerY, sepRect.Dx(), 1), '─', layout.Rect(centerX, centerY, 1, 1), '⋯'
 	}
 	centerX := sepRect.Min.X + sepRect.Dx()/2
-	return layout.Rect(centerX, sepRect.Min.Y, 1, sepRect.Dy()), '│'
+	centerY := sepRect.Min.Y + sepRect.Dy()/2
+	return layout.Rect(centerX, sepRect.Min.Y, 1, sepRect.Dy()), '│', layout.Rect(centerX, centerY, 1, 1), '⋮'
 }

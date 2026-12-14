@@ -56,12 +56,17 @@ func TestSplitRendererFullSizeGivesSecondaryTheWholeBox(t *testing.T) {
 	}
 }
 
-func TestSplitRendererDrawsTheSeparatorAcrossTheSplit(t *testing.T) {
+func TestSplitRendererDrawsTheSeparatorWithAGripAcrossTheSplit(t *testing.T) {
 	dl := render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 20, 4)), &fakeContent{}, &fakeContent{}, false)
-	assert.Equal(t, strings.Repeat("         │          \n", 3)+"         │          ", test.RenderDisplay(dl, 20, 4))
+	assert.Equal(t, strings.Join([]string{
+		"         │          ",
+		"         │          ",
+		"         ⋮          ",
+		"         │          ",
+	}, "\n"), test.RenderDisplay(dl, 20, 4))
 
 	dl = render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 6, 5)), &fakeContent{}, &fakeContent{}, true)
-	assert.Equal(t, "      \n      \n──────\n      \n      ", test.RenderDisplay(dl, 6, 5))
+	assert.Equal(t, "      \n      \n───⋯──\n      \n      ", test.RenderDisplay(dl, 6, 5))
 }
