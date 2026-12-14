@@ -264,12 +264,16 @@ function wait_refresh() end
 ---@field absorb jjui.revisions.absorb
 ---@field ace_jump jjui.revisions.ace_jump
 ---@field add_workspace jjui.revisions.add_workspace
+---@field author jjui.revisions.author
 ---@field bookmark jjui.revisions.bookmark
 ---@field bookmark_target jjui.revisions.bookmark_target
 ---@field change_id jjui.revisions.change_id
+---@field description jjui.revisions.description
 ---@field details jjui.revisions.details
 ---@field diff_range jjui.revisions.diff_range
+---@field divergent jjui.revisions.divergent
 ---@field duplicate jjui.revisions.duplicate
+---@field elided jjui.revisions.elided
 ---@field evolog jjui.revisions.evolog
 ---@field inline_describe jjui.revisions.inline_describe
 ---@field new_between jjui.revisions.new_between
@@ -285,6 +289,7 @@ function wait_refresh() end
 ---@field squash jjui.revisions.squash
 ---@field tag jjui.revisions.tag
 ---@field target_picker jjui.revisions.target_picker
+---@field timestamp jjui.revisions.timestamp
 ---@field workspace jjui.revisions.workspace
 ---@field ace_jump fun()
 ---@field add_to_revset fun()
@@ -331,6 +336,9 @@ function wait_refresh() end
 ---@field page_down fun()
 ---@field page_up fun()
 ---@field refresh fun()
+---@field show_bookmarks fun()
+---@field show_remotes fun()
+---@field show_workspaces fun()
 ---@field split fun()
 ---@field split_parallel fun()
 ---@field toggle_select fun()
@@ -356,8 +364,16 @@ function wait_refresh() end
 ---@field apply fun()
 ---@field cancel fun()
 
+---@class jjui.revisions.author
+---@field reset fun()
+
 ---@class jjui.revisions.bookmark
+---@field advance fun()
+---@field delete fun()
+---@field fetch fun()
+---@field forget fun()
 ---@field move fun()
+---@field push fun()
 ---@field rename fun()
 ---@field track fun()
 ---@field untrack fun()
@@ -369,6 +385,11 @@ function wait_refresh() end
 
 ---@class jjui.revisions.change_id
 ---@field cancel fun()
+---@field force_rewrite fun()
+---@field push fun()
+
+---@class jjui.revisions.description
+---@field edit fun()
 
 ---@class jjui.revisions.details
 ---@field confirmation jjui.revisions.details.confirmation
@@ -409,12 +430,20 @@ function wait_refresh() end
 ---@field swap fun()
 ---@field target_picker fun(args: {target: "to"|"from"})
 
+---@class jjui.revisions.divergent
+---@field abandon fun()
+---@field show_all fun()
+---@field update_change_id fun()
+
 ---@class jjui.revisions.duplicate
 ---@field apply fun(args: {force?: boolean})
 ---@field cancel fun()
 ---@field force_apply fun()
 ---@field set_target fun(args: {target: "onto"|"after"|"before"|"insert"})
 ---@field target_picker fun()
+
+---@class jjui.revisions.elided
+---@field show_all fun()
 
 ---@class jjui.revisions.evolog
 ---@field apply fun(args: {force?: boolean})
@@ -425,6 +454,7 @@ function wait_refresh() end
 ---@field page_down fun()
 ---@field page_up fun()
 ---@field restore fun()
+---@field split fun()
 
 ---@class jjui.revisions.inline_describe
 ---@field confirmation jjui.revisions.inline_describe.confirmation
@@ -513,6 +543,8 @@ function wait_refresh() end
 ---@field use_destination_message fun()
 
 ---@class jjui.revisions.tag
+---@field delete fun()
+---@field push fun()
 ---@field track fun()
 ---@field untrack fun()
 
@@ -525,9 +557,15 @@ function wait_refresh() end
 ---@field move_down fun()
 ---@field move_up fun()
 
+---@class jjui.revisions.timestamp
+---@field reset fun()
+
 ---@class jjui.revisions.workspace
+---@field forget fun()
 ---@field remove fun()
 ---@field rename fun()
+---@field switch fun()
+---@field update_stale fun()
 
 ---@class jjui.revset
 ---@field bookmarks jjui.revset.bookmarks

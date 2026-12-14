@@ -30,14 +30,18 @@ const (
 	ScopeAbsorb                             = "revisions.absorb"
 	ScopeAceJump                            = "revisions.ace_jump"
 	ScopeAddWorkspace                       = "revisions.add_workspace"
+	ScopeAuthor                             = "revisions.author"
 	ScopeBookmark                           = "revisions.bookmark"
 	ScopeBookmarkTarget                     = "revisions.bookmark_target"
 	ScopeChangeId                           = "revisions.change_id"
+	ScopeDescription                        = "revisions.description"
 	ScopeDetails                            = "revisions.details"
 	ScopeDetailsConfirmation                = "revisions.details.confirmation"
 	ScopeDetailsFilterInput                 = "revisions.details.filter_input"
 	ScopeDiffRange                          = "revisions.diff_range"
+	ScopeDivergent                          = "revisions.divergent"
 	ScopeDuplicate                          = "revisions.duplicate"
+	ScopeElided                             = "revisions.elided"
 	ScopeEvolog                             = "revisions.evolog"
 	ScopeInlineDescribe                     = "revisions.inline_describe"
 	ScopeInlineDescribeConfirmation         = "revisions.inline_describe.confirmation"
@@ -55,6 +59,7 @@ const (
 	ScopeSquash                             = "revisions.squash"
 	ScopeTag                                = "revisions.tag"
 	ScopeTargetPicker                       = "revisions.target_picker"
+	ScopeTimestamp                          = "revisions.timestamp"
 	ScopeWorkspace                          = "revisions.workspace"
 	ScopeRevset                             = "revset"
 	ScopeRevsetBookmarks                    = "revset.bookmarks"
@@ -447,12 +452,18 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Navigate{Delta: -1, IsPage: true}, true
 		case keybindings.Action("revisions.refresh"):
 			return intents.Refresh{}, true
+		case keybindings.Action("revisions.show_bookmarks"):
+			return intents.RevisionsShowBookmarks{}, true
+		case keybindings.Action("revisions.show_remotes"):
+			return intents.RevisionsShowBookmarks{FocusRemotes: true}, true
+		case keybindings.Action("revisions.show_workspaces"):
+			return intents.RevisionsShowWorkspaces{}, true
 		case keybindings.Action("revisions.split"):
 			return intents.StartSplit{}, true
 		case keybindings.Action("revisions.split_parallel"):
 			return intents.StartSplit{IsParallel: true}, true
 		case keybindings.Action("revisions.toggle_select"):
-			return intents.RevisionsToggleSelect{}, true
+			return intents.RevisionsToggleSelect{Advance: true}, true
 		}
 	case ScopeAbandon:
 		switch action {
@@ -492,10 +503,25 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.add_workspace.cancel"):
 			return intents.Cancel{}, true
 		}
+	case ScopeAuthor:
+		switch action {
+		case keybindings.Action("revisions.author.reset"):
+			return intents.FocusedAuthorReset{}, true
+		}
 	case ScopeBookmark:
 		switch action {
+		case keybindings.Action("revisions.bookmark.advance"):
+			return intents.FocusedBookmarkAdvance{}, true
+		case keybindings.Action("revisions.bookmark.delete"):
+			return intents.FocusedBookmarkDelete{}, true
+		case keybindings.Action("revisions.bookmark.fetch"):
+			return intents.FocusedBookmarkFetch{}, true
+		case keybindings.Action("revisions.bookmark.forget"):
+			return intents.FocusedBookmarkForget{}, true
 		case keybindings.Action("revisions.bookmark.move"):
 			return intents.FocusedBookmarkMove{}, true
+		case keybindings.Action("revisions.bookmark.push"):
+			return intents.FocusedBookmarkPush{}, true
 		case keybindings.Action("revisions.bookmark.rename"):
 			return intents.FocusedBookmarkRename{}, true
 		case keybindings.Action("revisions.bookmark.track"):
@@ -516,6 +542,15 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("revisions.change_id.cancel"):
 			return intents.RevisionsObjectNode{}, true
+		case keybindings.Action("revisions.change_id.force_rewrite"):
+			return intents.FocusedChangeIdForceRewrite{}, true
+		case keybindings.Action("revisions.change_id.push"):
+			return intents.FocusedChangeIdPush{}, true
+		}
+	case ScopeDescription:
+		switch action {
+		case keybindings.Action("revisions.description.edit"):
+			return intents.FocusedDescriptionEdit{}, true
 		}
 	case ScopeDetails:
 		switch action {
@@ -587,6 +622,15 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.diff_range.target_picker"):
 			return intents.DiffRangeOpenTargetPicker{Target: enumArgDiffArgTarget(args, "target")}, true
 		}
+	case ScopeDivergent:
+		switch action {
+		case keybindings.Action("revisions.divergent.abandon"):
+			return intents.FocusedDivergentAbandon{}, true
+		case keybindings.Action("revisions.divergent.show_all"):
+			return intents.FocusedDivergentShowAll{}, true
+		case keybindings.Action("revisions.divergent.update_change_id"):
+			return intents.FocusedDivergentUpdateChangeId{}, true
+		}
 	case ScopeDuplicate:
 		switch action {
 		case keybindings.Action("revisions.duplicate.apply"):
@@ -599,6 +643,11 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.DuplicateSetTarget{Target: enumArgModeTarget(args, "target")}, true
 		case keybindings.Action("revisions.duplicate.target_picker"):
 			return intents.DuplicateOpenTargetPicker{}, true
+		}
+	case ScopeElided:
+		switch action {
+		case keybindings.Action("revisions.elided.show_all"):
+			return intents.FocusedElidedShowAll{}, true
 		}
 	case ScopeEvolog:
 		switch action {
@@ -618,6 +667,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.EvologNavigate{Delta: -1, IsPage: true}, true
 		case keybindings.Action("revisions.evolog.restore"):
 			return intents.EvologRestore{}, true
+		case keybindings.Action("revisions.evolog.split"):
+			return intents.EvologSplit{}, true
 		}
 	case ScopeInlineDescribe:
 		switch action {
@@ -773,6 +824,10 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		}
 	case ScopeTag:
 		switch action {
+		case keybindings.Action("revisions.tag.delete"):
+			return intents.FocusedTagDelete{}, true
+		case keybindings.Action("revisions.tag.push"):
+			return intents.FocusedTagPush{}, true
 		case keybindings.Action("revisions.tag.track"):
 			return intents.FocusedBookmarkTrack{Track: true}, true
 		case keybindings.Action("revisions.tag.untrack"):
@@ -795,12 +850,23 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.target_picker.move_up"):
 			return intents.TargetPickerNavigate{Delta: -1}, true
 		}
+	case ScopeTimestamp:
+		switch action {
+		case keybindings.Action("revisions.timestamp.reset"):
+			return intents.FocusedTimestampReset{}, true
+		}
 	case ScopeWorkspace:
 		switch action {
+		case keybindings.Action("revisions.workspace.forget"):
+			return intents.FocusedWorkspaceForget{}, true
 		case keybindings.Action("revisions.workspace.remove"):
 			return intents.FocusedWorkspaceRemove{}, true
 		case keybindings.Action("revisions.workspace.rename"):
 			return intents.FocusedWorkspaceRename{}, true
+		case keybindings.Action("revisions.workspace.switch"):
+			return intents.FocusedWorkspaceSwitch{}, true
+		case keybindings.Action("revisions.workspace.update_stale"):
+			return intents.FocusedWorkspaceUpdateStale{}, true
 		}
 	case ScopeRevset:
 		switch action {

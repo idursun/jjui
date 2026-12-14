@@ -1,10 +1,12 @@
 package revisions
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/jj"
@@ -331,4 +333,366 @@ func (m *Model) removeFocusedWorkspace() tea.Cmd {
 		return intents.Invoke(intents.AddMessage{Text: "Switch to another workspace before removing " + obj.Value})
 	}
 	return m.setBaseOperation(workspace.NewRemoveWorkspaceOperation(m.context, m.SelectedRevision().GetChangeId(), root, obj.Value))
+}
+
+func flashText(text string) tea.Cmd {
+	return intents.Invoke(intents.AddMessage{Text: text})
+}
+
+func flashError(text string) tea.Cmd {
+	return intents.Invoke(intents.AddMessage{Text: text, Err: errors.New(text)})
+}
+
+// runThenRefresh runs the commands one after another, whether or not they
+// succeed, then refreshes.
+func (m *Model) runThenRefresh(commands ...jj.CommandArgs) tea.Cmd {
+	cmds := make([]tea.Cmd, 0, len(commands)+1)
+	for _, command := range commands {
+		cmds = append(cmds, m.context.RunCommand(command))
+	}
+	return tea.Sequence(append(cmds, intents.Invoke(intents.Refresh{}))...)
+}
+
+// runNowThenRefresh runs a command synchronously, shows its error, and refreshes.
+func (m *Model) runNowThenRefresh(command jj.CommandArgs) tea.Cmd {
+	if _, err := m.context.RunCommandImmediate(command); err != nil {
+		return tea.Sequence(flashError(err.Error()), intents.Invoke(intents.Refresh{}))
+	}
+	return intents.Invoke(intents.Refresh{})
+}
+
+// revisionFlagsForKind passes the revisions of the checked objects of the
+// given kind with -r, or the selected revision when none are checked.
+func (m *Model) revisionFlagsForKind(kind string) []string {
+	var flags []string
+	for _, object := range m.checkedObjectItems() {
+		if object.ObjectKind == kind && object.ChangeId != "" {
+			flags = append(flags, "-r", object.ChangeId)
+		}
+	}
+	if len(flags) == 0 {
+		if rev := m.SelectedRevision(); rev != nil {
+			flags = append(flags, "-r", rev.GetChangeId())
+		}
+	}
+	return flags
+}
+
+func (m *Model) resetAuthors() tea.Cmd {
+	return m.runThenRefresh(append(jj.CommandArgs{"metaedit", "--update-author"}, m.revisionFlagsForKind(textObjectAuthor)...))
+}
+
+func (m *Model) resetTimestamps() tea.Cmd {
+	return m.runThenRefresh(append(jj.CommandArgs{"metaedit", "--update-author-timestamp"}, m.revisionFlagsForKind(textObjectTimestamp)...))
+}
+
+func (m *Model) editDescriptions() tea.Cmd {
+	args := append(jj.CommandArgs{"describe", "--editor"}, m.revisionFlagsForKind(textObjectDescription)...)
+	return tea.Sequence(m.context.RunInteractiveCommand(args, nil), intents.Invoke(intents.Refresh{}))
+}
+
+// pushChanges pushes the revisions of the checked objects other than files,
+// or the selected revision when none are checked.
+func (m *Model) pushChanges() tea.Cmd {
+	var changeIds []string
+	for _, object := range m.checkedObjectItems() {
+		if object.ObjectKind != textObjectFile && object.ChangeId != "" && !slices.Contains(changeIds, object.ChangeId) {
+			changeIds = append(changeIds, object.ChangeId)
+		}
+	}
+	if len(changeIds) == 0 {
+		if rev := m.SelectedRevision(); rev != nil {
+			changeIds = append(changeIds, rev.GetChangeId())
+		}
+	}
+	args := jj.GitPush()
+	for _, changeId := range changeIds {
+		args = append(args, "--change", changeId)
+	}
+	return m.runThenRefresh(args)
+}
+
+// selectedCommitThenRefresh runs a command on the selected commit.
+func (m *Model) selectedCommitThenRefresh(command func(commitId string) jj.CommandArgs) tea.Cmd {
+	rev := m.SelectedRevision()
+	if rev == nil {
+		return nil
+	}
+	return m.runThenRefresh(command(rev.CommitId))
+}
+
+func (m *Model) showDivergentCopies() tea.Cmd {
+	rev := m.SelectedRevision()
+	if rev == nil {
+		return nil
+	}
+	changeId, _, _ := strings.Cut(rev.GetChangeId(), "/")
+	return intents.Invoke(intents.Set{Value: "change_id(" + changeId + ")"})
+}
+
+func (m *Model) showElided() tea.Cmd {
+	return m.widenedRevset(func(current string) string { return "connected" + current })
+}
+
+func (m *Model) deleteTag() tea.Cmd {
+	obj := m.focusedTextObject()
+	if obj == nil || obj.Kind != textObjectTag {
+		return nil
+	}
+	if obj.Remote != "" {
+		return flashText("Only local tags can be deleted")
+	}
+	return m.runThenRefresh(jj.CommandArgs{"tag", "delete", jj.ExactStringPattern(obj.Value)})
+}
+
+func trackingStateLoading(kind string) tea.Cmd {
+	if kind == textObjectTag {
+		return flashText("Tag tracking state is still loading")
+	}
+	return flashText("Bookmark tracking state is still loading")
+}
+
+// pushRefs pushes bookmarks or tags with one push per remote, since a push
+// takes a single remote. A local ref goes to the one remote it tracks,
+// otherwise to jj's default push remote.
+func (m *Model) pushRefs(kind string) tea.Cmd {
+	targets := m.refTargets(kind)
+	if len(targets) == 0 {
+		return nil
+	}
+	flag := "--bookmark"
+	if kind == textObjectTag {
+		flag = "--tag"
+	}
+	var remotes []string
+	byRemote := make(map[string]jj.CommandArgs)
+	for _, target := range targets {
+		remote := target.Remote
+		if remote == "" {
+			known := m.refRemotes(kind, target.Value)
+			if known == nil {
+				return trackingStateLoading(kind)
+			}
+			var tracked []string
+			for _, r := range known {
+				if r.Tracked {
+					tracked = append(tracked, r.Remote)
+				}
+			}
+			if len(tracked) == 1 {
+				remote = tracked[0]
+			}
+		}
+		if _, ok := byRemote[remote]; !ok {
+			byRemote[remote] = jj.GitPush()
+			remotes = append(remotes, remote)
+		}
+		byRemote[remote] = append(byRemote[remote], flag, jj.ExactStringPattern(target.Value))
+	}
+	return m.runThenRefresh(commandsByRemote(remotes, byRemote)...)
+}
+
+// fetchBookmarks fetches with one fetch per remote, since a fetch takes a
+// single remote. A local bookmark comes from jj's default fetch remotes.
+func (m *Model) fetchBookmarks() tea.Cmd {
+	targets := m.refTargets(textObjectBookmark)
+	if len(targets) == 0 {
+		return nil
+	}
+	var remotes []string
+	byRemote := make(map[string]jj.CommandArgs)
+	for _, target := range targets {
+		if _, ok := byRemote[target.Remote]; !ok {
+			byRemote[target.Remote] = jj.GitFetch()
+			remotes = append(remotes, target.Remote)
+		}
+		byRemote[target.Remote] = append(byRemote[target.Remote], "--branch", jj.ExactStringPattern(target.Value))
+	}
+	return m.runThenRefresh(commandsByRemote(remotes, byRemote)...)
+}
+
+func commandsByRemote(remotes []string, byRemote map[string]jj.CommandArgs) []jj.CommandArgs {
+	commands := make([]jj.CommandArgs, 0, len(remotes))
+	for _, remote := range remotes {
+		command := byRemote[remote]
+		if remote != "" {
+			command = append(command, "--remote", remote)
+		}
+		commands = append(commands, command)
+	}
+	return commands
+}
+
+func (m *Model) advanceBookmarks() tea.Cmd {
+	targets := m.refTargets(textObjectBookmark)
+	if len(targets) == 0 {
+		return nil
+	}
+	names, cmd := localBookmarkNames(targets, "advanced")
+	if cmd != nil {
+		return cmd
+	}
+	return m.runNowThenRefresh(append(jj.CommandArgs{"bookmark", "advance"}, exactPatterns(names)...))
+}
+
+// deleteBookmarks deletes the bookmarks. A remote bookmark is deleted through
+// its local bookmark, which an untracked one does not have until it is tracked.
+func (m *Model) deleteBookmarks() tea.Cmd {
+	targets := m.refTargets(textObjectBookmark)
+	if len(targets) == 0 {
+		return nil
+	}
+	var names []string
+	for _, target := range targets {
+		if target.Remote != "" {
+			known := m.refRemotes(textObjectBookmark, target.Value)
+			if known == nil {
+				return trackingStateLoading(textObjectBookmark)
+			}
+			tracked := slices.ContainsFunc(known, func(r jj.BookmarkRemote) bool { return r.Remote == target.Remote && r.Tracked })
+			if !tracked {
+				if _, err := m.context.RunCommandImmediate(jj.BookmarkTrack(target.Value, target.Remote)); err != nil {
+					return tea.Sequence(flashError(err.Error()), intents.Invoke(intents.Refresh{}))
+				}
+			}
+		}
+		if !slices.Contains(names, target.Value) {
+			names = append(names, target.Value)
+		}
+	}
+	return m.runNowThenRefresh(append(jj.CommandArgs{"bookmark", "delete"}, exactPatterns(names)...))
+}
+
+// forgetBookmarks forgets the bookmarks. Remote and tracked bookmarks need
+// --include-remotes, otherwise their remote bookmarks stay behind.
+func (m *Model) forgetBookmarks() tea.Cmd {
+	targets := m.refTargets(textObjectBookmark)
+	if len(targets) == 0 {
+		return nil
+	}
+	include := make(map[string]bool)
+	for _, target := range targets {
+		tracked := target.Remote != ""
+		if !tracked {
+			known := m.refRemotes(textObjectBookmark, target.Value)
+			if known == nil {
+				return trackingStateLoading(textObjectBookmark)
+			}
+			tracked = slices.ContainsFunc(known, func(r jj.BookmarkRemote) bool { return r.Tracked })
+		}
+		include[target.Value] = include[target.Value] || tracked
+	}
+	var plain, withRemotes []string
+	for _, target := range targets {
+		if slices.Contains(plain, target.Value) || slices.Contains(withRemotes, target.Value) {
+			continue
+		}
+		if include[target.Value] {
+			withRemotes = append(withRemotes, target.Value)
+		} else {
+			plain = append(plain, target.Value)
+		}
+	}
+	var err error
+	if len(plain) > 0 {
+		_, err = m.context.RunCommandImmediate(append(jj.CommandArgs{"bookmark", "forget"}, exactPatterns(plain)...))
+	}
+	if err == nil && len(withRemotes) > 0 {
+		_, err = m.context.RunCommandImmediate(append(jj.CommandArgs{"bookmark", "forget", "--include-remotes"}, exactPatterns(withRemotes)...))
+	}
+	if err != nil {
+		return tea.Sequence(flashError(err.Error()), intents.Invoke(intents.Refresh{}))
+	}
+	return intents.Invoke(intents.Refresh{})
+}
+
+func exactPatterns(names []string) []string {
+	patterns := make([]string, len(names))
+	for i, name := range names {
+		patterns[i] = jj.ExactStringPattern(name)
+	}
+	return patterns
+}
+
+func (m *Model) showBookmarks(focusRemotes bool) tea.Cmd {
+	focus, _ := m.HandleIntent(intents.RevisionsObjectFocusKind{Kind: textObjectBookmark})
+	return tea.Sequence(intents.Invoke(intents.RevsetBookmarks{FocusRemotes: focusRemotes}), focus)
+}
+
+func (m *Model) showWorkspaces() tea.Cmd {
+	names, err := m.context.RunCommandImmediate(jj.CommandArgs{"workspace", "list", "--ignore-working-copy", "-T", `name ++ "\n"`})
+	if err != nil {
+		return flashError("Could not list workspaces: " + err.Error())
+	}
+	count := 0
+	for line := range strings.SplitSeq(string(names), "\n") {
+		if line != "" {
+			count++
+		}
+	}
+	if count < 2 {
+		return flashText("Only one workspace")
+	}
+	focus, _ := m.HandleIntent(intents.RevisionsObjectFocusKind{Kind: textObjectWorkspace})
+	return tea.Sequence(intents.Invoke(intents.RevsetWorkspaces{}), focus)
+}
+
+// workspaceRoot returns the focused workspace's name and root, or a message
+// when its root cannot be found.
+func (m *Model) workspaceRoot() (string, string, tea.Cmd) {
+	obj := m.focusedTextObject()
+	if obj == nil || obj.Kind != textObjectWorkspace {
+		return "", "", nil
+	}
+	output, err := m.context.RunCommandImmediate(jj.WorkspaceRoot(obj.Value))
+	if err != nil {
+		return "", "", flashError("Could not find workspace " + obj.Value + ": " + err.Error())
+	}
+	return obj.Value, strings.TrimRightFunc(string(output), unicode.IsSpace), nil
+}
+
+func (m *Model) currentRoot() string {
+	output, _ := m.context.RunCommandImmediate(jj.CommandArgs{"root", "--ignore-working-copy"})
+	return strings.TrimRightFunc(string(output), unicode.IsSpace)
+}
+
+func (m *Model) switchWorkspace() tea.Cmd {
+	name, root, cmd := m.workspaceRoot()
+	if root == "" {
+		return cmd
+	}
+	if root == m.currentRoot() {
+		return flashText("Already in workspace " + name)
+	}
+	previous := m.context.Location
+	m.context.ChangeWorkspace(root)
+	output, err := m.context.RunCommandImmediate(jj.CommandArgs{"root"})
+	if err != nil {
+		m.context.ChangeWorkspace(previous)
+		return flashError("Workspace " + name + " is missing on disk")
+	}
+	m.context.ChangeWorkspace(strings.TrimSpace(string(output)))
+	return tea.Sequence(
+		intents.Invoke(intents.RevsetWorkspacesExit{}),
+		intents.Invoke(intents.Refresh{SelectedRevision: "@"}),
+	)
+}
+
+func (m *Model) forgetWorkspace() tea.Cmd {
+	name, root, cmd := m.workspaceRoot()
+	if root == "" {
+		return cmd
+	}
+	if root == m.currentRoot() {
+		return flashText("Switch to another workspace before forgetting " + name)
+	}
+	return m.runThenRefresh(jj.CommandArgs{"workspace", "forget", name})
+}
+
+func (m *Model) updateStaleWorkspace() tea.Cmd {
+	_, root, cmd := m.workspaceRoot()
+	if root == "" {
+		return cmd
+	}
+	return m.runThenRefresh(jj.CommandArgs{"--repository", root, "workspace", "update-stale"})
 }

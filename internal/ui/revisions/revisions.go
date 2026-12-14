@@ -990,14 +990,23 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		if commit == nil {
 			return nil, true
 		}
-		if obj := m.focusedTextObject(); obj != nil {
-			if object, ok := checkedObjectFor(*obj, commit); ok {
-				m.toggleChecked(object)
-				return nil, true
+		obj := m.focusedTextObject()
+		object, ok := checkedRevision(commit), false
+		if obj != nil {
+			object, ok = checkedObjectFor(*obj, commit)
+			if !ok {
+				object = checkedRevision(commit)
 			}
 		}
-		m.toggleChecked(checkedRevision(commit))
-		return nil, true
+		m.toggleChecked(object)
+		if !intent.Advance {
+			return nil, true
+		}
+		// Move now, so that a key pressed right after acts on the next item.
+		if obj == nil || obj.Kind == textObjectNode {
+			return m.HandleIntent(intents.Navigate{Delta: 1})
+		}
+		return m.HandleIntent(intents.RevisionsObjectJump{Delta: 1})
 	case intents.Navigate:
 		return m.navigate(intent), true
 	case intents.RevisionsObjectFocus:
@@ -1040,6 +1049,54 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return m.syncDetails(), true
 	case intents.RevisionsObjectCycleKind:
 		return m.cycleObjectKind(intent.Kind), true
+	case intents.FocusedBookmarkAdvance:
+		return m.advanceBookmarks(), true
+	case intents.FocusedBookmarkDelete:
+		return m.deleteBookmarks(), true
+	case intents.FocusedBookmarkForget:
+		return m.forgetBookmarks(), true
+	case intents.FocusedBookmarkPush:
+		return m.pushRefs(textObjectBookmark), true
+	case intents.FocusedBookmarkFetch:
+		return m.fetchBookmarks(), true
+	case intents.FocusedTagDelete:
+		return m.deleteTag(), true
+	case intents.FocusedTagPush:
+		return m.pushRefs(textObjectTag), true
+	case intents.FocusedChangeIdPush:
+		return m.pushChanges(), true
+	case intents.FocusedChangeIdForceRewrite:
+		return m.selectedCommitThenRefresh(func(commitId string) jj.CommandArgs {
+			return jj.CommandArgs{"metaedit", "--force-rewrite", "-r", commitId}
+		}), true
+	case intents.FocusedAuthorReset:
+		return m.resetAuthors(), true
+	case intents.FocusedTimestampReset:
+		return m.resetTimestamps(), true
+	case intents.FocusedDescriptionEdit:
+		return m.editDescriptions(), true
+	case intents.FocusedDivergentAbandon:
+		return m.selectedCommitThenRefresh(func(commitId string) jj.CommandArgs {
+			return jj.CommandArgs{"abandon", commitId}
+		}), true
+	case intents.FocusedDivergentUpdateChangeId:
+		return m.selectedCommitThenRefresh(func(commitId string) jj.CommandArgs {
+			return jj.CommandArgs{"metaedit", "--update-change-id", "-r", commitId}
+		}), true
+	case intents.FocusedDivergentShowAll:
+		return m.showDivergentCopies(), true
+	case intents.FocusedElidedShowAll:
+		return m.showElided(), true
+	case intents.RevisionsShowBookmarks:
+		return m.showBookmarks(intent.FocusRemotes), true
+	case intents.RevisionsShowWorkspaces:
+		return m.showWorkspaces(), true
+	case intents.FocusedWorkspaceSwitch:
+		return m.switchWorkspace(), true
+	case intents.FocusedWorkspaceForget:
+		return m.forgetWorkspace(), true
+	case intents.FocusedWorkspaceUpdateStale:
+		return m.updateStaleWorkspace(), true
 	case intents.FocusedBookmarkRename:
 		return m.renameFocusedBookmark(), true
 	case intents.FocusedBookmarkMove:

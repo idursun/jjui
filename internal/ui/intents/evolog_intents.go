@@ -20,3 +20,11 @@ func (EvologDiff) isIntent() {}
 type EvologRestore struct{}
 
 func (EvologRestore) isIntent() {}
+
+// EvologSplit splits the revision at the selected hidden evolog commit: the
+// revision goes back to that commit and a new child keeps the later changes.
+//
+//jjui:bind scope=revisions.evolog action=split
+type EvologSplit struct{}
+
+func (EvologSplit) isIntent() {}

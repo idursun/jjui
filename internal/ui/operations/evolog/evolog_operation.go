@@ -2,6 +2,8 @@ package evolog
 
 import (
 	"bytes"
+	"errors"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/jj"
@@ -155,6 +157,8 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		o.mode = restoreMode
 		return nil, true
+	case intents.EvologSplit:
+		return o.split(), true
 	case intents.Apply:
 		if o.mode != restoreMode {
 			return nil, true
@@ -164,6 +168,44 @@ func (o *Operation) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return o.context.RunCommand(jj.RestoreEvolog(from, into), common.CloseApplied, common.Refresh), true
 	}
 	return nil, false
+}
+
+func evologError(text string) tea.Cmd {
+	return intents.Invoke(intents.AddMessage{Text: text, Err: errors.New(text)})
+}
+
+// split moves the revision back to the selected hidden evolog commit and puts
+// the changes made since into a new child.
+func (o *Operation) split() tea.Cmd {
+	if len(o.rows) == 0 {
+		return evologError("no evolog commit selected")
+	}
+	// not shortest(): the commit created below can make a shortest prefix ambiguous
+	ids, err := o.context.RunCommandImmediate(jj.CommandArgs{"log", "--ignore-working-copy", "--no-graph", "-r", o.getSelectedEvolog().CommitId, "-T", `change_id.short() ++ " " ++ commit_id.short()`})
+	if err != nil {
+		return evologError(err.Error())
+	}
+	changeId, historicalCommit, _ := strings.Cut(strings.TrimSpace(string(ids)), " ")
+	currentCommit, err := o.context.RunCommandImmediate(jj.CommandArgs{"log", "--ignore-working-copy", "--no-graph", "-r", changeId, "-T", "commit_id.short()"})
+	if err != nil {
+		return evologError(err.Error())
+	}
+	if string(currentCommit) == historicalCommit {
+		return evologError("select a hidden evolog commit to split at")
+	}
+	var cmds []tea.Cmd
+	for _, args := range []jj.CommandArgs{
+		{"duplicate", "-r", changeId, "--insert-after", changeId},
+		// duplicate re-applies the changes, which conflicts on a resolved merge; take the files as they are
+		{"restore", "--from", changeId, "--into", changeId + "+"},
+		{"restore", "--from", historicalCommit, "--into", changeId, "--restore-descendants"},
+	} {
+		cmds = append(cmds, intents.Invoke(intents.AddMessage{Text: "jj " + strings.Join(args, " ")}))
+		if _, err := o.context.RunCommandImmediate(args); err != nil {
+			return tea.Sequence(append(cmds, evologError(err.Error()))...)
+		}
+	}
+	return tea.Sequence(append(cmds, common.Close, intents.Invoke(intents.Refresh{}))...)
 }
 
 func (o *Operation) navigate(delta int, page bool) tea.Cmd {

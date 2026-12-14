@@ -71,8 +71,13 @@ type StartSplit struct {
 
 func (StartSplit) isIntent() {}
 
-//jjui:bind scope=revisions action=toggle_select when="revisions.has_revision"
-type RevisionsToggleSelect struct{}
+// RevisionsToggleSelect checks or unchecks the focused object. Advance then
+// moves to the next revision, or to the next object of the focused kind.
+//
+//jjui:bind scope=revisions action=toggle_select set=Advance:true when="revisions.has_revision"
+type RevisionsToggleSelect struct {
+	Advance bool
+}
 
 func (RevisionsToggleSelect) isIntent() {}
 
@@ -277,6 +282,117 @@ type FocusedBookmarkTrack struct {
 }
 
 func (FocusedBookmarkTrack) isIntent() {}
+
+//jjui:bind scope=revisions.bookmark action=advance
+type FocusedBookmarkAdvance struct{}
+
+func (FocusedBookmarkAdvance) isIntent() {}
+
+//jjui:bind scope=revisions.bookmark action=delete
+type FocusedBookmarkDelete struct{}
+
+func (FocusedBookmarkDelete) isIntent() {}
+
+//jjui:bind scope=revisions.bookmark action=forget
+type FocusedBookmarkForget struct{}
+
+func (FocusedBookmarkForget) isIntent() {}
+
+//jjui:bind scope=revisions.bookmark action=push
+type FocusedBookmarkPush struct{}
+
+func (FocusedBookmarkPush) isIntent() {}
+
+//jjui:bind scope=revisions.bookmark action=fetch
+type FocusedBookmarkFetch struct{}
+
+func (FocusedBookmarkFetch) isIntent() {}
+
+//jjui:bind scope=revisions.tag action=delete
+type FocusedTagDelete struct{}
+
+func (FocusedTagDelete) isIntent() {}
+
+//jjui:bind scope=revisions.tag action=push
+type FocusedTagPush struct{}
+
+func (FocusedTagPush) isIntent() {}
+
+//jjui:bind scope=revisions.change_id action=push
+type FocusedChangeIdPush struct{}
+
+func (FocusedChangeIdPush) isIntent() {}
+
+//jjui:bind scope=revisions.change_id action=force_rewrite
+type FocusedChangeIdForceRewrite struct{}
+
+func (FocusedChangeIdForceRewrite) isIntent() {}
+
+//jjui:bind scope=revisions.author action=reset
+type FocusedAuthorReset struct{}
+
+func (FocusedAuthorReset) isIntent() {}
+
+//jjui:bind scope=revisions.timestamp action=reset
+type FocusedTimestampReset struct{}
+
+func (FocusedTimestampReset) isIntent() {}
+
+//jjui:bind scope=revisions.description action=edit
+type FocusedDescriptionEdit struct{}
+
+func (FocusedDescriptionEdit) isIntent() {}
+
+//jjui:bind scope=revisions.divergent action=abandon
+type FocusedDivergentAbandon struct{}
+
+func (FocusedDivergentAbandon) isIntent() {}
+
+//jjui:bind scope=revisions.divergent action=update_change_id
+type FocusedDivergentUpdateChangeId struct{}
+
+func (FocusedDivergentUpdateChangeId) isIntent() {}
+
+//jjui:bind scope=revisions.divergent action=show_all
+type FocusedDivergentShowAll struct{}
+
+func (FocusedDivergentShowAll) isIntent() {}
+
+//jjui:bind scope=revisions.elided action=show_all
+type FocusedElidedShowAll struct{}
+
+func (FocusedElidedShowAll) isIntent() {}
+
+// RevisionsShowBookmarks shows the bookmarks view and focuses the bookmark
+// object, with the remotes line focused when FocusRemotes is set.
+//
+//jjui:bind scope=revisions action=show_bookmarks
+//jjui:bind scope=revisions action=show_remotes set=FocusRemotes:true
+type RevisionsShowBookmarks struct {
+	FocusRemotes bool
+}
+
+func (RevisionsShowBookmarks) isIntent() {}
+
+//jjui:bind scope=revisions action=show_workspaces
+type RevisionsShowWorkspaces struct{}
+
+func (RevisionsShowWorkspaces) isIntent() {}
+
+//jjui:bind scope=revisions.workspace action=switch
+type FocusedWorkspaceSwitch struct{}
+
+func (FocusedWorkspaceSwitch) isIntent() {}
+
+//jjui:bind scope=revisions.workspace action=forget
+type FocusedWorkspaceForget struct{}
+
+func (FocusedWorkspaceForget) isIntent() {}
+
+//jjui:bind scope=revisions.workspace action=update_stale
+type FocusedWorkspaceUpdateStale struct{}
+
+func (FocusedWorkspaceUpdateStale) isIntent() {}
 
 //jjui:bind scope=revisions.workspace action=rename
 type FocusedWorkspaceRename struct{}
