@@ -1,9 +1,11 @@
 package describe
 
 import (
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
@@ -13,6 +15,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/internal/ui/theme"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -200,4 +203,72 @@ func TestBlockHeightFollowsTheValueAndWidth(t *testing.T) {
 	op.input.SetValue("a long line that has to wrap")
 	assert.Equal(t, 1, op.BlockHeight(commit, operations.SlotOverDescription, 40))
 	assert.Equal(t, 3, op.BlockHeight(commit, operations.SlotOverDescription, 12))
+}
+
+func TestFirstLineOverflowPaintsCharactersPastTheLimit(t *testing.T) {
+	limit := withFirstLineLimit(t, 50)
+	previous := theme.DefaultPalette
+	t.Cleanup(func() { theme.DefaultPalette = previous })
+	theme.DefaultPalette = theme.NewPalette()
+	theme.DefaultPalette.Update(map[string]config.Color{"error": {Fg: "red"}})
+	header := strings.Repeat("a", limit) + "bbb"
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte(header + "\n" + strings.Repeat("c", 60)))
+	defer commandRunner.Verify()
+	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
+
+	width, height := 80, 3
+	dl := render.NewDisplayContext()
+	op.RenderBlock(dl, &jj.Commit{}, operations.SlotOverDescription, layout.Rect(0, 0, width, height))
+	buf := render.NewScreenBuffer(width, height)
+	dl.Render(buf)
+
+	errorFg := theme.DefaultPalette.GetBlended("revisions", "", "error", true).UV().Fg
+	require.NotNil(t, errorFg)
+	assert.NotEqual(t, errorFg, buf.CellAt(limit-1, 0).Style.Fg)
+	for x := limit; x < limit+3; x++ {
+		assert.Equal(t, errorFg, buf.CellAt(x, 0).Style.Fg, "column %d", x)
+	}
+	// the body has no limit
+	assert.NotEqual(t, errorFg, buf.CellAt(limit, 1).Style.Fg)
+}
+
+func TestFirstLineOverflowFollowsTheConfiguredLimit(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte(""))
+	defer commandRunner.Verify()
+	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
+	header := strings.Repeat("a", 30)
+
+	_, ok := op.firstLineOverflow(header, 50, 80)
+	assert.False(t, ok)
+
+	span, ok := op.firstLineOverflow(header, 20, 80)
+	require.True(t, ok)
+	assert.Equal(t, overflowSpan{row: 0, col: 20, rows: 1}, span)
+
+	_, ok = op.firstLineOverflow(header, 0, 80)
+	assert.False(t, ok, "0 turns it off")
+}
+
+func withFirstLineLimit(t *testing.T, limit int) int {
+	t.Helper()
+	previous := config.Current.Revisions.InlineDescribe.FirstLineLimit
+	t.Cleanup(func() { config.Current.Revisions.InlineDescribe.FirstLineLimit = previous })
+	config.Current.Revisions.InlineDescribe.FirstLineLimit = limit
+	return limit
+}
+
+func TestFirstLineOverflowFollowsWrapping(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetDescription("change")).SetOutput([]byte(strings.Repeat("word ", 12)))
+	defer commandRunner.Verify()
+	op := NewOperation(test.NewTestContext(commandRunner), &jj.Commit{ChangeId: "change", CommitId: "commit"})
+
+	span, ok := op.firstLineOverflow(strings.Repeat("word ", 12), 50, 32)
+
+	require.True(t, ok)
+	// rows of 32 cells hold six words each, so character 50 is on the second
+	// row, 20 cells in
+	assert.Equal(t, overflowSpan{row: 1, col: 20, rows: 2}, span)
 }

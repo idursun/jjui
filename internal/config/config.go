@@ -231,12 +231,17 @@ func (m *WindowTitleMode) UnmarshalTOML(data any) error {
 }
 
 type RevisionsConfig struct {
-	Limit        int             `toml:"limit"`
-	LogBatchSize int             `toml:"log_batch_size"`
-	Template     string          `toml:"template"`
-	Revset       string          `toml:"revset"`
-	Abandon      AbandonConfig   `toml:"abandon"`
-	Workspace    WorkspaceConfig `toml:"workspace"`
+	Limit          int                  `toml:"limit"`
+	LogBatchSize   int                  `toml:"log_batch_size"`
+	Template       string               `toml:"template"`
+	Revset         string               `toml:"revset"`
+	Abandon        AbandonConfig        `toml:"abandon"`
+	Workspace      WorkspaceConfig      `toml:"workspace"`
+	InlineDescribe InlineDescribeConfig `toml:"inline_describe"`
+}
+
+type InlineDescribeConfig struct {
+	FirstLineLimit int `toml:"first_line_limit"`
 }
 
 type WorkspaceConfig struct {

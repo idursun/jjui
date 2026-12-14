@@ -2,10 +2,13 @@ package describe
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/idursun/jjui/internal/config"
 	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/common"
@@ -36,6 +39,16 @@ type Operation struct {
 	// builds a new textarea.
 	measuredValue                 string
 	measuredWidth, measuredHeight int
+	overflowHeader                string
+	overflowLimit, overflowWidth  int
+	overflow                      overflowSpan
+}
+
+// overflowSpan is where the first line passes its limit when wrapped: the
+// row and cell column of its first extra character, and how many rows the
+// first line takes.
+type overflowSpan struct {
+	row, col, rows int
 }
 
 func (o *Operation) IsEditing() bool {
@@ -244,10 +257,56 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ opera
 		tb.Cursor(input.Cursor())
 	}
 	tb.Write(input.View()).Done()
+	o.renderOverflow(dl, input, rect)
 	if o.confirmation != nil && confirmationHeight > 0 && input.Height() < box.R.Dy() {
 		confirmationRect := layout.Rect(box.R.Min.X, box.R.Min.Y+input.Height(), box.R.Dx(), confirmationHeight)
 		o.confirmation.ViewRect(dl, layout.Box{R: confirmationRect})
 	}
+}
+
+// renderOverflow colours the characters of the first line past
+// first_line_limit.
+func (o *Operation) renderOverflow(dl *render.DisplayContext, input textarea.Model, rect layout.Rectangle) {
+	header, _, _ := strings.Cut(input.Value(), "\n")
+	span, ok := o.firstLineOverflow(header, config.Current.Revisions.InlineDescribe.FirstLineLimit, input.Width())
+	if !ok {
+		return
+	}
+	fg := theme.DefaultPalette.GetBlended("revisions", "", "error", true).UV().Fg
+	paint := func(cell *uv.Cell) *uv.Cell {
+		if cell.Content == "" || cell.Content == " " {
+			return nil
+		}
+		painted := cell.Clone()
+		painted.Style.Fg = fg
+		return painted
+	}
+	for row := span.row; row < span.rows; row++ {
+		x := rect.Min.X
+		if row == span.row {
+			x += span.col
+		}
+		y := rect.Min.Y + row - input.ScrollYOffset()
+		target := layout.Rect(x, y, rect.Max.X-x, 1).Intersect(rect)
+		if !target.Empty() {
+			dl.AddTransform(target, paint, 0)
+		}
+	}
+}
+
+func (o *Operation) firstLineOverflow(header string, limit, width int) (overflowSpan, bool) {
+	if limit <= 0 || utf8.RuneCountInString(header) <= limit {
+		return overflowSpan{}, false
+	}
+	if o.overflowHeader != header || o.overflowLimit != limit || o.overflowWidth != width {
+		o.overflowHeader, o.overflowLimit, o.overflowWidth = header, limit, width
+		measure := resizeInput(newInput(header), width, 0)
+		measure.MoveToBegin()
+		measure.SetCursorColumn(limit)
+		info := measure.LineInfo()
+		o.overflow = overflowSpan{row: info.RowOffset, col: info.CharOffset, rows: info.Height}
+	}
+	return o.overflow, true
 }
 
 func (o *Operation) confirmationHeight() int {
