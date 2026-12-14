@@ -1,6 +1,7 @@
 package split
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -69,4 +70,40 @@ func TestSplitRendererDrawsTheSeparatorWithAGripAcrossTheSplit(t *testing.T) {
 	dl = render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 6, 5)), &fakeContent{}, &fakeContent{}, true)
 	assert.Equal(t, "      \n      \n───⋯──\n      \n      ", test.RenderDisplay(dl, 6, 5))
+}
+
+func renderSeparatorRow(renderer *SplitRenderer) string {
+	dl := render.NewDisplayContext()
+	renderer.Render(dl, layout.NewBox(layout.Rect(0, 0, 21, 1)), &fakeContent{}, &fakeContent{}, false)
+	return test.RenderDisplay(dl, 21, 1)
+}
+
+func TestSplitRendererClickWithoutMovingKeepsTheSeparatorInPlace(t *testing.T) {
+	for _, percent := range []float64{50, 100} {
+		state := NewSplitState(50)
+		state.SetPercent(percent)
+		renderer := NewRenderer(state)
+		before := renderSeparatorRow(renderer)
+
+		x := slices.Index([]rune(before), '⋮')
+		renderer.StartDrag(x, 0)
+		renderer.DragTo(x, 0)
+
+		assert.Equal(t, percent, state.Percent)
+		assert.Equal(t, before, renderSeparatorRow(renderer))
+	}
+}
+
+func TestSplitRendererDragMovesTheSeparatorWithTheMouse(t *testing.T) {
+	renderer := NewRenderer(NewSplitState(50))
+	before := []rune(renderSeparatorRow(renderer))
+	x := slices.Index(before, '⋮')
+
+	renderer.StartDrag(x, 0)
+	renderer.DragTo(x+4, 0)
+	assert.Equal(t, x+4, slices.Index([]rune(renderSeparatorRow(renderer)), '⋮'))
+
+	renderer.EndDrag()
+	renderer.DragTo(x, 0)
+	assert.Equal(t, x+4, slices.Index([]rune(renderSeparatorRow(renderer)), '⋮'), "moves stop after the drag ends")
 }

@@ -27,7 +27,6 @@ type SplitContainer struct {
 	contents        map[string]SplitContent
 	activeContentID string
 	contentFocused  bool
-	dragging        bool
 
 	// OnPrimaryFocus is called when the primary view gains focus, registered as
 	// a callback to the model's Update() method.
@@ -193,20 +192,15 @@ func (sc *SplitContainer) StartDrag(msg SplitDragMsg) {
 	if msg.Renderer != sc.renderer {
 		return
 	}
-	sc.dragging = true
-	sc.renderer.DragTo(msg.X, msg.Y)
+	sc.renderer.StartDrag(msg.X, msg.Y)
 }
 
 func (sc *SplitContainer) DragTo(x, y int) bool {
-	if !sc.dragging {
-		return false
-	}
-	sc.renderer.DragTo(x, y)
-	return true
+	return sc.renderer.DragTo(x, y)
 }
 
 func (sc *SplitContainer) EndDrag() {
-	sc.dragging = false
+	sc.renderer.EndDrag()
 }
 
 func (sc *SplitContainer) Render(dl *render.DisplayContext, box layout.Box, primary common.ImmediateModel) {

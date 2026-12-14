@@ -6,6 +6,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/render"
+	"github.com/idursun/jjui/internal/ui/theme"
 )
 
 // SplitRenderer lays out two immediate-mode models with a draggable separator.
@@ -16,6 +17,10 @@ type SplitRenderer struct {
 	separatorThickness int
 	lastBox            layout.Box
 	hasLastBox         bool
+	dragging           bool
+	dragStartX         int
+	dragStartY         int
+	dragStartPercent   float64
 }
 
 func NewRenderer(state *SplitState) *SplitRenderer {
@@ -110,11 +115,30 @@ func (s *SplitRenderer) renderBoth(
 	secondary.ViewRect(dl, boxes[1])
 }
 
+func (s *SplitRenderer) StartDrag(x, y int) {
+	if s == nil || s.state == nil {
+		return
+	}
+	s.dragging = true
+	s.dragStartX, s.dragStartY = x, y
+	s.dragStartPercent = s.state.Percent
+}
+
 func (s *SplitRenderer) DragTo(x, y int) bool {
-	if s == nil || s.state == nil || !s.hasLastBox {
+	if s == nil || s.state == nil || !s.hasLastBox || !s.dragging {
 		return false
 	}
-	return s.state.DragTo(s.lastBox, s.vertical, x, y)
+	thickness := max(s.separatorThickness, 1)
+	if s.vertical {
+		return s.state.DragFrom(s.dragStartPercent, s.lastBox.R.Dy()-thickness, y-s.dragStartY)
+	}
+	return s.state.DragFrom(s.dragStartPercent, s.lastBox.R.Dx()-thickness, x-s.dragStartX)
+}
+
+func (s *SplitRenderer) EndDrag() {
+	if s != nil {
+		s.dragging = false
+	}
 }
 
 type SplitDragMsg struct {
@@ -129,9 +153,13 @@ func (s *SplitRenderer) dragStartMsg(msg tea.MouseMsg) tea.Msg {
 }
 
 func (s *SplitRenderer) drawSeparator(dl *render.DisplayContext, sepRect layout.Rectangle) {
+	lineStyle := style.Style{}
+	if s.dragging {
+		lineStyle = theme.DefaultPalette.Get("split", "", "", true)
+	}
 	lineRect, line, gripRect, grip := separatorLine(sepRect, s.vertical)
-	dl.AddFill(lineRect, line, style.Style{}, common.ZPreview)
-	dl.AddFill(gripRect, grip, style.Style{}, common.ZPreview)
+	dl.AddFill(lineRect, line, lineStyle, common.ZPreview)
+	dl.AddFill(gripRect, grip, lineStyle, common.ZPreview)
 }
 
 // separatorLine is a line across the middle of sepRect, along the split,

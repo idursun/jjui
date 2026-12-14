@@ -1,7 +1,5 @@
 package split
 
-import "github.com/idursun/jjui/internal/ui/layout"
-
 type Placement int
 
 const (
@@ -47,23 +45,14 @@ func (s *SplitState) clamp() {
 	}
 }
 
-func (s *SplitState) DragTo(box layout.Box, vertical bool, x, y int) bool {
-	old := s.Percent
-	if vertical {
-		total := box.R.Dy()
-		if total <= 0 {
-			return false
-		}
-		distanceFromBottom := box.R.Max.Y - y
-		s.Percent = float64(distanceFromBottom*100) / float64(total)
-	} else {
-		total := box.R.Dx()
-		if total <= 0 {
-			return false
-		}
-		distanceFromRight := box.R.Max.X - x
-		s.Percent = float64(distanceFromRight*100) / float64(total)
+// DragFrom moves the split by delta cells from where a drag started, so the
+// separator stays put until the mouse moves.
+func (s *SplitState) DragFrom(startPercent float64, size, delta int) bool {
+	if size <= 0 || delta == 0 {
+		return false
 	}
+	old := s.Percent
+	s.Percent = startPercent - float64(delta*100)/float64(size)
 	s.clamp()
 	return s.Percent != old
 }
