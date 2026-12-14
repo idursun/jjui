@@ -178,3 +178,26 @@ func repoRoot(t *testing.T) string {
 	require.True(t, ok)
 	return filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
 }
+
+func TestStringsArg(t *testing.T) {
+	require.NoError(t, validateSetValueType("[]string", "$strings(options)", nil))
+	err := validateSetValueType("[]string", `"ci.skip"`, nil)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "expected $strings")
+
+	name, typ, required, ok := parseArgRef("[]string", "$strings(options)", nil)
+	require.True(t, ok)
+	require.Equal(t, "options", name)
+	require.Equal(t, "strings", typ)
+	require.False(t, required)
+
+	require.Equal(t, `actionargs.StringsArg(args, "options")`, renderValue("[]string", "$strings(options)", nil))
+	require.True(t, rulesUseActionArgs([]bindRule{{Set: map[string]string{"Options": "$strings(options)"}}}))
+	require.Equal(t, "string[]", schemaTypeToLua("strings"))
+	require.Equal(t, "[]string", exprTypeName(&ast.ArrayType{Elt: ast.NewIdent("string")}))
+
+	src, err := generateActionMetaSource(map[string]map[string]string{"ui.push": {"options": "strings"}}, nil, map[string][]string{"ui.push": {"ui"}}, nil, nil)
+	require.NoError(t, err)
+	require.Contains(t, string(src), `case "strings":`)
+	require.Contains(t, string(src), "actionargs.Strings(value)")
+}

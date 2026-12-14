@@ -218,7 +218,8 @@ func generateActionMetaSource(actionArgSchemas map[string]map[string]string, act
 	b.WriteString("\t\"fmt\"\n")
 	b.WriteString("\t\"slices\"\n")
 	b.WriteString("\t\"sort\"\n")
-	b.WriteString("\t\"strings\"\n")
+	b.WriteString("\t\"strings\"\n\n")
+	b.WriteString("\t\"github.com/idursun/jjui/internal/ui/actionargs\"\n")
 	b.WriteString(")\n\n")
 
 	b.WriteString("var builtInActionScopes = map[string][]string{\n")
@@ -370,6 +371,10 @@ func generateActionMetaSource(actionArgSchemas map[string]map[string]string, act
 	b.WriteString("\t\tcase \"string\":\n")
 	b.WriteString("\t\t\tif _, ok := value.(string); !ok {\n")
 	b.WriteString("\t\t\t\treturn fmt.Errorf(\"action %q arg %q expects string\", action, key)\n")
+	b.WriteString("\t\t\t}\n")
+	b.WriteString("\t\tcase \"strings\":\n")
+	b.WriteString("\t\t\tif _, ok := actionargs.Strings(value); !ok {\n")
+	b.WriteString("\t\t\t\treturn fmt.Errorf(\"action %q arg %q expects list of strings\", action, key)\n")
 	b.WriteString("\t\t\t}\n")
 	b.WriteString("\t\tdefault:\n")
 	b.WriteString("\t\t\tif strings.HasPrefix(expectedType, \"enum:\") {\n")
@@ -929,6 +934,11 @@ func validateSetValueType(fieldType, value string, enums map[string][]enumValueM
 			return nil
 		}
 		return fmt.Errorf("expected $number(...), got %q", value)
+	case "[]string":
+		if isStringsArg(value) {
+			return nil
+		}
+		return fmt.Errorf("expected $strings(...), got %q", value)
 	case "string":
 		if strings.HasPrefix(value, "\"") && strings.HasSuffix(value, "\"") {
 			return nil
@@ -963,6 +973,11 @@ func exprTypeName(expr ast.Expr) string {
 			return pkg.Name + "." + t.Sel.Name
 		}
 		return t.Sel.Name
+	case *ast.ArrayType:
+		if t.Len == nil {
+			return "[]" + exprTypeName(t.Elt)
+		}
+		return fmt.Sprintf("%T", expr)
 	default:
 		return fmt.Sprintf("%T", expr)
 	}
@@ -978,6 +993,10 @@ func isNumberArg(value string) bool {
 
 func isStringArg(value string) bool {
 	return strings.HasPrefix(value, "$string(") && strings.HasSuffix(value, ")")
+}
+
+func isStringsArg(value string) bool {
+	return strings.HasPrefix(value, "$strings(") && strings.HasSuffix(value, ")")
 }
 
 func isOptionalStringArg(value string) bool {
@@ -1011,6 +1030,13 @@ func parseArgRef(fieldType, value string, enums map[string][]enumValueMeta) (nam
 			return "", "", false, false
 		}
 		return name, "string", false, true
+	}
+	if isStringsArg(value) {
+		name := strings.TrimSuffix(strings.TrimPrefix(value, "$strings("), ")")
+		if name == "" {
+			return "", "", false, false
+		}
+		return name, "strings", false, true
 	}
 	if isStringArg(value) {
 		name := strings.TrimSuffix(strings.TrimPrefix(value, "$string("), ")")
@@ -1134,6 +1160,10 @@ func renderValue(fieldType, value string, enums map[string][]enumValueMeta) stri
 		name := strings.TrimSuffix(strings.TrimPrefix(value, "$string?("), ")")
 		return fmt.Sprintf("actionargs.StringArg(args, %q, \"\")", name)
 	}
+	if isStringsArg(value) {
+		name := strings.TrimSuffix(strings.TrimPrefix(value, "$strings("), ")")
+		return fmt.Sprintf("actionargs.StringsArg(args, %q)", name)
+	}
 	if argName, ok := parseEnumArg(value); ok && len(enums[fieldType]) > 0 {
 		return fmt.Sprintf("enumArg%s(args, %q)", toCamel(fieldType), argName)
 	}
@@ -1158,7 +1188,7 @@ func rulesUseActionArgs(rules []bindRule) bool {
 			if strings.HasPrefix(value, "$bool(") && strings.HasSuffix(value, ")") {
 				return true
 			}
-			if isStringArg(value) || isOptionalStringArg(value) || isNumberArg(value) {
+			if isStringArg(value) || isOptionalStringArg(value) || isStringsArg(value) || isNumberArg(value) {
 				return true
 			}
 		}
@@ -1642,6 +1672,8 @@ func schemaTypeToLua(schemaType string) string {
 		return "string"
 	case "number":
 		return "number"
+	case "strings":
+		return "string[]"
 	default:
 		if after, ok := strings.CutPrefix(schemaType, "enum:"); ok {
 			values := strings.Split(after, "|")

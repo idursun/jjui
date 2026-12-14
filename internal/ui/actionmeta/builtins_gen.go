@@ -6,6 +6,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/idursun/jjui/internal/ui/actionargs"
 )
 
 var builtInActionScopes = map[string][]string{
@@ -696,6 +698,10 @@ func ValidateBuiltInActionArgs(action string, args map[string]any) error {
 		case "string":
 			if _, ok := value.(string); !ok {
 				return fmt.Errorf("action %q arg %q expects string", action, key)
+			}
+		case "strings":
+			if _, ok := actionargs.Strings(value); !ok {
+				return fmt.Errorf("action %q arg %q expects list of strings", action, key)
 			}
 		default:
 			if strings.HasPrefix(expectedType, "enum:") {
