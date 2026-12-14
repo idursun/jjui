@@ -50,6 +50,7 @@ task check
 - `internal/ui/render/` - Immediate-mode rendering primitives
 - `internal/config/` - Configuration loading and default bindings
 - `test/` - UI-oriented test helpers and simulators
+- `e2e/` - End-to-end tests that drive jjui through a PTY in Docker (see `e2e/README.md`)
 
 ## Requirements
 

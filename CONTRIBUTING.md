@@ -9,7 +9,7 @@ We welcome contributions from the community and appreciate your help in making t
 ### Prerequisites
 
 - The Go version declared by `go.mod` or later
-- [Jujutsu version control system](https://github.com/jj-vcs/jj) v0.39 or later
+- [Jujutsu version control system](https://github.com/jj-vcs/jj) v0.48 or later
 
 ### Setting up the Development Environment
 
@@ -58,7 +58,7 @@ This process helps ensure that:
 
 - Follow standard Go conventions and formatting
 - Use `go fmt` to format your code
-- Ensure compatibility with the minimum supported `jj` version (v0.39+)
+- Ensure compatibility with the minimum supported `jj` version (v0.48+)
 
 ### Code Generation
 
@@ -73,7 +73,8 @@ This produces `catalog_gen.go` and `builtins_gen.go`. A staleness test will fail
 ### Testing
 
 - Test your changes with different scenarios and configurations.
-- If adding new features, consider adding appropriate test cases (although I know it is a pain at the moment)
+- Run the unit tests with `go test ./...`, and `task check` to run formatting, `go mod tidy`, unit and end-to-end checks together.
+- If adding new features, consider adding test cases. UI-level scenarios go in the end-to-end suite; see [`e2e/README.md`](e2e/README.md).
 
 ## Development Tips
 
@@ -82,7 +83,7 @@ This produces `catalog_gen.go` and `builtins_gen.go`. A staleness test will fail
 - jj integration logic is in the `internal/jj/` directory
 - Configuration handling is in the `internal/config/` directory
 - Default configuration and key bindings are in the `internal/config/default` directory
-- Operations (rebase, squash, split, etc.) are implemented as operations the `internal/ui/operations/` directory
+- Operations (rebase, squash, abandon, etc.) are implemented in the `internal/ui/operations/` directory
 - Set `JJUI_DEBUG=1` environment variable for printing debug messages to `debug.log` file
 
 ## Contributing Documentation

@@ -91,6 +91,9 @@ The dispatcher supports:
 - single-key bindings
 - multi-key sequences
 - scope precedence from innermost to outermost
+- availability conditions
+
+A condition is a boolean expression over model state paths, such as `revisions.has_revision && !revisions.is_root`. Built-in actions declare theirs with `when=` on the `//jjui:bind` annotation, and configured bindings and actions can add their own with `when`. The dispatcher reads state paths from the root model, which routes each path to the owning model's `QueryState`. A binding whose condition or action is unavailable does not match.
 
 ### Intents
 
@@ -122,7 +125,7 @@ The resolver in [`internal/ui/dispatch/resolver.go`](internal/ui/dispatch/resolv
 
 Resolution order is:
 
-1. active operation override
+1. availability: an action whose condition does not hold is consumed and does nothing
 2. configured Lua action override
 3. generated builtin action catalog
 
@@ -136,8 +139,10 @@ There is no generic focus-tree subsystem. The root model keeps its views in one 
 
 The revisions view is always at the bottom. Views opened over it are kept as layers, ordered bottom to top, in [`internal/ui/layers.go`](internal/ui/layers.go):
 
-- a **screen** (oplog, diff, comment) takes the whole view and hides the layers below it
-- a **dialog** (git, bookmarks, undo, redo, help, choose, input, target picker, command history) is drawn over the layers below it
+- a **screen** (oplog, file view, diff, comment) takes the whole view and hides the layers below it
+- a **dialog** (undo, redo, help, choose, input, target picker, command history, exec prompt, quick search) is drawn over the layers below it
+
+The bookmarks, remotes and workspaces views are not layers: they are revset modes of the revisions view, owned by the revset model.
 
 The top layer is the active one:
 
@@ -148,7 +153,7 @@ The top layer is the active one:
 
 Opening a dialog replaces the dialog on top. Opening a screen moves it to the top, keeping at most one screen of each kind.
 
-The **primary** view is the one shown in the split beside the preview: the oplog when it is open, otherwise revisions. Unhandled keys go to the primary view, and the split panes only join key routing while the primary view is the top layer.
+The **primary** view is the one shown in the split beside the preview: the topmost oplog or file view when one is open, otherwise revisions. Unhandled keys go to the primary view, and the split panes only join key routing while the primary view is the top layer.
 
 The password prompt, flash messages and the status line sit outside the list and are handled around it.
 
@@ -159,10 +164,11 @@ This rendering order is separate from `revisions.Model`'s own layers stack, whic
 For each key, `dispatchScopes()` in [`internal/ui/ui.go`](internal/ui/ui.go) builds a chain of scopes from innermost to outermost:
 
 1. the password prompt, if any
-2. the revset editor, while editing
-3. the top layer's scopes, or the primary view's scopes followed by the split pane's scopes
-4. the revset scope, when not editing
-5. the root `ui` scope
+2. an overlay scope while an error or sticky flash message or the expanded status help is shown, so `esc` closes it first (skipped while a text input has focus)
+3. the revset editor, while editing
+4. the top layer's scopes, or the primary view's scopes followed by the split pane's scopes; when the primary view is revisions in normal mode, the bookmarks and workspaces scopes are inserted before `revisions`
+5. the revset scope, when not editing
+6. the root `ui` scope
 
 Each scope's leak policy decides how far routing continues past it:
 
@@ -182,7 +188,7 @@ The root model in [`internal/ui/ui.go`](internal/ui/ui.go) is responsible for mo
 
 It currently owns:
 
-- the view layer list: revisions, oplog, diff, comment, and dialogs
+- the view layer list: revisions, oplog, file view, diff, comment, and dialogs
 - dispatch scope selection from that list
 - action and intent routing
 - top-level lifecycle actions like quit, help, undo, redo, preview toggling, and overlays
