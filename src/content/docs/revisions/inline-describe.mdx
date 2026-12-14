@@ -17,6 +17,14 @@ Press `enter` on a revision to open the inline description editor. The current d
 Press `ctrl+y` to insert the text most recently killed with `ctrl+k` or `ctrl+u`.
 After `ctrl+x`, `ctrl+y` restores the complete description.
 
+To keep the first line short, set a limit; characters of the first line past
+it are drawn in the `error` colour:
+
+```toml
+[revisions.inline_describe]
+first_line_limit = 50
+```
+
 When the description has unsaved changes, the discard confirmation starts with
 **Discard** selected: press `enter` or `y` to discard, or press `esc` (or `n`)
 to keep editing.

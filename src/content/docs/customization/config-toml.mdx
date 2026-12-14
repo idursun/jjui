@@ -91,6 +91,15 @@ path_prefix = "../"
 
 - `path_prefix`: prefills the path of a new workspace (`shift+n`), relative to the repo root (default: `"../"`)
 
+### Inline describe
+
+```toml
+[revisions.inline_describe]
+first_line_limit = 0
+```
+
+- `first_line_limit`: characters of the description's first line past this many are drawn in the `error` colour; `0` turns it off (default: `0`)
+
 ## Preview
 
 ```toml
