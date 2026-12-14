@@ -3,6 +3,8 @@ package actions
 import (
 	"testing"
 
+	"github.com/BurntSushi/toml"
+	"github.com/idursun/jjui/internal/ui/actionmeta"
 	keybindings "github.com/idursun/jjui/internal/ui/bindings"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/stretchr/testify/require"
@@ -22,6 +24,19 @@ func TestResolveIntent_TargetPickerApplyForceFromArgs(t *testing.T) {
 	apply, ok := intent.(intents.TargetPickerApply)
 	require.True(t, ok)
 	require.True(t, apply.Force)
+}
+
+func TestResolveIntent_PushOptionsFromTomlArgs(t *testing.T) {
+	var binding struct {
+		Args map[string]any `toml:"args"`
+	}
+	_, err := toml.Decode(`args = { options = ["ci.skip"] }`, &binding)
+	require.NoError(t, err)
+	require.NoError(t, actionmeta.ValidateBuiltInActionArgs("revisions.change_id.push", binding.Args))
+
+	intent, ok := ResolveIntent(ScopeChangeId, keybindings.Action("revisions.change_id.push"), binding.Args)
+	require.True(t, ok)
+	require.Equal(t, intents.FocusedChangeIdPush{Options: []string{"ci.skip"}}, intent)
 }
 
 func TestResolveIntent_UnknownScopeOrAction(t *testing.T) {

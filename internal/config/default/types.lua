@@ -373,7 +373,7 @@ function wait_refresh() end
 ---@field fetch fun()
 ---@field forget fun()
 ---@field move fun()
----@field push fun()
+---@field push fun(args: {options?: string[]})
 ---@field rename fun()
 ---@field track fun()
 ---@field untrack fun()
@@ -386,7 +386,7 @@ function wait_refresh() end
 ---@class jjui.revisions.change_id
 ---@field cancel fun()
 ---@field force_rewrite fun()
----@field push fun()
+---@field push fun(args: {options?: string[]})
 
 ---@class jjui.revisions.description
 ---@field edit fun()
@@ -544,7 +544,7 @@ function wait_refresh() end
 
 ---@class jjui.revisions.tag
 ---@field delete fun()
----@field push fun()
+---@field push fun(args: {options?: string[]})
 ---@field track fun()
 ---@field untrack fun()
 

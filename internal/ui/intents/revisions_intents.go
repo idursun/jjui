@@ -298,8 +298,10 @@ type FocusedBookmarkForget struct{}
 
 func (FocusedBookmarkForget) isIntent() {}
 
-//jjui:bind scope=revisions.bookmark action=push
-type FocusedBookmarkPush struct{}
+//jjui:bind scope=revisions.bookmark action=push set=Options:$strings(options)
+type FocusedBookmarkPush struct {
+	Options []string
+}
 
 func (FocusedBookmarkPush) isIntent() {}
 
@@ -313,13 +315,17 @@ type FocusedTagDelete struct{}
 
 func (FocusedTagDelete) isIntent() {}
 
-//jjui:bind scope=revisions.tag action=push
-type FocusedTagPush struct{}
+//jjui:bind scope=revisions.tag action=push set=Options:$strings(options)
+type FocusedTagPush struct {
+	Options []string
+}
 
 func (FocusedTagPush) isIntent() {}
 
-//jjui:bind scope=revisions.change_id action=push
-type FocusedChangeIdPush struct{}
+//jjui:bind scope=revisions.change_id action=push set=Options:$strings(options)
+type FocusedChangeIdPush struct {
+	Options []string
+}
 
 func (FocusedChangeIdPush) isIntent() {}
 

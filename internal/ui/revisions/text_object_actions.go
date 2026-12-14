@@ -393,7 +393,7 @@ func (m *Model) editDescriptions() tea.Cmd {
 
 // pushChanges pushes the revisions of the checked objects other than files,
 // or the selected revision when none are checked.
-func (m *Model) pushChanges() tea.Cmd {
+func (m *Model) pushChanges(options []string) tea.Cmd {
 	var changeIds []string
 	for _, object := range m.checkedObjectItems() {
 		if object.ObjectKind != textObjectFile && object.ChangeId != "" && !slices.Contains(changeIds, object.ChangeId) {
@@ -409,7 +409,7 @@ func (m *Model) pushChanges() tea.Cmd {
 	for _, changeId := range changeIds {
 		args = append(args, "--change", changeId)
 	}
-	return m.runThenRefresh(args)
+	return m.runThenRefresh(append(args, pushOptions(options)...))
 }
 
 // selectedCommitThenRefresh runs a command on the selected commit.
@@ -455,7 +455,7 @@ func trackingStateLoading(kind string) tea.Cmd {
 // pushRefs pushes bookmarks or tags with one push per remote, since a push
 // takes a single remote. A local ref goes to the one remote it tracks,
 // otherwise to jj's default push remote.
-func (m *Model) pushRefs(kind string) tea.Cmd {
+func (m *Model) pushRefs(kind string, options []string) tea.Cmd {
 	targets := m.refTargets(kind)
 	if len(targets) == 0 {
 		return nil
@@ -489,7 +489,19 @@ func (m *Model) pushRefs(kind string) tea.Cmd {
 		}
 		byRemote[remote] = append(byRemote[remote], flag, jj.ExactStringPattern(target.Value))
 	}
+	for _, remote := range remotes {
+		byRemote[remote] = append(byRemote[remote], pushOptions(options)...)
+	}
 	return m.runThenRefresh(commandsByRemote(remotes, byRemote)...)
+}
+
+// pushOptions turns git push options into -o flags.
+func pushOptions(options []string) []string {
+	var args []string
+	for _, option := range options {
+		args = append(args, "-o", option)
+	}
+	return args
 }
 
 // fetchBookmarks fetches with one fetch per remote, since a fetch takes a

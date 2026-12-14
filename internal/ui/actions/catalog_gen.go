@@ -521,7 +521,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.bookmark.move"):
 			return intents.FocusedBookmarkMove{}, true
 		case keybindings.Action("revisions.bookmark.push"):
-			return intents.FocusedBookmarkPush{}, true
+			return intents.FocusedBookmarkPush{Options: actionargs.StringsArg(args, "options")}, true
 		case keybindings.Action("revisions.bookmark.rename"):
 			return intents.FocusedBookmarkRename{}, true
 		case keybindings.Action("revisions.bookmark.track"):
@@ -545,7 +545,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.change_id.force_rewrite"):
 			return intents.FocusedChangeIdForceRewrite{}, true
 		case keybindings.Action("revisions.change_id.push"):
-			return intents.FocusedChangeIdPush{}, true
+			return intents.FocusedChangeIdPush{Options: actionargs.StringsArg(args, "options")}, true
 		}
 	case ScopeDescription:
 		switch action {
@@ -827,7 +827,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.tag.delete"):
 			return intents.FocusedTagDelete{}, true
 		case keybindings.Action("revisions.tag.push"):
-			return intents.FocusedTagPush{}, true
+			return intents.FocusedTagPush{Options: actionargs.StringsArg(args, "options")}, true
 		case keybindings.Action("revisions.tag.track"):
 			return intents.FocusedBookmarkTrack{Track: true}, true
 		case keybindings.Action("revisions.tag.untrack"):

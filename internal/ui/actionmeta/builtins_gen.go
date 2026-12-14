@@ -530,8 +530,14 @@ var builtInActionArgSchemas = map[string]map[string]string{
 	"revisions.apply": {
 		"force": "bool",
 	},
+	"revisions.bookmark.push": {
+		"options": "strings",
+	},
 	"revisions.bookmark_target.apply": {
 		"force": "bool",
+	},
+	"revisions.change_id.push": {
+		"options": "strings",
 	},
 	"revisions.details.confirmation.apply": {
 		"force": "bool",
@@ -589,6 +595,9 @@ var builtInActionArgSchemas = map[string]map[string]string{
 	},
 	"revisions.squash.apply": {
 		"force": "bool",
+	},
+	"revisions.tag.push": {
+		"options": "strings",
 	},
 	"revisions.target_picker.apply": {
 		"force": "bool",

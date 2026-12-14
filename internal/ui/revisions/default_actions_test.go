@@ -153,6 +153,27 @@ func TestModel_PushChangesOfCheckedRevisions(t *testing.T) {
 	endsWithRefresh(t, drainMessages(model.Update(intents.FocusedChangeIdPush{})))
 }
 
+func TestModel_PushChangeWithOptions(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GitPush("--change", "a", "-o", "ci.skip", "-o", "merge_request.create"))
+	defer commandRunner.Verify()
+
+	model := New(test.NewTestContext(commandRunner))
+	model.updateGraphRows(jumpRows(t, jumpLogRow("a", "")), "", true)
+	model.focusedObjectKind = textObjectChangeId
+
+	endsWithRefresh(t, drainMessages(model.Update(intents.FocusedChangeIdPush{Options: []string{"ci.skip", "merge_request.create"}})))
+}
+
+func TestModel_PushBookmarkWithOptions(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GitPush("--bookmark", secondPattern, "-o", "ci.skip", "--remote", "origin"))
+	defer commandRunner.Verify()
+
+	model := modelOnBookmark(t, commandRunner, 0, []jj.BookmarkRemote{{Remote: "origin", Tracked: true}})
+	endsWithRefresh(t, drainMessages(model.Update(intents.FocusedBookmarkPush{Options: []string{"ci.skip"}})))
+}
+
 func TestModel_ResetAuthorOfTheSelectedRevision(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	commandRunner.Expect(jj.CommandArgs{"metaedit", "--update-author", "-r", "m"})

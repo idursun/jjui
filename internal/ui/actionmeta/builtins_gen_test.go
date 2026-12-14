@@ -24,6 +24,13 @@ func TestValidateBuiltInActionArgs(t *testing.T) {
 	err = ValidateBuiltInActionArgs("revisions.squash.apply", map[string]any{"unknown": true})
 	require.Error(t, err)
 
+	require.NoError(t, ValidateBuiltInActionArgs("revisions.change_id.push", map[string]any{"options": []any{"ci.skip"}}))
+	err = ValidateBuiltInActionArgs("revisions.change_id.push", map[string]any{"options": []any{"ci.skip", 1}})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "expects list of strings")
+	err = ValidateBuiltInActionArgs("revisions.change_id.push", map[string]any{"options": "ci.skip"})
+	require.Error(t, err)
+
 	err = ValidateBuiltInActionArgs("not_real", nil)
 	require.Error(t, err)
 }

@@ -1056,15 +1056,15 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 	case intents.FocusedBookmarkForget:
 		return m.forgetBookmarks(), true
 	case intents.FocusedBookmarkPush:
-		return m.pushRefs(textObjectBookmark), true
+		return m.pushRefs(textObjectBookmark, intent.Options), true
 	case intents.FocusedBookmarkFetch:
 		return m.fetchBookmarks(), true
 	case intents.FocusedTagDelete:
 		return m.deleteTag(), true
 	case intents.FocusedTagPush:
-		return m.pushRefs(textObjectTag), true
+		return m.pushRefs(textObjectTag, intent.Options), true
 	case intents.FocusedChangeIdPush:
-		return m.pushChanges(), true
+		return m.pushChanges(intent.Options), true
 	case intents.FocusedChangeIdForceRewrite:
 		return m.selectedCommitThenRefresh(func(commitId string) jj.CommandArgs {
 			return jj.CommandArgs{"metaedit", "--force-rewrite", "-r", commitId}
