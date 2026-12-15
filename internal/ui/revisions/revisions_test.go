@@ -370,12 +370,7 @@ func TestModel_NavigateToChangeIDStreamsUntilLoaded(t *testing.T) {
 	commandRunner.Expect(jj.ResolveRevisionID("full-change")).SetOutput([]byte("b;9"))
 	defer commandRunner.Verify()
 
-	ctx := test.NewTestContext(commandRunner)
-	model := New(ctx)
-	model.updateGraphRows(rows[:1], "a", true)
-	model.offScreenRows = slices.Clone(rows[:1])
-	model.hasMore = true
-	model.streamer = &graph.GraphStreamer{}
+	model := newStreamingModel(test.NewTestContext(commandRunner))
 
 	cmd := model.Update(intents.Navigate{ChangeID: "full-change"})
 	assert.NotNil(t, cmd, "should request more rows when the revision is not loaded yet")
@@ -385,13 +380,57 @@ func TestModel_NavigateToChangeIDStreamsUntilLoaded(t *testing.T) {
 	assert.Equal(t, 1, model.cursor)
 }
 
+func TestModel_NavigateToDivergentRevisionFallsBackToCommitID(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.ResolveRevisionID("some-bookmark")).SetOutput([]byte("xyz;c1"))
+	defer commandRunner.Verify()
+
+	model := newStreamingModel(test.NewTestContext(commandRunner))
+
+	cmd := model.Update(intents.Navigate{ChangeID: "some-bookmark"})
+	assert.NotNil(t, cmd)
+
+	divergent := parser.Row{Commit: &jj.Commit{ChangeId: "xyz/0", CommitId: "c1"}}
+	model.Update(appendRowsBatchMsg{rows: []parser.Row{divergent}, hasMore: false})
+	assert.Equal(t, 1, model.cursor, "the commit id should match when the change id carries a divergence offset")
+}
+
+func TestModel_NavigateToLoadedChangeIDEnsuresCursorView(t *testing.T) {
+	model := newStreamingModel(test.NewTestContext(test.NewTestCommandRunner(t)))
+	model.ensureCursorView = false
+
+	model.Update(intents.Navigate{ChangeID: "a"})
+	assert.True(t, model.ensureCursorView)
+}
+
+func TestModel_NavigateWithoutStreamingOnlySearchesLoadedRows(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.ResolveRevisionID("full-change")).SetOutput([]byte("b;9"))
+	defer commandRunner.Verify()
+
+	model := newStreamingModel(test.NewTestContext(commandRunner))
+	noStream := false
+
+	cmd := model.Update(intents.Navigate{ChangeID: "full-change", AllowStream: &noStream})
+	assert.Nil(t, cmd, "should not request more rows when streaming is not allowed")
+	assert.Nil(t, model.pendingSeek)
+	assert.Equal(t, 0, model.cursor)
+}
+
+func TestModel_JumpToParentWithoutParentDoesNotStream(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.GetParent(jj.NewSelectedRevisions(rows[0].Commit))).SetOutput([]byte(""))
+	defer commandRunner.Verify()
+
+	model := newStreamingModel(test.NewTestContext(commandRunner))
+
+	cmd := model.Update(intents.Navigate{Target: intents.TargetParent})
+	assert.Nil(t, cmd)
+	assert.Nil(t, model.pendingSeek)
+}
+
 func TestModel_JumpToWorkingCopyStreamsUntilLoaded(t *testing.T) {
-	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
-	model := New(ctx)
-	model.updateGraphRows(rows[:1], "a", true)
-	model.offScreenRows = slices.Clone(rows[:1])
-	model.hasMore = true
-	model.streamer = &graph.GraphStreamer{}
+	model := newStreamingModel(test.NewTestContext(test.NewTestCommandRunner(t)))
 
 	cmd := model.Update(intents.Navigate{Target: intents.TargetWorkingCopy})
 	assert.NotNil(t, cmd, "should request more rows when @ is not loaded yet")

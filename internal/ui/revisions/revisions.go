@@ -1399,6 +1399,7 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	}
 
 	if intent.ChangeID != "" {
+		m.ensureCursorView = ensureView
 		idx := m.selectRevisionExact(intent.ChangeID)
 		if idx != -1 {
 			m.SetCursor(idx)
@@ -1413,7 +1414,6 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 			}
 		}
 
-		m.ensureCursorView = ensureView
 		return m.selectOrSeek(revisions, allowStream)
 	}
 
@@ -1772,17 +1772,17 @@ func (m *Model) seekBookmark(bookmark *textObject, fallback func(more bool) (tea
 
 // selectOrSeek moves the cursor to revision, or keeps streaming rows until it shows up.
 func (m *Model) selectOrSeek(revisions []string, allowStream bool) tea.Cmd {
+	revisions = slices.DeleteFunc(slices.Clone(revisions), func(r string) bool { return r == "" })
 	if len(revisions) == 0 {
 		return nil
 	}
 
+	seek := m.seekRevisions(revisions)
 	if allowStream {
-		return m.seekRow(m.seekRevisions(revisions))
-	} else {
-		cmd, _ := m.seekRevisions(revisions)(false)
-		return cmd
+		return m.seekRow(seek)
 	}
-
+	cmd, _ := seek(false)
+	return cmd
 }
 
 func (m *Model) seekRevisions(revisions []string) func(more bool) (tea.Cmd, bool) {
