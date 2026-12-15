@@ -49,6 +49,7 @@ type bookmarksView struct {
 	accepting    bool // the filter stays open until its revset loads
 	revset       string
 	restore      string
+	origin       string // the revision esc returns to
 }
 
 type selectRemoteMsg struct {
@@ -265,17 +266,26 @@ func (v *bookmarksView) closeFilter() {
 func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 	if intent, ok := intent.(intents.RevsetBookmarks); ok {
 		restore := m.context.CurrentRevset
+		selected, _ := m.context.Selection().Highlighted.(common.SelectedRevision)
+		origin := selected.ChangeId
 		if m.bookmarks != nil {
-			restore = m.bookmarks.restore
+			restore, origin = m.bookmarks.restore, m.bookmarks.origin
 		} else if m.workspaces != nil {
 			restore = m.workspaces.restore
 		}
 		m.workspaces = nil
 		m.restore = ""
-		m.bookmarks = &bookmarksView{remotes: m.loadRemotes(), filter: newBookmarksInput(""), restore: restore, issued: map[string]bool{}}
+		m.bookmarks = &bookmarksView{remotes: m.loadRemotes(), filter: newBookmarksInput(""), restore: restore, issued: map[string]bool{}, origin: origin}
 		cmd := m.applyBookmarks()
 		m.bookmarks.focused = intent.FocusRemotes
-		return cmd, true
+		if selected.CommitId == "" {
+			return cmd, true
+		}
+		nearest, err := m.context.RunCommandImmediate(jj.NearestBookmark(selected.CommitId))
+		if err != nil || len(nearest) == 0 {
+			return cmd, true
+		}
+		return tea.Sequence(cmd, common.RefreshAndSelect(strings.TrimSpace(string(nearest)))), true
 	}
 	v := m.bookmarks
 	if v == nil {
@@ -365,7 +375,7 @@ func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return common.UpdateRevSet(v.restore), true
 	case intents.RevsetBookmarksCancel:
 		m.bookmarks = nil
-		return tea.Batch(common.UpdateRevSet(v.restore), intents.Invoke(intents.RevisionsObjectNode{})), true
+		return tea.Sequence(intents.Invoke(intents.RevisionsObjectNode{}), common.UpdateRevSet(v.restore), common.RefreshAndSelect(v.origin)), true
 	}
 	return nil, false
 }

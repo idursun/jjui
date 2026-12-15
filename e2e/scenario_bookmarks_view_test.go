@@ -3,6 +3,8 @@
 package main
 
 import (
+	"context"
+	"strings"
 	"testing"
 
 	ghostty "go.mitchellh.com/libghostty"
@@ -219,4 +221,81 @@ func Test_BookmarksView_PushesDeletionsToTheFocusedRemote(t *testing.T) {
 	waitFor(t, ctx, func() (bool, error) {
 		return !remoteHasBranch(t, repo, remote, "gone"), nil
 	})
+}
+
+// The view opens on the bookmark nearest to the revision it was opened from,
+// not on the newest one.
+func Test_BookmarksView_FocusesTheNearestBookmark(t *testing.T) {
+	t.Parallel()
+	repo, session, ctx := openBookmarksViewAwayFromBookmarks(t)
+	if err := session.SendKey(ghostty.KeyX, "x", 0); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, ctx, func() (bool, error) {
+		return !bookmarkExists(t, repo.Path(), repo.Env(), "nearest"), nil
+	})
+	if !bookmarkExists(t, repo.Path(), repo.Env(), "newest") {
+		t.Fatalf("deleted the newest bookmark instead of the nearest one")
+	}
+}
+
+// Esc returns to the revision the view was opened from, even after moving to
+// another bookmark.
+func Test_BookmarksView_EscReturnsToTheOrigin(t *testing.T) {
+	t.Parallel()
+	repo, session, ctx := openBookmarksViewAwayFromBookmarks(t)
+	if err := session.SendKey(ghostty.KeyK, "k", 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := session.SendKey(ghostty.KeyEscape, "\x1b", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool {
+		return !screenContains(screen, "filter:") && screenContains(screen, "current work")
+	}); err != nil {
+		t.Fatalf("bookmarks view did not close: %v", err)
+	}
+	if err := session.SendKey(ghostty.KeyB, "B", ghostty.ModShift); err != nil {
+		t.Fatal(err)
+	}
+	if err := session.SendText("here"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "here") }); err != nil {
+		t.Fatal(err)
+	}
+	if err := session.SendKey(ghostty.KeyEnter, "\r", 0); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, ctx, func() (bool, error) {
+		return bookmarkExists(t, repo.Path(), repo.Env(), "here"), nil
+	})
+	out := runCommand(t, repo.Path(), repo.Env(), "jj", "log", "-r", "here", "--no-graph", "-T", "description")
+	if !strings.Contains(out, "current work") {
+		t.Fatalf("esc left the cursor on %q, want the revision the view was opened from", out)
+	}
+}
+
+// openBookmarksViewAwayFromBookmarks opens the view from a revision whose
+// nearest bookmark is two revisions below it, with a newer one elsewhere.
+func openBookmarksViewAwayFromBookmarks(t *testing.T) (*testRepo, *ptySession, context.Context) {
+	t.Helper()
+	repo := newTestRepo(t)
+	repo.JJ("describe", "-m", "base work")
+	repo.JJ("bookmark", "create", "nearest", "-r", "@")
+	repo.JJ("new", "root()", "-m", "unrelated work")
+	repo.JJ("bookmark", "create", "newest", "-r", "@")
+	repo.JJ("new", "nearest", "-m", "middle work")
+	repo.JJ("new", "-m", "current work")
+
+	session, ctx := startJJUITestWithRepo(t, jjuiBinary(t), repo, "current work")
+	if err := session.SendKey(ghostty.KeyB, "b", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool {
+		return screenContains(screen, "filter:") && !screenContains(screen, "current work") && screenContains(screen, "rename")
+	}); err != nil {
+		t.Fatalf("bookmarks view did not open on a bookmark: %v\n%s", err, session.RawOutput())
+	}
+	return repo, session, ctx
 }

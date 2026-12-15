@@ -554,6 +554,14 @@ func GetParents(revision string) CommandArgs {
 	return args
 }
 
+// NearestBookmark finds the commit of the bookmark nearest to revision: its
+// closest ancestor with one, else its closest descendant.
+func NearestBookmark(revision string) CommandArgs {
+	const refs = "(bookmarks() | remote_bookmarks())"
+	revset := fmt.Sprintf("coalesce(heads(::%[1]s & %[2]s), roots(%[1]s:: & %[2]s))", revision, refs)
+	return []string{"log", "-r", revset, "-n", "1", "--color", "never", "--no-graph", "--quiet", "--ignore-working-copy", "--template", "commit_id.shortest()"}
+}
+
 func GetFirstChild(revision *Commit) CommandArgs {
 	args := []string{"log", "-r"}
 	args = append(args, fmt.Sprintf("%s+", revision.CommitId))

@@ -33,6 +33,7 @@ func newBookmarksModel(t *testing.T) *Model {
 	commandRunner := test.NewTestCommandRunner(t)
 	_, model := newModelWithRevision(t, commandRunner)
 	commandRunner.Expect(jj.GitRemoteList()).SetOutput([]byte("origin /tmp/remote.git\n"))
+	commandRunner.Expect(jj.NearestBookmark("def456"))
 	model.revsetModel.Update(intents.RevsetBookmarks{})
 	require.True(t, model.revsetModel.InBookmarksView())
 	return model
