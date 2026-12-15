@@ -343,17 +343,14 @@ func writeGroupedHelp(tb *render.TextBuilder, groups []help.ScopeGroup, maxWidth
 	entryCount := 0
 	for gi, group := range groups {
 		firstInGroup := true
-		for ei, entry := range group.Entries {
-			if entry.Label == "" || entry.Desc == "" || entry.Overridden || entry.Disabled {
-				continue
-			}
-			item := helpItem{label: entry.Label, desc: entry.Desc}
+		items := barItems(group.Entries)
+		for ii, item := range items {
 			addedWidth := item.width()
 			if entryCount > 0 {
 				addedWidth += separatorWidth
 			}
 
-			isLast := gi == len(groups)-1 && ei == len(group.Entries)-1
+			isLast := gi == len(groups)-1 && ii == len(items)-1
 			reservedWidth := 0
 			if !isLast {
 				reservedWidth = moreHintWidth
@@ -379,6 +376,36 @@ func writeGroupedHelp(tb *render.TextBuilder, groups []help.ScopeGroup, maxWidth
 		}
 	}
 	return false
+}
+
+// barItems returns a group's active entries for the collapsed bar, folding
+// sequences that share a first key into one item ("i bookmark, tag, …").
+func barItems(entries []help.Entry) []helpItem {
+	var items []helpItem
+	folded := map[string]int{}
+	descs := map[string][]string{}
+	for _, entry := range entries {
+		if entry.Label == "" || entry.Desc == "" || entry.Overridden || entry.Disabled {
+			continue
+		}
+		if entry.Prefix == "" {
+			items = append(items, helpItem{label: entry.Label, desc: entry.Desc})
+			continue
+		}
+		if _, ok := folded[entry.Prefix]; !ok {
+			folded[entry.Prefix] = len(items)
+			items = append(items, helpItem{label: entry.Prefix})
+		}
+		descs[entry.Prefix] = append(descs[entry.Prefix], entry.Desc)
+	}
+	for prefix, i := range folded {
+		d := descs[prefix]
+		if len(d) > 2 {
+			d = append(d[:2:2], "…")
+		}
+		items[i].desc = strings.Join(d, ", ")
+	}
+	return items
 }
 
 func expandStatusKey(groups []help.ScopeGroup) string {

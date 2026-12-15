@@ -190,3 +190,22 @@ func TestSync_AddsTheCancelKeyToScopesThatDoNotBindIt(t *testing.T) {
 	}
 	assert.Equal(t, []string{"s show", "esc cancel"}, labels)
 }
+
+func TestBarItems_FoldsSequencesSharingAFirstKey(t *testing.T) {
+	items := barItems([]help.Entry{
+		{Label: "l", Desc: "next object"},
+		{Label: "i b", Desc: "bookmark", Prefix: "i"},
+		{Label: "i t", Desc: "tag", Prefix: "i"},
+		{Label: "i x", Desc: "conflict", Prefix: "i", Disabled: true},
+		{Label: "i a", Desc: "author", Prefix: "i"},
+		{Label: "b", Desc: "bookmarks"},
+		{Label: "g p", Desc: "push", Prefix: "g"},
+	})
+
+	assert.Equal(t, []helpItem{
+		{label: "l", desc: "next object"},
+		{label: "i", desc: "bookmark, tag, …"},
+		{label: "b", desc: "bookmarks"},
+		{label: "g", desc: "push"},
+	}, items)
+}

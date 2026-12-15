@@ -145,15 +145,15 @@ func TestMarkOverriddenKeys_DisabledInnerBindingDoesNotShadowOuterBinding(t *tes
 	assert.False(t, groups[1].Entries[0].Overridden)
 }
 
-func TestBuildFromContinuations_SortsAndAnnotatesNonLeaf(t *testing.T) {
+func TestBuildFromContinuations_KeepsBindingOrderAndAnnotatesNonLeaf(t *testing.T) {
 	entries := BuildFromContinuations([]dispatch.Continuation{
 		{Key: "g", Action: "ui.open_oplog", IsLeaf: false},
 		{Key: "b", Action: "ui.open_bookmarks", IsLeaf: true},
 	})
 
 	assert.Equal(t, []Entry{
-		{Label: "b", Desc: "open bookmarks"},
 		{Label: "g", Desc: "open oplog ..."},
+		{Label: "b", Desc: "open bookmarks"},
 	}, entries)
 }
 

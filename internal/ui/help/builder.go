@@ -3,7 +3,6 @@ package help
 import (
 	"encoding/json"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/idursun/jjui/internal/config"
@@ -15,9 +14,11 @@ import (
 
 // Entry is a status-help key entry rendered as "key description".
 type Entry struct {
-	Action     string
-	Label      string
-	Desc       string
+	Action string
+	Label  string
+	Desc   string
+	// Prefix is the first key of a multi-key sequence binding.
+	Prefix     string
 	Overridden bool
 	Disabled   bool
 }
@@ -76,10 +77,15 @@ func buildFromBindings(
 		if desc == "" {
 			desc = descFromAction(string(action))
 		}
+		var prefix string
+		if len(b.Key) == 0 && len(b.Seq) > 1 {
+			prefix = NormalizeDisplayKey(b.Seq[0])
+		}
 		entries = append(entries, Entry{
 			Action:   string(action),
 			Label:    label,
 			Desc:     desc,
+			Prefix:   prefix,
 			Disabled: isAvailable != nil && !isAvailable(b),
 		})
 		seenActions[identity] = struct{}{}
@@ -162,7 +168,7 @@ func MarkOverriddenKeys(groups []ScopeGroup) {
 	}
 }
 
-// BuildFromContinuations returns sequence continuation entries, sorted for stable display.
+// BuildFromContinuations returns sequence continuation entries in binding order.
 func BuildFromContinuations(continuations []dispatch.Continuation) []Entry {
 	if len(continuations) == 0 {
 		return nil
@@ -181,12 +187,6 @@ func BuildFromContinuations(continuations []dispatch.Continuation) []Entry {
 			Desc:  desc,
 		})
 	}
-	sort.Slice(entries, func(i, j int) bool {
-		if entries[i].Label != entries[j].Label {
-			return entries[i].Label < entries[j].Label
-		}
-		return entries[i].Desc < entries[j].Desc
-	})
 	return entries
 }
 
