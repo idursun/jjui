@@ -230,7 +230,7 @@ revset.set({ value = "trunk()" })
 | `revisions.move_up()` / `move_down()` | |
 | `revisions.page_up()` / `page_down()` | |
 | `revisions.jump_to_parent()` | |
-| `revisions.jump_to_children()` | |
+| `revisions.jump_to_child()` | |
 | `revisions.jump_to_working_copy()` | |
 | `revisions.go_to_top()` / `go_to_bottom()` | |
 | `revisions.ace_jump()` | |
@@ -261,7 +261,7 @@ revset.set({ value = "trunk()" })
 
 | Function | Args |
 |----------|------|
-| `revisions.rebase.set_source({ source })` | `"revision"`, `"branch"`, or `"source"` (descendants) |
+| `revisions.rebase.set_source({ source })` | `"revision"`, `"branch"`, or `"descendants"` |
 | `revisions.rebase.set_target({ target })` | `"onto"`, `"after"`, `"before"`, or `"insert"` |
 | `revisions.rebase.skip_emptied()` | Toggle |
 | `revisions.rebase.apply({ force? })` | |
@@ -533,8 +533,8 @@ These actions are available in the experimental Comment View.
 | `jjui.comment.go_to_top()` / `go_to_bottom()` |
 | `jjui.comment.left()` / `right()` |
 | `jjui.comment.prev_file()` / `next_file()` |
-| `jjui.comment.target_picker()` / `picker()` |
-| `jjui.comment.jump_to_parent()` / `jump_to_children()` |
+| `jjui.comment.file_picker()` / `comment_picker()` |
+| `jjui.comment.jump_to_parent()` / `jump_to_child()` |
 | `jjui.comment.toggle_presentation()` / `toggle_wrap()` |
 | `jjui.comment.add()` / `delete()` / `clear()` / `copy()` |
 | `jjui.comment.editor.save()` / `jjui.comment.editor.cancel()` |
@@ -552,7 +552,7 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 | `jjui.diff.left()` / `jjui.diff.right()` | |
 | `jjui.diff.show(content)` | Required string (positional) — display content in the diff view |
 | `jjui.diff.toggle_wrap()` | |
-| `jjui.diff.target_picker()` | Choose a changed file when the diff retains its command arguments |
+| `jjui.diff.file_picker()` | Choose a changed file when the diff retains its command arguments |
 | `jjui.diff.prev_file()` / `jjui.diff.next_file()` | Move between changed files when the diff retains its command arguments |
 
 ### jjui.undo.* / jjui.redo.*

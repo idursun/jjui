@@ -23,6 +23,7 @@ This guide lists what a v0.10 user has to change.
 - If you bind `accept`, `close`, `exit`, `dismiss` or per-view `quit` actions, see [Renamed](#renamed) and [Removed](#removed).
 - If you bind `move_top`, `move_bottom`, `annotation.parent_revision` or `annotation.child_revision`, see [Renamed](#renamed).
 - If you bind `revisions.open_annotation` or actions in the `annotation` scopes, or style `annotation` in your theme, the Annotation View is now the Comment View: see [Renamed](#renamed) and [Theme](#theme).
+- If you bind `revisions.jump_to_children`, `diff.target_picker`, `annotation.target_picker`, `annotation.comment_picker`, or `revisions.rebase.set_source` with `source = "source"`, see [Renamed](#renamed).
 - If you use `context.checked_change_ids()`, `checked_commit_ids()` or `checked_files()` in Lua, switch to [`context.checked_objects()`](#lua).
 
 ---
@@ -118,10 +119,14 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `ui.overlay.dismiss` | `ui.overlay.cancel` |
 | `revisions.<op>.ace_jump` | `revisions.ace_jump` (scope `revisions.nav`) |
 | `annotation.move_top`, `annotation.move_bottom`, and the same in `diff`, `file_view` and `help` | `go_to_top`, `go_to_bottom` in the same scope |
-| `annotation.parent_revision`, `annotation.child_revision` | `comment.jump_to_parent`, `comment.jump_to_children` |
+| `annotation.parent_revision`, `annotation.child_revision` | `comment.jump_to_parent`, `comment.jump_to_child` |
 | `revisions.open_annotation` | `revisions.open_comments` |
 | scopes `annotation`, `annotation.confirmation`, `annotation.editor` and their actions, e.g. `annotation.add` | `comment`, `comment.confirmation`, `comment.editor`, e.g. `comment.add` |
-| `annotation.comment_picker` | `comment.picker` |
+| `annotation.comment_picker` | `comment.comment_picker` |
+| `annotation.target_picker` | `comment.file_picker` |
+| `diff.target_picker` | `diff.file_picker` |
+| `revisions.jump_to_children` | `revisions.jump_to_child` |
+| `revisions.rebase.set_source` with `args = { source = "source" }` | `args = { source = "descendants" }` |
 | `when` conditions `annotation.can_annotate`, `annotation.has_annotations`, `annotation.has_annotation_at_cursor`, `annotation.can_navigate_revisions` | `comment.can_comment`, `comment.has_comments`, `comment.has_comment_at_cursor`, `comment.can_navigate_revisions` |
 | `revisions.<op>.jump_to_working_copy` | `revisions.jump_to_working_copy` (scope `revisions.nav`) |
 
@@ -185,8 +190,10 @@ scope = "revisions.nav"
 | `revisions.details.quit()`, `revisions.evolog.quit()`, `oplog.quit()` | `ui.quit()` |
 | `revset.bookmarks.exit()`, `revset.workspaces.exit()`, `ui.overlay.dismiss()` | `cancel()` in the same scope |
 | `inline_describe.accept()`, `inline_describe.force_accept()` | `inline_describe.apply()`, `inline_describe.force_apply()` |
-| `move_top()`, `move_bottom()` in every scope, `annotation.parent_revision()`, `annotation.child_revision()` | `go_to_top()`, `go_to_bottom()`, `comment.jump_to_parent()`, `comment.jump_to_children()` |
-| `revisions.open_annotation()`, `jjui.annotation.*` | `revisions.open_comments()`, `jjui.comment.*`. `jjui.annotation.comment_picker()` is `jjui.comment.picker()` |
+| `move_top()`, `move_bottom()` in every scope, `annotation.parent_revision()`, `annotation.child_revision()` | `go_to_top()`, `go_to_bottom()`, `comment.jump_to_parent()`, `comment.jump_to_child()` |
+| `revisions.open_annotation()`, `jjui.annotation.*` | `revisions.open_comments()`, `jjui.comment.*`. `jjui.annotation.comment_picker()` is `jjui.comment.comment_picker()` and `jjui.annotation.target_picker()` is `jjui.comment.file_picker()` |
+| `revisions.jump_to_children()`, `diff.target_picker()` | `revisions.jump_to_child()`, `diff.file_picker()` |
+| `revisions.rebase.set_source({ source = "source" })` | `revisions.rebase.set_source({ source = "descendants" })` |
 
 `context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `value`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
 
@@ -283,3 +290,4 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(help)!: drop help.close in favour of cancel` | [Removed](#removed), [Lua](#lua) |
 | `refactor(command history)!: close with cancel only` | [Key changes](#key-changes) |
 | `feat(theme)!: drop the "selected" word spelling of selectors` | [Theme](#theme) |
+| `refactor(actions)!: rename ambiguous action names` | [Renamed](#renamed), [Lua](#lua) |

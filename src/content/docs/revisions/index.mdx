@@ -14,7 +14,7 @@ Revisions is the default view in `jjui`. Other views (Oplog, Diff) are stacked o
 - `@`: jump to working copy
 - `f`: [Ace Jump](/jjui/ace-jump)
 - `shift+j`: jump to parent
-- `shift+k`: jump to children
+- `shift+k`: jump to child
 - `space`: check the focused object and move to the next one
 
 The navigation keys (`j`/`k`, `pgup`/`pgdown`, `home`/`end`, `@`, `f`) live in a shared `revisions.nav` scope, so they work the same in the revisions view and in every operation (rebase, squash, abandon and so on).
@@ -104,7 +104,7 @@ When you press `n` with multiple revisions selected, they become the new revisio
 - `"`: previous match
 - `esc`: clear quick search
 - `p`: toggle [Preview](/jjui/preview)
-- `shift+p`: move preview to bottom
+- `shift+p`: toggle preview position
 - `:`: execute `jj` command
 - `$`: execute shell command
 - `ctrl+r`: refresh revisions
