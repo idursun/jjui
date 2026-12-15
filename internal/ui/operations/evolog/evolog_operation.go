@@ -75,12 +75,8 @@ func (o *Operation) SetCursor(index int) {
 	}
 }
 
-func (o *Operation) StateScope() string {
-	return actions.ScopeEvolog
-}
-
 func (o *Operation) QueryState(name string) (any, bool) {
-	if name == "restoring" {
+	if name == "evolog.restoring" {
 		return o.mode == restoreMode, true
 	}
 	return nil, false

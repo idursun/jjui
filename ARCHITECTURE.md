@@ -226,10 +226,10 @@ The root resolves public namespace paths by asking retained owners, including
 hidden split content and revision operation layers; focus and display state do
 not affect reads. A new getter should add a local property to its owning model,
 route the public path in `ui.go`, and document the function in generated Lua
-types. A revisions operation names its namespace with `StateScope()`, the scope
-it binds its keys in, whatever its focus: `revisions.details.has_file` reads
-from the operation whose state scope is `revisions.details`. State changes
-continue to use intents.
+types. Revisions passes the rest of the path to its operations, newest layer
+first, so an operation answers its own prefixed properties: details answers
+`details.has_file` for `revisions.details.has_file`. State changes continue to
+use intents.
 
 ## Architectural Summary
 

@@ -96,8 +96,6 @@ func (o *viewRectTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int  
 func (o *viewRectTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *viewRectTrackingOp) StateScope() string { return "revisions." + o.name }
-
 func (o *viewRectTrackingOp) QueryState(name string) (any, bool) {
 	value, ok := o.state[name]
 	return value, ok
@@ -532,7 +530,7 @@ func TestModel_QueryStateFindsRetainedLayerAndLosesPoppedLayer(t *testing.T) {
 	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
 	layer := &viewRectTrackingOp{
 		name:  "inline_describe",
-		state: map[string]any{"content": "draft"},
+		state: map[string]any{"inline_describe.content": "draft"},
 	}
 	model.layers = []common.ImmediateModel{layer}
 
@@ -547,12 +545,12 @@ func TestModel_QueryStateFindsRetainedLayerAndLosesPoppedLayer(t *testing.T) {
 
 func TestModel_QueryStateReadsCoveredBaseAndTracksReplacement(t *testing.T) {
 	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
-	model.baseOp = &viewRectTrackingOp{name: "inline_describe", state: map[string]any{"content": "draft"}}
-	model.layers = []common.ImmediateModel{&viewRectTrackingOp{name: "picker", state: map[string]any{"content": "other"}}}
+	model.baseOp = &viewRectTrackingOp{name: "inline_describe", state: map[string]any{"inline_describe.content": "draft"}}
+	model.layers = []common.ImmediateModel{&viewRectTrackingOp{name: "picker", state: map[string]any{"picker.content": "other"}}}
 	value, ok := model.QueryState("inline_describe.content")
 	assert.True(t, ok)
 	assert.Equal(t, "draft", value)
-	model.setBaseOperation(&viewRectTrackingOp{name: "inline_describe", state: map[string]any{"content": "replacement"}})
+	model.setBaseOperation(&viewRectTrackingOp{name: "inline_describe", state: map[string]any{"inline_describe.content": "replacement"}})
 	value, ok = model.QueryState("inline_describe.content")
 	assert.True(t, ok)
 	assert.Equal(t, "replacement", value)

@@ -254,20 +254,12 @@ func (m *Model) QueryState(name string) (any, bool) {
 		return m.canChangeTracking(textObjectTag, false), true
 	}
 
-	module, property, ok := strings.Cut(name, ".")
-	if !ok {
-		return nil, false
-	}
 	query := func(model any) (any, bool) {
-		owner, ok := model.(interface{ StateScope() string })
-		if !ok || owner.StateScope() != "revisions."+module {
-			return nil, false
-		}
 		provider, ok := model.(common.StateProvider)
 		if !ok {
 			return nil, false
 		}
-		return provider.QueryState(property)
+		return provider.QueryState(name)
 	}
 	for _, v := range slices.Backward(m.layers) {
 		if value, found := query(v); found {

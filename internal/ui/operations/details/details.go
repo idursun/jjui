@@ -485,16 +485,12 @@ func (s *Operation) clearFilter() {
 
 func (s *Operation) QueryState(name string) (any, bool) {
 	switch name {
-	case "has_file":
+	case "details.has_file":
 		return s.current() != nil, true
-	case "has_selection":
+	case "details.has_selection":
 		return len(s.getSelectedFiles(true)) > 0, true
 	}
 	return nil, false
-}
-
-func (s *Operation) StateScope() string {
-	return actions.ScopeDetails
 }
 
 func (s *Operation) getSelectedFiles(allowVirtualSelection bool) []jj.FileName {

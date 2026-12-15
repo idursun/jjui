@@ -56,7 +56,7 @@ func (o *Operation) IsEditing() bool {
 }
 
 func (o *Operation) QueryState(name string) (any, bool) {
-	if name == "content" {
+	if name == "inline_describe.content" {
 		return o.input.Value(), true
 	}
 	return nil, false
@@ -96,10 +96,6 @@ func (o *Operation) inputHeight(width int) int {
 		o.measuredHeight = resizeInput(newInput(value), width, 0).Height()
 	}
 	return o.measuredHeight
-}
-
-func (o *Operation) StateScope() string {
-	return actions.ScopeInlineDescribe
 }
 
 func (o *Operation) Update(msg tea.Msg) tea.Cmd {
