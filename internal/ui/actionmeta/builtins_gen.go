@@ -424,6 +424,7 @@ var builtInActionConditions = map[string]string{
 	"revisions.diff":                         "revisions.has_revision && !revisions.is_empty",
 	"revisions.diff_edit":                    "revisions.has_revision",
 	"revisions.edit":                         "revisions.has_revision",
+	"revisions.evolog.apply":                 "revisions.evolog.restoring",
 	"revisions.force_edit":                   "revisions.has_revision",
 	"revisions.jump_to_child":                "revisions.has_revision",
 	"revisions.jump_to_parent":               "revisions.has_selection && revisions.has_parent",

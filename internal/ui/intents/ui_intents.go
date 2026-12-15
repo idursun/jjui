@@ -171,7 +171,7 @@ func (DismissOverlay) isIntent() {}
 //jjui:bind scope=revset.bookmarks.remotes.editor action=apply
 //jjui:bind scope=revset.bookmarks.remotes.confirmation action=apply
 //jjui:bind scope=revisions.details.confirmation action=force_apply set=Force:true
-//jjui:bind scope=revisions.evolog action=apply set=Force:$bool(force)
+//jjui:bind scope=revisions.evolog action=apply set=Force:$bool(force) when="revisions.evolog.restoring"
 //jjui:bind scope=revisions.abandon action=apply set=Force:$bool(force)
 //jjui:bind scope=revisions.abandon action=force_apply set=Force:true
 //jjui:bind scope=revisions.absorb action=apply

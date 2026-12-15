@@ -48,6 +48,7 @@ var _ operations.Operation = (*Operation)(nil)
 var _ common.Overlay = (*Operation)(nil)
 var _ common.ScopeProvider = (*Operation)(nil)
 var _ common.SelectionProvider = (*Operation)(nil)
+var _ common.StateProvider = (*Operation)(nil)
 
 type Operation struct {
 	context          *context.MainContext
@@ -72,6 +73,17 @@ func (o *Operation) SetCursor(index int) {
 		o.cursor = index
 		o.ensureCursorView = true
 	}
+}
+
+func (o *Operation) StateScope() string {
+	return actions.ScopeEvolog
+}
+
+func (o *Operation) QueryState(name string) (any, bool) {
+	if name == "restoring" {
+		return o.mode == restoreMode, true
+	}
+	return nil, false
 }
 
 func (o *Operation) IsOverlay() bool {

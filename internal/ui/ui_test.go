@@ -2318,6 +2318,25 @@ func Test_Update_QuitFromEvolog(t *testing.T) {
 	assert.True(t, quits(model.Update(tea.KeyPressMsg{Text: "q", Code: 'q'})))
 }
 
+func Test_EvologApplyIsOnlyAvailableInRestoreMode(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.Evolog("abc123")).SetOutput([]byte(testLogOutput))
+	defer commandRunner.Verify()
+	_, model := newModelWithRevision(t, commandRunner)
+	model.width, model.height = 200, 10
+	statusLine := func() string {
+		lines := strings.Split(strings.TrimRight(model.View(), "\n"), "\n")
+		return lines[len(lines)-1]
+	}
+
+	test.SimulateModel(model, test.Type("v"))
+	require.IsType(t, &evolog.Operation{}, model.revisions.CurrentOperation())
+	assert.NotContains(t, statusLine(), "enter apply", "select mode")
+
+	test.SimulateModel(model, test.Type("r"))
+	assert.Contains(t, statusLine(), "enter apply", "restore mode")
+}
+
 func TestFileView_JumpToChangeSelectsItInTheLog(t *testing.T) {
 
 	runner := test.NewTestCommandRunner(t)
