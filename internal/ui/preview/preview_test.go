@@ -1,8 +1,10 @@
 package preview
 
 import (
+	stdcontext "context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
@@ -330,4 +332,34 @@ func TestView_DrawsTheSameCellsAsTheViewportString(t *testing.T) {
 	want.AddFill(box.R, ' ', theme.DefaultPalette.Get("preview", "", "", false), common.ZPreview)
 	want.AddDraw(box.R, model.view.View(), common.ZPreview, render.PreserveBackground())
 	assert.Equal(t, test.RenderDisplay(want, 12, 2), got)
+}
+
+// blockingRunner holds each preview command until its context is cancelled.
+type blockingRunner struct {
+	*test.CommandRunner
+	started chan stdcontext.Context
+}
+
+func (r blockingRunner) RunCommandImmediateWithContext(ctx stdcontext.Context, _ []string, _ []string) ([]byte, error) {
+	r.started <- ctx
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestRefresh_NewItemCancelsThePreviousCommand(t *testing.T) {
+	runner := blockingRunner{CommandRunner: test.NewTestCommandRunner(t), started: make(chan stdcontext.Context, 1)}
+	ctx := test.NewTestContext(runner)
+	model := New(ctx)
+	model.ViewRect(render.NewDisplayContext(), layout.NewBox(layout.Rect(0, 0, 80, 5)))
+
+	first := model.refreshPreviewForItem(common.SelectedRevision{ChangeId: "a", CommitId: "a"}, true)
+	go first()
+	running := <-runner.started
+
+	model.refreshPreviewForItem(common.SelectedRevision{ChangeId: "b", CommitId: "b"}, true)
+	select {
+	case <-running.Done():
+	case <-time.After(time.Second):
+		t.Fatal("the previous preview command kept running")
+	}
 }

@@ -1,6 +1,7 @@
 package preview
 
 import (
+	stdcontext "context"
 	"image"
 	"strconv"
 	"strings"
@@ -29,6 +30,9 @@ type Model struct {
 	contentItem common.SelectedItem
 	context     *context.MainContext
 	frame       frame
+	// cancelRun stops the command of the previous item, which can be slow
+	// with an external diff formatter.
+	cancelRun stdcontext.CancelFunc
 }
 
 // frame is the viewport output of the last frame as cells, so it is not built
@@ -241,6 +245,11 @@ func (m *Model) reset() {
 
 // A refresh re-runs the command for the same item because the repository may have changed under it.
 func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.Cmd {
+	if m.cancelRun != nil {
+		m.cancelRun()
+	}
+	ctx, cancel := stdcontext.WithCancel(stdcontext.Background())
+	m.cancelRun = cancel
 	return common.Debounce(debounceId, debounceDuration, func() tea.Msg {
 		kind, value, changeId, commitId := "revision", "", "", ""
 		switch sel := item.(type) {
@@ -282,7 +291,7 @@ func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.
 		if !force && m.contentItem != nil && m.contentItem.Equal(item) {
 			return nil
 		}
-		output, err := m.context.RunCommandImmediateWithEnv(args, env)
+		output, err := m.context.RunCommandImmediateWithContext(ctx, args, env)
 		content := string(output)
 		if err != nil {
 			content = err.Error()

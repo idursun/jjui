@@ -65,6 +65,10 @@ func (t *CommandRunner) RunCommandImmediate(args []string) ([]byte, error) {
 	return nil, nil
 }
 
+func (t *CommandRunner) RunCommandImmediateWithContext(_ context.Context, args []string, env []string) ([]byte, error) {
+	return t.RunCommandImmediateWithEnv(args, env)
+}
+
 func (t *CommandRunner) RunCommandImmediateWithEnv(args []string, env []string) ([]byte, error) {
 	t.mutex.Lock()
 	defer t.mutex.Unlock()

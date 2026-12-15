@@ -22,6 +22,7 @@ import (
 type CommandRunner interface {
 	RunCommandImmediate(args []string) ([]byte, error)
 	RunCommandImmediateWithEnv(args []string, env []string) ([]byte, error)
+	RunCommandImmediateWithContext(ctx context.Context, args []string, env []string) ([]byte, error)
 	RunCommandStreaming(ctx context.Context, args []string) (*StreamingCommand, error)
 	RunCommand(args []string, continuations ...tea.Cmd) tea.Cmd
 	RunCommandWithInput(args []string, input string, continuations ...tea.Cmd) tea.Cmd
@@ -35,7 +36,11 @@ type MainCommandRunner struct {
 }
 
 func (a *MainCommandRunner) RunCommandImmediateWithEnv(args []string, env []string) ([]byte, error) {
-	c := exec.Command("jj", args...)
+	return a.RunCommandImmediateWithContext(context.Background(), args, env)
+}
+
+func (a *MainCommandRunner) RunCommandImmediateWithContext(ctx context.Context, args []string, env []string) ([]byte, error) {
+	c := exec.CommandContext(ctx, "jj", args...)
 	c.Dir = a.Location
 	if len(env) > 0 {
 		c.Env = append(os.Environ(), env...)
