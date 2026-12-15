@@ -159,6 +159,10 @@ func (s *SplitRenderer) drawSeparator(dl *render.DisplayContext, sepRect layout.
 	}
 	lineRect, line, gripRect, grip := separatorLine(sepRect, s.vertical)
 	dl.AddFill(lineRect, line, lineStyle, common.ZPreview)
+	if s.vertical {
+		gap := layout.Rect(gripRect.Min.X-1, gripRect.Min.Y, 3, 1).Intersect(lineRect)
+		dl.AddFill(gap, ' ', lineStyle, common.ZPreview)
+	}
 	dl.AddFill(gripRect, grip, lineStyle, common.ZPreview)
 }
 

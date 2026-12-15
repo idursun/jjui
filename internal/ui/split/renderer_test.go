@@ -69,7 +69,7 @@ func TestSplitRendererDrawsTheSeparatorWithAGripAcrossTheSplit(t *testing.T) {
 
 	dl = render.NewDisplayContext()
 	NewRenderer(NewSplitState(50)).Render(dl, layout.NewBox(layout.Rect(0, 0, 6, 5)), &fakeContent{}, &fakeContent{}, true)
-	assert.Equal(t, "      \n      \n───⋯──\n      \n      ", test.RenderDisplay(dl, 6, 5))
+	assert.Equal(t, "      \n      \n── ⋯ ─\n      \n      ", test.RenderDisplay(dl, 6, 5))
 }
 
 func renderSeparatorRow(renderer *SplitRenderer) string {
