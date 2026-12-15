@@ -2442,3 +2442,32 @@ func Test_Update_DispatchedOpenSquashHasMovedToParentWhenActionCompletes(t *test
 	})
 	assert.Equal(t, "bcd234", selectedAtCompletion, "the parent must be selected before the action completes")
 }
+
+func Test_BackToRevisionIsOfferedOnlyWhileAnObjectIsFocused(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	defer commandRunner.Verify()
+	_, model := newModelWithRevision(t, commandRunner)
+
+	hasBackToRevision := func() bool {
+		model.updateStatus()
+		return slices.ContainsFunc(help.FlatEntries(model.status.Help()), func(e help.Entry) bool {
+			return e.Action == "revisions.object_revision" && !e.Overridden && !e.Disabled
+		})
+	}
+	press := func(keys string) {
+		for _, r := range keys {
+			test.SimulateModel(model, model.Update(tea.KeyPressMsg{Text: string(r), Code: r}))
+		}
+		model.updateStatus()
+	}
+
+	assert.False(t, hasBackToRevision(), "the revision itself is focused")
+
+	press("ia")
+	assert.Equal(t, "author", model.status.Mode())
+	assert.True(t, hasBackToRevision())
+
+	press("0")
+	assert.Equal(t, "revisions", model.status.Mode())
+	assert.False(t, hasBackToRevision())
+}
