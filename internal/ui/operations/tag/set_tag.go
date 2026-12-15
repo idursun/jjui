@@ -98,10 +98,6 @@ func (o *SetTagOperation) BlockHeight(*jj.Commit, operations.Slot, int) int { re
 func (o *SetTagOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *SetTagOperation) Name() string {
-	return "set tag"
-}
-
 func (o *SetTagOperation) viewContent() string {
 	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
 	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss().Inline(true)

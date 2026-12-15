@@ -33,7 +33,6 @@ const (
 type Operation interface {
 	Init() tea.Cmd
 	Update(msg tea.Msg) tea.Cmd
-	Name() string
 	// RenderInline writes into the revision line at the anchor; writing nothing skips it.
 	RenderInline(tb *render.TextBuilder, commit *jj.Commit, at Anchor)
 	// BlockHeight is the number of lines the slot needs; 0 skips the slot.

@@ -288,13 +288,6 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, slot op
 		Done()
 }
 
-func (o *Operation) Name() string {
-	if o.mode == restoreMode {
-		return "restore"
-	}
-	return "evolog"
-}
-
 func (o *Operation) load() tea.Msg {
 	output, _ := o.context.RunCommandImmediate(jj.Evolog(o.revision.GetChangeId()))
 	rows := parser.ParseRows(bytes.NewReader(output))

@@ -136,10 +136,6 @@ func localBookmarkSegment(row parser.Row, name string) *screen.Segment {
 	return nil
 }
 
-func (r *RenameBookmarkOperation) Name() string {
-	return "rename bookmark"
-}
-
 // styledContent renders the input with the style of the text it replaces.
 func (r *RenameBookmarkOperation) styledContent(s style.Style) string {
 	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)

@@ -42,10 +42,6 @@ func (o *Operation) Scopes() []common.Scope {
 	}
 }
 
-func (o *Operation) Name() string {
-	return "ace jump"
-}
-
 func NewOperation(setCursor func(int), getItemFn func(index int) parser.Row, first, last int) *Operation {
 	return &Operation{
 		setCursor: setCursor,

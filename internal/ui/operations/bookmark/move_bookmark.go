@@ -1,7 +1,6 @@
 package bookmark
 
 import (
-	"fmt"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -162,8 +161,4 @@ func (m *MoveBookmarkOperation) RenderBlock(dl *render.DisplayContext, commit *j
 		tb.Styled(" "+string(m.direction), m.styles.dimmed)
 	}
 	tb.Done()
-}
-
-func (m *MoveBookmarkOperation) Name() string {
-	return fmt.Sprintf("move bookmark %s", strings.Join(m.bookmarkNames, ", "))
 }

@@ -48,8 +48,6 @@ func (o beforeMarkerOperation) RenderBlock(dl *render.DisplayContext, _ *jj.Comm
 	dl.Text(rect.Min.X, rect.Min.Y, 0).Write(o.content).Done()
 }
 
-func (o beforeMarkerOperation) Name() string { return "before.marker" }
-
 func TestDisplayContextRenderer_DetailsRendersBeforeElidedMarker(t *testing.T) {
 	f, err := os.Open("testdata/jj-log-with-elided.log")
 	require.NoError(t, err)

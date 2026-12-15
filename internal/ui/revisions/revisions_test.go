@@ -148,8 +148,6 @@ func (o embeddedClickOp) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ 
 	}
 }
 
-func (o embeddedClickOp) Name() string { return "embedded click" }
-
 func (o embeddedClickOp) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
 	if commit == nil || commit.GetChangeId() != o.targetChangeID || slot != operations.SlotAfter {
 		return 0

@@ -239,10 +239,6 @@ func (s *SetBookmarkOperation) chosen() *bookmarkCandidate {
 	return nil
 }
 
-func (s *SetBookmarkOperation) Name() string {
-	return "set bookmark"
-}
-
 func NewSetBookmarkOperation(context *context.MainContext, changeId string, initialValue string, logOrder []*jj.Commit) *SetBookmarkOperation {
 	t := textinput.New()
 	t.ShowSuggestions = true

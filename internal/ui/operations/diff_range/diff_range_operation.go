@@ -174,10 +174,6 @@ func (o *Operation) RenderBlock(dl *render.DisplayContext, commit *jj.Commit, _ 
 	tb.Done()
 }
 
-func (o *Operation) Name() string {
-	return "diff.range"
-}
-
 func New(context *appContext.MainContext, source *jj.Commit, current *jj.Commit) *Operation {
 	return &Operation{context: context, from: source, to: current, hasTo: !source.Equal(current)}
 }

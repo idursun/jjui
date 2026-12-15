@@ -167,10 +167,6 @@ func (a *Operation) refreshSelectedRevisionsCmd() tea.Cmd {
 	}
 }
 
-func (a *Operation) Name() string {
-	return "abandon"
-}
-
 func NewOperation(context *context.MainContext, selectedRevisions jj.SelectedRevisions, current *jj.Commit) *Operation {
 	selectionItems := make(map[string]selectionType, len(selectedRevisions.Revisions))
 	for _, revision := range selectedRevisions.Revisions {

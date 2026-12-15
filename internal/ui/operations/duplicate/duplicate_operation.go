@@ -171,10 +171,6 @@ func (r *Operation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ opera
 		Done()
 }
 
-func (r *Operation) Name() string {
-	return "duplicate"
-}
-
 func (r *Operation) targetArg() string {
 	if strings.TrimSpace(r.targetName) != "" {
 		return r.targetName

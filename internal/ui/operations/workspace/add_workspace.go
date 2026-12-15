@@ -97,10 +97,6 @@ func (o *AddWorkspaceOperation) BlockHeight(*jj.Commit, operations.Slot, int) in
 func (o *AddWorkspaceOperation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *AddWorkspaceOperation) Name() string {
-	return "add workspace"
-}
-
 func (o *AddWorkspaceOperation) viewContent() string {
 	dimmedStyle := theme.DefaultPalette.Get("revisions", "", "dimmed", false).Lipgloss().Inline(true)
 	textStyle := theme.DefaultPalette.Get("revisions", "", "text", false).Lipgloss().Inline(true)

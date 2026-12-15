@@ -11,6 +11,8 @@ import (
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
+	"github.com/idursun/jjui/internal/ui/operations/details"
+	"github.com/idursun/jjui/internal/ui/operations/duplicate"
 	"github.com/idursun/jjui/internal/ui/operations/rebase"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
@@ -37,21 +39,21 @@ func TestHandleIntent_RevisionsModeOpeners(t *testing.T) {
 
 	_, handled := model.HandleIntent(intents.OpenDetails{})
 	assert.True(t, handled, "open_details should be handled by revisions")
-	assert.Equal(t, "details", model.CurrentOperation().Name())
+	assert.IsType(t, &details.Operation{}, model.CurrentOperation())
 
 	model.Update(intents.RevisionsObjectRevision{})
-	assert.Equal(t, "normal", model.CurrentOperation().Name(), "leaving the change id closes details")
+	assert.IsType(t, &operations.Default{}, model.CurrentOperation(), "leaving the change id closes details")
 	model.updateGraphRows(labelled, "a", true)
 
 	_, handled = model.HandleIntent(intents.OpenRebase{})
 	assert.True(t, handled, "open_rebase should be handled by revisions")
-	assert.Equal(t, "rebase", model.CurrentOperation().Name())
+	assert.IsType(t, &rebase.Operation{}, model.CurrentOperation())
 
 	model.Update(intents.Cancel{})
 	model.updateGraphRows(labelled, "a", true)
 	_, handled = model.HandleIntent(intents.OpenDuplicate{})
 	assert.True(t, handled, "open_duplicate should be handled by revisions")
-	assert.Equal(t, "duplicate", model.CurrentOperation().Name())
+	assert.IsType(t, &duplicate.Operation{}, model.CurrentOperation())
 }
 
 func TestHandleIntent_OpenRebaseSeedsTrackedSelection(t *testing.T) {
@@ -97,7 +99,6 @@ func (o *confirmationTrackingOp) Scopes() []common.Scope {
 	return []common.Scope{{Name: "revisions.details.confirmation", Leak: common.LeakNone, Handler: o}}
 }
 func (o *confirmationTrackingOp) IsEditing() bool                                                 { return true }
-func (o *confirmationTrackingOp) Name() string                                                    { return "details" }
 func (o *confirmationTrackingOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 func (o *confirmationTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int                { return 0 }
 func (o *confirmationTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
@@ -137,7 +138,6 @@ func (o *applyTrackingOp) Scopes() []common.Scope {
 	return []common.Scope{{Name: "revisions.squash", Leak: common.LeakAll, Handler: o}}
 }
 func (o *applyTrackingOp) IsEditing() bool                                                 { return true }
-func (o *applyTrackingOp) Name() string                                                    { return "squash" }
 func (o *applyTrackingOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
 func (o *applyTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int                { return 0 }
 func (o *applyTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {

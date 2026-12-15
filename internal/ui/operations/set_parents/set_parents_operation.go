@@ -130,10 +130,6 @@ func (m *Model) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0 }
 
 func (m *Model) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {}
 
-func (m *Model) Name() string {
-	return "set parents"
-}
-
 func NewModel(ctx *context.MainContext, to *jj.Commit, current *jj.Commit) *Model {
 	output, err := ctx.RunCommandImmediate(jj.GetParents(to.GetChangeId()))
 	if err != nil {

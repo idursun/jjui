@@ -26,7 +26,6 @@ type blockOp struct {
 func (o blockOp) Init() tea.Cmd                                                   { return nil }
 func (o blockOp) Update(tea.Msg) tea.Cmd                                          { return nil }
 func (o blockOp) RenderInline(*render.TextBuilder, *jj.Commit, operations.Anchor) {}
-func (o blockOp) Name() string                                                    { return "block" }
 
 func (o blockOp) BlockHeight(commit *jj.Commit, slot operations.Slot, _ int) int {
 	if commit == nil || commit.GetChangeId() != o.target || slot != o.slot {

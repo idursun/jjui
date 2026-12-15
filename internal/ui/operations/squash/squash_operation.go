@@ -139,10 +139,6 @@ func (s *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0
 func (s *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (s *Operation) Name() string {
-	return "squash"
-}
-
 type Option func(*Operation)
 
 func WithFiles(files []jj.FileName) Option {

@@ -31,10 +31,6 @@ func (n *Default) BlockHeight(*jj.Commit, Slot, int) int { return 0 }
 
 func (n *Default) RenderBlock(*render.DisplayContext, *jj.Commit, Slot, layout.Rectangle) {}
 
-func (n *Default) Name() string {
-	return "normal"
-}
-
 func NewDefault() *Default {
 	return &Default{}
 }

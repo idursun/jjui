@@ -109,10 +109,6 @@ func (o *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0
 func (o *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *Operation) Name() string {
-	return "new.between"
-}
-
 func New(context *appContext.MainContext, insertAfter jj.SelectedRevisions, current *jj.Commit) *Operation {
 	return &Operation{context: context, insertAfter: insertAfter, current: current}
 }

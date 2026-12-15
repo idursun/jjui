@@ -248,13 +248,3 @@ func TestRenderIgnoresOtherPositions(t *testing.T) {
 	assert.Empty(t, test.RenderBlock(op, &jj.Commit{ChangeId: "after"}, operations.SlotBefore, 80))
 	assert.Empty(t, test.RenderBlock(op, &jj.Commit{ChangeId: "before"}, operations.SlotBefore, 80))
 }
-
-func TestName(t *testing.T) {
-	op := New(
-		test.NewTestContext(test.NewTestCommandRunner(t)),
-		jj.NewSelectedRevisions(),
-		nil,
-	)
-
-	assert.Equal(t, "new.between", op.Name())
-}

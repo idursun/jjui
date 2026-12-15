@@ -99,7 +99,3 @@ func (r *RemoveWorkspaceOperation) BlockHeight(commit *jj.Commit, slot operation
 func (r *RemoveWorkspaceOperation) RenderBlock(dl *render.DisplayContext, _ *jj.Commit, _ operations.Slot, rect layout.Rectangle) {
 	r.confirmation.ViewRect(dl, layout.Box{R: rect})
 }
-
-func (r *RemoveWorkspaceOperation) Name() string {
-	return "remove workspace"
-}

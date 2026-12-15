@@ -154,10 +154,6 @@ func (o *Operation) BlockHeight(*jj.Commit, operations.Slot, int) int { return 0
 func (o *Operation) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *Operation) Name() string {
-	return "absorb"
-}
-
 func NewOperation(ctx *context.MainContext, source *jj.Commit, current *jj.Commit) *Operation {
 	output, err := ctx.RunCommandImmediate(jj.AbsorbDefaultTargets(source.GetChangeId()))
 	var defaultIds []string

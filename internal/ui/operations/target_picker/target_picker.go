@@ -74,8 +74,6 @@ type TargetPickerCancelMsg struct{}
 func (m *Model) IsEditing() bool { return true }
 func (m *Model) IsOverlay() bool { return true }
 
-func (m *Model) Name() string { return "target_picker" }
-
 func (m *Model) Scopes() []common.Scope {
 	return []common.Scope{
 		{

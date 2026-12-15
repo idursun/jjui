@@ -130,7 +130,3 @@ func (r *RenameWorkspaceOperation) RenderSegment(tb *render.TextBuilder, s style
 	tb.Styled(before, s).Cursor(r.name.Cursor()).Styled(value, s).Styled("@"+after, s)
 	return true
 }
-
-func (r *RenameWorkspaceOperation) Name() string {
-	return "rename workspace"
-}

@@ -34,6 +34,7 @@ import (
 	"github.com/idursun/jjui/internal/ui/layout"
 	"github.com/idursun/jjui/internal/ui/operations"
 	"github.com/idursun/jjui/internal/ui/operations/details"
+	"github.com/idursun/jjui/internal/ui/operations/evolog"
 	"github.com/idursun/jjui/internal/ui/operations/target_picker"
 	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/internal/ui/revset"
@@ -1207,7 +1208,7 @@ func Test_Update_OperationScopedConfiguredActionOverridesBuiltInIntent(t *testin
 	_, model := newModelWithRevision(t, commandRunner)
 
 	model.Update(intents.OpenDetails{})
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details operation should be active")
 
 	cmd := model.Update(common.DispatchActionMsg{Action: "revisions.details.refresh"})
 	require.NotNil(t, cmd)
@@ -1283,7 +1284,7 @@ func Test_Update_DiffEscClosesDiffAndRestoresDetails(t *testing.T) {
 	_, model := newModelWithRevision(t, commandRunner)
 
 	model.Update(intents.OpenDetails{})
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details operation should be active")
 
 	model.Update(intents.DiffShow{Content: "diff content"})
 	require.NotNil(t, layerOf[*diff.Model](model), "diff should open over details")
@@ -1295,7 +1296,7 @@ func Test_Update_DiffEscClosesDiffAndRestoresDetails(t *testing.T) {
 
 	model.Update(closeMsg)
 	assert.Nil(t, layerOf[*diff.Model](model), "diff should close after esc")
-	assert.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details should remain active after closing diff")
+	assert.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details should remain active after closing diff")
 }
 
 func Test_Update_OpenTargetPickerWhileDiffActiveCreatesRootOverlay(t *testing.T) {
@@ -1578,7 +1579,7 @@ func Test_Update_ChangeIdKeysWorkTheFileList(t *testing.T) {
 	test.SimulateModel(model, model.revisions.Update(common.RefreshMsg{SelectedRevision: "child"}))
 
 	test.SimulateModel(model, test.Type("l"))
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "focusing the change id opens details")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "focusing the change id opens details")
 	assert.True(t, model.revisions.InNormalMode())
 
 	test.SimulateModel(model, test.Type("j "))
@@ -1596,7 +1597,7 @@ func Test_Update_ChangeIdKeysWorkTheFileList(t *testing.T) {
 	assert.True(t, model.revisions.InNormalMode(), "h leaves the files")
 
 	test.SimulateModel(model, test.Press(tea.KeyEsc))
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "esc on the change id closes details")
+	assert.IsType(t, &operations.Default{}, model.revisions.CurrentOperation(), "esc on the change id closes details")
 }
 
 func Test_Update_RefreshReloadsTheFilesUnderTheChangeId(t *testing.T) {
@@ -1649,7 +1650,7 @@ func Test_Update_LuaDetailsCloseJumpParentOpenDetailsSequencesActions(t *testing
 	require.Equal(t, "child", model.revisions.SelectedRevision().GetChangeId())
 
 	model.Update(intents.OpenDetails{})
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details operation should be active")
 
 	cmd := model.Update(common.RunLuaScriptMsg{Script: `
 		revisions.details.cancel()
@@ -1663,7 +1664,7 @@ func Test_Update_LuaDetailsCloseJumpParentOpenDetailsSequencesActions(t *testing
 	require.NotNil(t, model.revisions.SelectedRevision())
 	assert.Equal(t, "parent", model.revisions.SelectedRevision().GetChangeId())
 	assert.Equal(t, lua.LString("parent"), ctx.ScriptVM.GetGlobal("selection_after_jump"))
-	assert.Equal(t, "details", model.revisions.CurrentOperation().Name())
+	assert.IsType(t, &details.Operation{}, model.revisions.CurrentOperation())
 	assert.Empty(t, model.scriptRunners)
 }
 
@@ -1816,14 +1817,14 @@ func Test_Update_DetailsCloseClearsSelectedFiles(t *testing.T) {
 	ctx, model := newModelWithRevision(t, commandRunner)
 
 	test.SimulateModel(model, func() tea.Msg { return intents.OpenDetails{} })
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details operation should be active")
 
 	test.SimulateModel(model, func() tea.Msg { return intents.DetailsNavigate{Delta: 1} })
 	test.SimulateModel(model, test.Type("m"))
 	require.Len(t, ctx.Selection().Checked, 1, "details selection should be tracked before close")
 
 	test.SimulateModel(model, test.Press(tea.KeyEsc))
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "esc should close details")
+	assert.IsType(t, &operations.Default{}, model.revisions.CurrentOperation(), "esc should close details")
 	assert.Empty(t, ctx.Selection().Checked, "closing details should clear selected files from context")
 }
 
@@ -1848,7 +1849,7 @@ func Test_Update_DetailsEscClosesOperation(t *testing.T) {
 	assert.False(t, closeMsg.Applied, "plain esc should close without applied state")
 
 	model.Update(closeMsg)
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "default details esc should close details operation")
+	assert.IsType(t, &operations.Default{}, model.revisions.CurrentOperation(), "default details esc should close details operation")
 }
 
 func Test_Update_DetailsFilterUsesDefaultBindingsAndClearsBeforeClose(t *testing.T) {
@@ -1881,7 +1882,7 @@ func Test_Update_DetailsFilterUsesDefaultBindingsAndClearsBeforeClose(t *testing
 	cmd = model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	require.NotNil(t, cmd, "second esc should close details")
 	test.SimulateModel(model, cmd)
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name())
+	assert.IsType(t, &operations.Default{}, model.revisions.CurrentOperation())
 }
 
 func Test_Update_CommandErrorAfterClosingDetailsWithSelectedFiles_AllowsEscToDismissFlash(t *testing.T) {
@@ -1895,7 +1896,7 @@ func Test_Update_CommandErrorAfterClosingDetailsWithSelectedFiles_AllowsEscToDis
 	ctx, model := newModelWithRevision(t, commandRunner)
 
 	test.SimulateModel(model, func() tea.Msg { return intents.OpenDetails{} })
-	require.Equal(t, "details", model.revisions.CurrentOperation().Name(), "details operation should be active")
+	require.IsType(t, &details.Operation{}, model.revisions.CurrentOperation(), "details operation should be active")
 
 	test.SimulateModel(model, func() tea.Msg { return intents.DetailsNavigate{Delta: 1} })
 	test.SimulateModel(model, test.Type("m"))
@@ -1904,7 +1905,7 @@ func Test_Update_CommandErrorAfterClosingDetailsWithSelectedFiles_AllowsEscToDis
 	model.Update(common.CloseViewMsg{})
 	model.Update(common.CommandCompletedMsg{Err: errors.New("split failed")})
 
-	assert.Equal(t, "normal", model.revisions.CurrentOperation().Name(), "closing details should return to revisions")
+	assert.IsType(t, &operations.Default{}, model.revisions.CurrentOperation(), "closing details should return to revisions")
 	assert.True(t, model.flash.Any(), "command failure should surface as a flash message")
 	assert.Empty(t, ctx.Selection().Checked, "selected files should be cleared when leaving details")
 
@@ -2312,7 +2313,7 @@ func Test_Update_QuitFromEvolog(t *testing.T) {
 	defer commandRunner.Verify()
 	_, model := newModelWithRevision(t, commandRunner)
 	test.SimulateModel(model, model.Update(tea.KeyPressMsg{Text: "v", Code: 'v'}))
-	require.Equal(t, "evolog", model.revisions.CurrentOperation().Name())
+	require.IsType(t, &evolog.Operation{}, model.revisions.CurrentOperation())
 
 	assert.True(t, quits(model.Update(tea.KeyPressMsg{Text: "q", Code: 'q'})))
 }

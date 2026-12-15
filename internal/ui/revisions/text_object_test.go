@@ -745,7 +745,7 @@ func TestModel_OpenDetailsFocusesTheChangeId(t *testing.T) {
 	test.SimulateModel(model, func() tea.Msg { return intents.OpenDetails{} })
 
 	assert.Equal(t, textObjectChangeId, model.focusedTextObject().Kind)
-	assert.Equal(t, "details", model.CurrentOperation().Name())
+	assert.IsType(t, &details.Operation{}, model.CurrentOperation())
 }
 
 func TestModel_ObjectScopeSitsBeforeRevisionsOffTheNode(t *testing.T) {
