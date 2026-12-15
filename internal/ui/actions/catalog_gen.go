@@ -959,7 +959,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeRevsetWorkspaces:
 		switch action {
 		case keybindings.Action("revset.workspaces.cancel"):
-			return intents.RevsetWorkspacesExit{}, true
+			return intents.RevsetWorkspacesCancel{}, true
 		}
 	case ScopeStatusInput:
 		switch action {

@@ -97,3 +97,34 @@ func Test_WorkspacesView_SingleWorkspaceKeepsTheLog(t *testing.T) {
 	h.WaitText("main work")
 	h.WaitNoText("working_copies()")
 }
+
+// Esc returns to the revision the view was opened from, even after moving to
+// another workspace.
+func Test_WorkspacesView_EscReturnsToTheOrigin(t *testing.T) {
+	t.Parallel()
+	h := NewHarness(t)
+	h.repo.JJ("describe", "-m", "main work")
+	h.repo.JJ("new", "-m", "default top")
+	h.repo.JJ("workspace", "add", "--name", "side", "-r", "root()", filepath.Join(t.TempDir(), "side"))
+	h.Start("main work")
+	h.Key("j")
+	h.Key("w")
+	h.WaitNoText("main work")
+	h.WaitText("side@")
+	h.Key("j")
+	h.Key("Escape")
+	h.WaitText("main work")
+	h.WaitNoText("working_copies()")
+	h.Key("B")
+	h.Text("here")
+	h.WaitText("here")
+	h.Key("Enter")
+	waitFor(t, h.ctx, func() (bool, error) {
+		return bookmarkExists(t, h.Repo(), h.Env(), "here"), nil
+	})
+	out := runCommand(t, h.Repo(), h.Env(), "jj", "log", "-r", "here", "--no-graph", "-T", "description")
+	if !strings.Contains(out, "main work") {
+		t.Fatalf("esc left the cursor on %q, want the revision the view was opened from", out)
+	}
+	h.Quit()
+}

@@ -49,10 +49,15 @@ type RevsetWorkspaces struct{}
 
 func (RevsetWorkspaces) isIntent() {}
 
-//jjui:bind scope=revset.workspaces action=cancel
+// RevsetWorkspacesExit closes the workspaces view and leaves the cursor alone.
 type RevsetWorkspacesExit struct{}
 
 func (RevsetWorkspacesExit) isIntent() {}
+
+//jjui:bind scope=revset.workspaces action=cancel
+type RevsetWorkspacesCancel struct{}
+
+func (RevsetWorkspacesCancel) isIntent() {}
 
 //jjui:bind scope=revset.bookmarks action=next_remote set=Delta:1
 //jjui:bind scope=revset.bookmarks action=prev_remote set=Delta:-1

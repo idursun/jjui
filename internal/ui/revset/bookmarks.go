@@ -265,13 +265,12 @@ func (v *bookmarksView) closeFilter() {
 
 func (m *Model) handleBookmarksIntent(intent intents.Intent) (tea.Cmd, bool) {
 	if intent, ok := intent.(intents.RevsetBookmarks); ok {
-		restore := m.context.CurrentRevset
-		selected, _ := m.context.Selection().Highlighted.(common.SelectedRevision)
-		origin := selected.ChangeId
+		selected := m.highlighted()
+		restore, origin := m.context.CurrentRevset, selected.ChangeId
 		if m.bookmarks != nil {
 			restore, origin = m.bookmarks.restore, m.bookmarks.origin
 		} else if m.workspaces != nil {
-			restore = m.workspaces.restore
+			restore, origin = m.workspaces.restore, m.workspaces.origin
 		}
 		m.workspaces = nil
 		m.restore = ""

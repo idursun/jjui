@@ -18,6 +18,7 @@ var scopeWorkspaces = bindings.ScopeName(actions.ScopeRevset + ".workspaces")
 // another revset is set.
 type workspacesView struct {
 	restore string
+	origin  string // the revision esc returns to
 }
 
 // InsertWorkspacesScopes places the workspaces view's keys before the
@@ -33,15 +34,15 @@ func (m *Model) InsertWorkspacesScopes(content []common.Scope) []common.Scope {
 func (m *Model) handleWorkspacesIntent(intent intents.Intent) (tea.Cmd, bool) {
 	switch intent.(type) {
 	case intents.RevsetWorkspaces:
-		restore := m.context.CurrentRevset
+		restore, origin := m.context.CurrentRevset, m.highlighted().ChangeId
 		if m.workspaces != nil {
-			restore = m.workspaces.restore
+			restore, origin = m.workspaces.restore, m.workspaces.origin
 		} else if m.bookmarks != nil {
-			restore = m.bookmarks.restore
+			restore, origin = m.bookmarks.restore, m.bookmarks.origin
 		}
 		m.bookmarks = nil
 		m.restore = ""
-		m.workspaces = &workspacesView{restore: restore}
+		m.workspaces = &workspacesView{restore: restore, origin: origin}
 		return common.UpdateRevSet(workspacesRevset), true
 	case intents.RevsetWorkspacesExit:
 		if m.workspaces == nil {
@@ -50,6 +51,13 @@ func (m *Model) handleWorkspacesIntent(intent intents.Intent) (tea.Cmd, bool) {
 		restore := m.workspaces.restore
 		m.workspaces = nil
 		return tea.Batch(common.UpdateRevSet(restore), intents.Invoke(intents.RevisionsObjectNode{})), true
+	case intents.RevsetWorkspacesCancel:
+		if m.workspaces == nil {
+			return nil, true
+		}
+		v := m.workspaces
+		m.workspaces = nil
+		return tea.Sequence(intents.Invoke(intents.RevisionsObjectNode{}), common.UpdateRevSet(v.restore), common.RefreshAndSelect(v.origin)), true
 	}
 	return nil, false
 }

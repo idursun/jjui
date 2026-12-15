@@ -549,3 +549,9 @@ func (m *Model) applyCompletion(input string, item CompletionItem) string {
 	}
 	return input[:item.ReplaceStart] + insertText
 }
+
+// highlighted is the revision under the cursor, empty when it is not on one.
+func (m *Model) highlighted() common.SelectedRevision {
+	selected, _ := m.context.Selection().Highlighted.(common.SelectedRevision)
+	return selected
+}
