@@ -22,6 +22,11 @@ type updateOpLogMsg struct {
 	Rows []row
 }
 
+type opLogParentMsg struct {
+	from   string
+	parent string
+}
+
 type OpLogClickedMsg struct {
 	Index int
 }
@@ -113,6 +118,9 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	case updateOpLogMsg:
 		m.rows = msg.Rows
 		return nil
+	case opLogParentMsg:
+		m.moveToParent(msg)
+		return nil
 	case OpLogClickedMsg:
 		if msg.Index >= 0 && msg.Index < len(m.rows) {
 			m.cursor = msg.Index
@@ -140,6 +148,8 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return m.restore(intent), true
 	case intents.OpLogRevert:
 		return m.revert(intent), true
+	case intents.OpLogJumpToParent:
+		return m.jumpToParent(), true
 	case intents.QuickSearchCycle:
 		offset := 1
 		if intent.Reverse {
@@ -183,6 +193,36 @@ func (m *Model) navigate(delta int, page bool) tea.Cmd {
 
 	m.SetCursor(newCursor)
 	return nil
+}
+
+func (m *Model) jumpToParent() tea.Cmd {
+	if len(m.rows) == 0 {
+		return nil
+	}
+	from := m.rows[m.cursor].OperationId
+	ctx := m.context
+	return func() tea.Msg {
+		output, err := ctx.RunCommandImmediate(jj.OpParents(from))
+		if err != nil {
+			return nil
+		}
+		parent, _, _ := strings.Cut(strings.TrimSpace(string(output)), "\n")
+		return opLogParentMsg{from: from, parent: parent}
+	}
+}
+
+// moveToParent matches by prefix because rows show ids as the op log template
+// shortens them.
+func (m *Model) moveToParent(msg opLogParentMsg) {
+	if msg.parent == "" || len(m.rows) == 0 || m.rows[m.cursor].OperationId != msg.from {
+		return
+	}
+	for i, r := range m.rows {
+		if r.OperationId != "" && strings.HasPrefix(msg.parent, r.OperationId) {
+			m.SetCursor(i)
+			return
+		}
+	}
 }
 
 func (m *Model) Selection() common.SelectionSnapshot {

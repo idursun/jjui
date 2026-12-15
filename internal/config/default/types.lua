@@ -235,6 +235,7 @@ function wait_refresh() end
 ---@field quick_search jjui.oplog.quick_search
 ---@field cancel fun()
 ---@field diff fun()
+---@field jump_to_parent fun()
 ---@field move_down fun()
 ---@field move_up fun()
 ---@field open_quick_search fun()

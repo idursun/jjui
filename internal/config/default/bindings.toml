@@ -345,6 +345,7 @@ bindings = [
     { key = ["down", "j"], action = "oplog.move_down", scope = "oplog", desc = "down" },
     { key = "pgup", action = "oplog.page_up", scope = "oplog", desc = "pgup" },
     { key = "pgdown", action = "oplog.page_down", scope = "oplog", desc = "pgdown" },
+    { key = "shift+j", action = "oplog.jump_to_parent", scope = "oplog", desc = "jump to parent" },
     { key = "d", action = "oplog.diff", scope = "oplog", desc = "diff" },
     { key = "r", action = "oplog.restore", scope = "oplog", desc = "restore" },
     { key = "shift+r", action = "oplog.revert", scope = "oplog", desc = "revert" },

@@ -110,6 +110,7 @@ var builtInActionScopes = map[string][]string{
 	"input.cancel":                                  {"input"},
 	"oplog.cancel":                                  {"oplog"},
 	"oplog.diff":                                    {"oplog"},
+	"oplog.jump_to_parent":                          {"oplog"},
 	"oplog.move_down":                               {"oplog"},
 	"oplog.move_up":                                 {"oplog"},
 	"oplog.open_quick_search":                       {"oplog"},

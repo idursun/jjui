@@ -522,6 +522,11 @@ func OpLogLabelled(limit int) CommandArgs {
 	return args
 }
 
+// OpParents prints the full ids of the operation's parents, one per line.
+func OpParents(operationId string) CommandArgs {
+	return []string{"op", "log", "--at-op", operationId, "--color", "never", "--quiet", "--ignore-working-copy", "--no-graph", "--limit", "1", "--template", `parents.map(|p| p.id() ++ "\n").join("")`}
+}
+
 func OpShow(operationId string) CommandArgs {
 	return []string{"op", "show", operationId, "--color", "always", "--ignore-working-copy"}
 }

@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/idursun/jjui/internal/jj"
 	"github.com/idursun/jjui/internal/screen"
 	"github.com/idursun/jjui/internal/ui/actions"
 	"github.com/idursun/jjui/internal/ui/bindings"
@@ -110,4 +111,31 @@ func TestViewRect_ClipsLinesToTheBox(t *testing.T) {
 	out := ansi.Strip(test.RenderDisplay(dl, 20, 1))
 
 	assert.Equal(t, "abcdefghij", strings.TrimRight(out, " "))
+}
+
+func TestOpLogJumpToParent_MovesToFirstParent(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.OpParents("op1")).SetOutput([]byte("op3aaaa\nop2aaaa\n"))
+	defer commandRunner.Verify()
+
+	m := New(test.NewTestContext(commandRunner))
+	m.rows = []row{{OperationId: "op1"}, {OperationId: "op2"}, {OperationId: "op3"}}
+
+	test.SimulateModel(m, m.Update(intents.OpLogJumpToParent{}))
+
+	assert.Equal(t, 2, m.cursor)
+}
+
+func TestOpLogJumpToParent_StaysWhenParentNotLoaded(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	commandRunner.Expect(jj.OpParents("op2")).SetOutput([]byte("op9aaaa\n"))
+	defer commandRunner.Verify()
+
+	m := New(test.NewTestContext(commandRunner))
+	m.rows = []row{{OperationId: "op1"}, {OperationId: "op2"}}
+	m.cursor = 1
+
+	test.SimulateModel(m, m.Update(intents.OpLogJumpToParent{}))
+
+	assert.Equal(t, 1, m.cursor)
 }

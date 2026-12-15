@@ -42,6 +42,11 @@ type OpLogRevert struct {
 
 func (OpLogRevert) isIntent() {}
 
+//jjui:bind scope=oplog action=jump_to_parent
+type OpLogJumpToParent struct{}
+
+func (OpLogJumpToParent) isIntent() {}
+
 //jjui:bind scope=oplog.quick_search action=clear
 //jjui:bind scope=oplog.quick_search action=cancel
 type OpLogQuickSearchClear struct{}

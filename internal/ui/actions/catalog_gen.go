@@ -316,6 +316,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.OpLogClose{}, true
 		case keybindings.Action("oplog.diff"):
 			return intents.OpLogShowDiff{}, true
+		case keybindings.Action("oplog.jump_to_parent"):
+			return intents.OpLogJumpToParent{}, true
 		case keybindings.Action("oplog.move_down"):
 			return intents.OpLogNavigate{Delta: 1}, true
 		case keybindings.Action("oplog.move_up"):
