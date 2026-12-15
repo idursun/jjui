@@ -174,7 +174,7 @@ func TestTabs_WrapUsingExpandedWidth(t *testing.T) {
 func TestTargetPickerUnavailableWithoutArgs(t *testing.T) {
 	model := NewWithContext(nil, "diff", nil)
 
-	cmd := model.Update(intents.DiffOpenTargetPicker{})
+	cmd := model.Update(intents.DiffOpenFilePicker{})
 	require.NotNil(t, cmd)
 	msg, ok := cmd().(intents.AddMessage)
 	require.True(t, ok)
@@ -194,7 +194,7 @@ func TestTargetPickerLoadsSummaryFiles(t *testing.T) {
 	require.True(t, ok)
 	require.Nil(t, model.Update(summaryMsg))
 
-	openCmd := model.Update(intents.DiffOpenTargetPicker{})
+	openCmd := model.Update(intents.DiffOpenFilePicker{})
 	require.NotNil(t, openCmd)
 	openMsg, ok := openCmd().(common.OpenTargetPickerMsg)
 	require.True(t, ok)
@@ -268,7 +268,7 @@ func TestTargetPickerSelectedFileLoadsDiffAndKeepsOriginalArgs(t *testing.T) {
 	assert.Equal(t, []string(args), model.originalArgs)
 	assert.Equal(t, "dir/a b.go", model.currentFile.Path())
 
-	summaryCmd := model.Update(intents.DiffOpenTargetPicker{})
+	summaryCmd := model.Update(intents.DiffOpenFilePicker{})
 	require.NotNil(t, summaryCmd)
 	_, ok = summaryCmd().(common.OpenTargetPickerMsg)
 	require.True(t, ok)

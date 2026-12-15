@@ -426,7 +426,7 @@ func TestTargetPickerListsChangedFilesAndSelectsOne(t *testing.T) {
 		},
 	}
 
-	cmd, handled := model.HandleIntent(intents.CommentOpenTargetPicker{})
+	cmd, handled := model.HandleIntent(intents.CommentOpenFilePicker{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(common.OpenTargetPickerMsg)
@@ -448,7 +448,7 @@ func TestCommentPickerListsModelCommentsWithDistinctTargets(t *testing.T) {
 	model.addComment(Comment{ChangeID: first.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Text: "same note"})
 	model.addComment(Comment{ChangeID: second.ChangeId, File: "a.go", NewLines: lineRange{Start: 3, End: 3}, Text: "same note"})
 
-	cmd, handled := model.HandleIntent(intents.CommentOpenPicker{})
+	cmd, handled := model.HandleIntent(intents.CommentOpenCommentPicker{})
 	require.True(t, handled)
 	require.NotNil(t, cmd)
 	message, ok := cmd().(common.OpenTargetPickerMsg)

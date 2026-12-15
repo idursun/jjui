@@ -237,7 +237,7 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		m.currentFile = jj.FileName{}
 		return m.Init(), true
 
-	case intents.DiffOpenTargetPicker:
+	case intents.DiffOpenFilePicker:
 		return m.openTargetPicker(), true
 
 	case intents.DiffFileNavigate:
@@ -350,7 +350,7 @@ func (m *Model) SetContent(content string) {
 
 func (m *Model) Update(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
-	case intents.DiffScroll, intents.DiffToggleWrap, intents.DiffShow, intents.DiffOpenTargetPicker, intents.DiffFileNavigate, intents.DiffScrollHorizontal:
+	case intents.DiffScroll, intents.DiffToggleWrap, intents.DiffShow, intents.DiffOpenFilePicker, intents.DiffFileNavigate, intents.DiffScrollHorizontal:
 		cmd, _ := m.HandleIntent(msg.(intents.Intent))
 		return cmd
 

@@ -55,10 +55,10 @@ type DiffShow struct {
 
 func (DiffShow) isIntent() {}
 
-//jjui:bind scope=diff action=target_picker
-type DiffOpenTargetPicker struct{}
+//jjui:bind scope=diff action=file_picker
+type DiffOpenFilePicker struct{}
 
-func (DiffOpenTargetPicker) isIntent() {}
+func (DiffOpenFilePicker) isIntent() {}
 
 //jjui:bind scope=diff action=prev_file set=Delta:-1
 //jjui:bind scope=diff action=next_file set=Delta:1

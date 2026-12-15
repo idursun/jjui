@@ -203,9 +203,9 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 		return nil, true
 	case intents.CommentFileNavigate:
 		return m.navigateFile(intent.Delta), true
-	case intents.CommentOpenTargetPicker:
+	case intents.CommentOpenFilePicker:
 		return m.openTargetPicker(), true
-	case intents.CommentOpenPicker:
+	case intents.CommentOpenCommentPicker:
 		return m.openCommentPicker(), true
 	case intents.CommentNavigateParent:
 		return m.navigateRevision(revisionParent), true

@@ -84,7 +84,7 @@ func TestBuildFromBindings_SameActionDifferentArgsRemainActive(t *testing.T) {
 	bindings := []config.BindingConfig{
 		{Action: "revisions.rebase.set_source", Scope: "revisions.rebase", Key: config.StringList{"r"}, Desc: "source: revision", Args: map[string]any{"source": "revision"}},
 		{Action: "revisions.rebase.set_source", Scope: "revisions.rebase", Key: config.StringList{"shift+b"}, Desc: "source: branch", Args: map[string]any{"source": "branch"}},
-		{Action: "revisions.rebase.set_source", Scope: "revisions.rebase", Key: config.StringList{"s"}, Desc: "source: descendants", Args: map[string]any{"source": "source"}},
+		{Action: "revisions.rebase.set_source", Scope: "revisions.rebase", Key: config.StringList{"s"}, Desc: "source: descendants", Args: map[string]any{"source": "descendants"}},
 	}
 
 	entries := buildFromBindings("revisions.rebase", bindings, nil)

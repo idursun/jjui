@@ -111,7 +111,7 @@ func (GoToBottom) isIntent() {}
 //jjui:bind scope=revisions action=page_up set=Delta:-1,IsPage:true
 //jjui:bind scope=revisions action=page_down set=Delta:1,IsPage:true
 //jjui:bind scope=revisions action=jump_to_parent set=Target:TargetParent when="revisions.has_selection && revisions.has_parent"
-//jjui:bind scope=revisions action=jump_to_children set=Target:TargetChild when="revisions.has_revision"
+//jjui:bind scope=revisions action=jump_to_child set=Target:TargetChild when="revisions.has_revision"
 //jjui:bind scope=revisions action=jump_to_working_copy set=Target:TargetWorkingCopy
 type Navigate struct {
 	Delta       int              // +N down, -N up

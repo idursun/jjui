@@ -114,10 +114,14 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.Cancel{}, true
 		case keybindings.Action("comment.clear"):
 			return intents.CommentClear{}, true
+		case keybindings.Action("comment.comment_picker"):
+			return intents.CommentOpenCommentPicker{}, true
 		case keybindings.Action("comment.copy"):
 			return intents.CommentCopy{}, true
 		case keybindings.Action("comment.delete"):
 			return intents.CommentDelete{}, true
+		case keybindings.Action("comment.file_picker"):
+			return intents.CommentOpenFilePicker{}, true
 		case keybindings.Action("comment.go_to_bottom"):
 			return intents.CommentMoveBoundary{Last: true}, true
 		case keybindings.Action("comment.go_to_top"):
@@ -126,7 +130,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.CommentMove{Delta: 1, HalfPage: true}, true
 		case keybindings.Action("comment.half_page_up"):
 			return intents.CommentMove{Delta: -1, HalfPage: true}, true
-		case keybindings.Action("comment.jump_to_children"):
+		case keybindings.Action("comment.jump_to_child"):
 			return intents.CommentNavigateChild{}, true
 		case keybindings.Action("comment.jump_to_parent"):
 			return intents.CommentNavigateParent{}, true
@@ -142,8 +146,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.CommentMove{Delta: 1, Page: true}, true
 		case keybindings.Action("comment.page_up"):
 			return intents.CommentMove{Delta: -1, Page: true}, true
-		case keybindings.Action("comment.picker"):
-			return intents.CommentOpenPicker{}, true
 		case keybindings.Action("comment.prev_file"):
 			return intents.CommentFileNavigate{Delta: -1}, true
 		case keybindings.Action("comment.right"):
@@ -152,8 +154,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.CommentMove{Delta: 1, Select: true}, true
 		case keybindings.Action("comment.select_up"):
 			return intents.CommentMove{Delta: -1, Select: true}, true
-		case keybindings.Action("comment.target_picker"):
-			return intents.CommentOpenTargetPicker{}, true
 		case keybindings.Action("comment.toggle_presentation"):
 			return intents.CommentTogglePresentation{}, true
 		case keybindings.Action("comment.toggle_wrap"):
@@ -181,6 +181,8 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		switch action {
 		case keybindings.Action("diff.cancel"):
 			return intents.Cancel{}, true
+		case keybindings.Action("diff.file_picker"):
+			return intents.DiffOpenFilePicker{}, true
 		case keybindings.Action("diff.go_to_bottom"):
 			return intents.DiffScroll{Kind: intents.DiffMoveBottom}, true
 		case keybindings.Action("diff.go_to_top"):
@@ -207,8 +209,6 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.DiffScroll{Kind: intents.DiffScrollUp}, true
 		case keybindings.Action("diff.show"):
 			return intents.DiffShow{Content: actionargs.StringArg(args, "content", "")}, true
-		case keybindings.Action("diff.target_picker"):
-			return intents.DiffOpenTargetPicker{}, true
 		case keybindings.Action("diff.toggle_wrap"):
 			return intents.DiffToggleWrap{}, true
 		}
@@ -390,7 +390,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 			return intents.GoToBottom{}, true
 		case keybindings.Action("revisions.go_to_top"):
 			return intents.GoToTop{}, true
-		case keybindings.Action("revisions.jump_to_children"):
+		case keybindings.Action("revisions.jump_to_child"):
 			return intents.Navigate{Target: intents.TargetChild}, true
 		case keybindings.Action("revisions.jump_to_parent"):
 			return intents.Navigate{Target: intents.TargetParent}, true
@@ -1118,7 +1118,7 @@ func enumArgRebaseSource(args map[string]any, name string) intents.RebaseSource 
 		return intents.RebaseSourceRevision
 	case "branch":
 		return intents.RebaseSourceBranch
-	case "source":
+	case "descendants":
 		return intents.RebaseSourceDescendants
 	default:
 		return zero

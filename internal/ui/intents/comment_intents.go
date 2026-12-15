@@ -50,22 +50,22 @@ type CommentFileNavigate struct {
 
 func (CommentFileNavigate) isIntent() {}
 
-//jjui:bind scope=comment action=target_picker
-type CommentOpenTargetPicker struct{}
+//jjui:bind scope=comment action=file_picker
+type CommentOpenFilePicker struct{}
 
-func (CommentOpenTargetPicker) isIntent() {}
+func (CommentOpenFilePicker) isIntent() {}
 
-//jjui:bind scope=comment action=picker
-type CommentOpenPicker struct{}
+//jjui:bind scope=comment action=comment_picker
+type CommentOpenCommentPicker struct{}
 
-func (CommentOpenPicker) isIntent() {}
+func (CommentOpenCommentPicker) isIntent() {}
 
 //jjui:bind scope=comment action=jump_to_parent when="comment.can_navigate_revisions"
 type CommentNavigateParent struct{}
 
 func (CommentNavigateParent) isIntent() {}
 
-//jjui:bind scope=comment action=jump_to_children when="comment.can_navigate_revisions"
+//jjui:bind scope=comment action=jump_to_child when="comment.can_navigate_revisions"
 type CommentNavigateChild struct{}
 
 func (CommentNavigateChild) isIntent() {}

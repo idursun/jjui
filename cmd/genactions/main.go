@@ -1073,8 +1073,6 @@ func enumLiteral(typeName, constName string) string {
 	switch suffix {
 	case "Destination":
 		return "onto"
-	case "Descendants":
-		return "source"
 	}
 	var out []rune
 	for i, r := range suffix {
