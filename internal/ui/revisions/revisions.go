@@ -836,7 +836,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			if idx := m.selectRevisionExact(reloadState.selectedRevision); idx != -1 {
 				targetCursor = idx
 			} else if m.hasMore {
-				m.pendingSeek = m.seekRevision(reloadState.selectedRevision)
+				m.pendingSeek = m.seekRevisions([]string{reloadState.selectedRevision})
 			}
 		}
 		if bookmark != nil && m.hasMore {
@@ -1399,19 +1399,29 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	}
 
 	if intent.ChangeID != "" {
-		revision := intent.ChangeID
-		if m.selectRevisionExact(revision) == -1 {
-			revision = m.resolveNavigationRevision(revision)
+		idx := m.selectRevisionExact(intent.ChangeID)
+		if idx != -1 {
+			m.SetCursor(idx)
+			return nil
 		}
+
+		revisions := []string{intent.ChangeID}
+
+		if output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(intent.ChangeID)); err == nil {
+			for _, candidate := range strings.SplitN(string(output), ";", 2) {
+				revisions = append(revisions, strings.TrimSpace(candidate))
+			}
+		}
+
 		m.ensureCursorView = ensureView
-		return m.selectOrSeek(revision, allowStream)
+		return m.selectOrSeek(revisions, allowStream)
 	}
 
 	switch intent.Target {
 	case intents.TargetParent:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetParent(m.SelectedRevisions()))
 		m.ensureCursorView = ensureView
-		return m.selectOrSeek(string(immediate), allowStream)
+		return m.selectOrSeek([]string{string(immediate)}, allowStream)
 	case intents.TargetWorkingCopy:
 		if idx := m.selectRevisionExact("@"); idx != -1 {
 			m.SetCursor(idx)
@@ -1764,25 +1774,27 @@ func (m *Model) seekBookmark(bookmark *textObject, fallback func(more bool) (tea
 }
 
 // selectOrSeek moves the cursor to revision, or keeps streaming rows until it shows up.
-func (m *Model) selectOrSeek(revision string, allowStream bool) tea.Cmd {
-	if revision == "" {
+func (m *Model) selectOrSeek(revisions []string, allowStream bool) tea.Cmd {
+	if len(revisions) == 0 {
 		return nil
 	}
 
 	if allowStream {
-		return m.seekRow(m.seekRevision(revision))
+		return m.seekRow(m.seekRevisions(revisions))
 	} else {
-		cmd, _ := m.seekRevision(revision)(false)
+		cmd, _ := m.seekRevisions(revisions)(false)
 		return cmd
 	}
 
 }
 
-func (m *Model) seekRevision(revision string) func(more bool) (tea.Cmd, bool) {
+func (m *Model) seekRevisions(revisions []string) func(more bool) (tea.Cmd, bool) {
 	return func(more bool) (tea.Cmd, bool) {
-		if idx := m.selectRevisionExact(revision); idx != -1 {
-			m.SetCursor(idx)
-			return nil, true
+		for _, revision := range revisions {
+			if idx := m.selectRevisionExact(revision); idx != -1 {
+				m.SetCursor(idx)
+				return nil, true
+			}
 		}
 		return nil, !more
 	}
