@@ -493,8 +493,8 @@ func (s *Operation) QueryState(name string) (any, bool) {
 	return nil, false
 }
 
-func (s *Operation) Name() string {
-	return "details"
+func (s *Operation) StateScope() string {
+	return actions.ScopeDetails
 }
 
 func (s *Operation) getSelectedFiles(allowVirtualSelection bool) []jj.FileName {

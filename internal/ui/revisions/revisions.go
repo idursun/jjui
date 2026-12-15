@@ -259,8 +259,8 @@ func (m *Model) QueryState(name string) (any, bool) {
 		return nil, false
 	}
 	query := func(model any) (any, bool) {
-		named, ok := model.(interface{ Name() string })
-		if !ok || named.Name() != module {
+		owner, ok := model.(interface{ StateScope() string })
+		if !ok || owner.StateScope() != "revisions."+module {
 			return nil, false
 		}
 		provider, ok := model.(common.StateProvider)

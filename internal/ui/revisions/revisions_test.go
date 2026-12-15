@@ -96,7 +96,7 @@ func (o *viewRectTrackingOp) BlockHeight(*jj.Commit, operations.Slot, int) int  
 func (o *viewRectTrackingOp) RenderBlock(*render.DisplayContext, *jj.Commit, operations.Slot, layout.Rectangle) {
 }
 
-func (o *viewRectTrackingOp) Name() string { return o.name }
+func (o *viewRectTrackingOp) StateScope() string { return "revisions." + o.name }
 
 func (o *viewRectTrackingOp) QueryState(name string) (any, bool) {
 	value, ok := o.state[name]

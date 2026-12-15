@@ -98,8 +98,8 @@ func (o *Operation) inputHeight(width int) int {
 	return o.measuredHeight
 }
 
-func (o *Operation) Name() string {
-	return "inline_describe"
+func (o *Operation) StateScope() string {
+	return actions.ScopeInlineDescribe
 }
 
 func (o *Operation) Update(msg tea.Msg) tea.Cmd {
