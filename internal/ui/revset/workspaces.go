@@ -50,14 +50,14 @@ func (m *Model) handleWorkspacesIntent(intent intents.Intent) (tea.Cmd, bool) {
 		}
 		restore := m.workspaces.restore
 		m.workspaces = nil
-		return tea.Batch(common.UpdateRevSet(restore), intents.Invoke(intents.RevisionsObjectNode{})), true
+		return tea.Batch(common.UpdateRevSet(restore), intents.Invoke(intents.RevisionsObjectRevision{})), true
 	case intents.RevsetWorkspacesCancel:
 		if m.workspaces == nil {
 			return nil, true
 		}
 		v := m.workspaces
 		m.workspaces = nil
-		return tea.Sequence(intents.Invoke(intents.RevisionsObjectNode{}), common.UpdateRevSet(v.restore), common.RefreshAndSelect(v.origin)), true
+		return tea.Sequence(intents.Invoke(intents.RevisionsObjectRevision{}), common.UpdateRevSet(v.restore), common.RefreshAndSelect(v.origin)), true
 	}
 	return nil, false
 }

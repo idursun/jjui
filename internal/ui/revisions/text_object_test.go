@@ -103,7 +103,7 @@ func TestModel_ObjectFocusIsStickyAcrossRowsAndSetsScope(t *testing.T) {
 	model.cursor = 0
 	assert.Equal(t, textObjectBookmark, model.focusedTextObject().Kind, "focus returns to the bookmark")
 
-	model.Update(intents.RevisionsObjectNode{})
+	model.Update(intents.RevisionsObjectRevision{})
 	assert.Equal(t, textObjectNode, model.focusedTextObject().Kind)
 }
 
@@ -764,7 +764,7 @@ func TestModel_ObjectScopeSitsBeforeRevisionsOffTheNode(t *testing.T) {
 	got := names()
 	assert.Equal(t, []string{"revisions.bookmark", "revisions.object", "revisions"}, got[:3])
 
-	model.Update(intents.RevisionsObjectNode{})
+	model.Update(intents.RevisionsObjectRevision{})
 	assert.NotContains(t, names(), "revisions.object")
 }
 

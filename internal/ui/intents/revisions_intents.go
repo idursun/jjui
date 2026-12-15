@@ -259,9 +259,9 @@ func (RevisionsObjectFocus) isIntent() {}
 
 //jjui:bind scope=revisions action=object_revision when="revisions.has_revision"
 //jjui:bind scope=revisions.change_id action=cancel when="revisions.has_revision"
-type RevisionsObjectNode struct{}
+type RevisionsObjectRevision struct{}
 
-func (RevisionsObjectNode) isIntent() {}
+func (RevisionsObjectRevision) isIntent() {}
 
 //jjui:bind scope=revisions.bookmark action=rename
 type FocusedBookmarkRename struct{}

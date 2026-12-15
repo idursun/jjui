@@ -1037,7 +1037,7 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			return op.HandleIntent(intent)
 		}
 		return nil, true
-	case intents.RevisionsObjectNode:
+	case intents.RevisionsObjectRevision:
 		m.focusedObjectKind, m.focusedObjectIndex = textObjectNode, 0
 		return m.syncDetails(), true
 	case intents.FocusedWorkspaceRename:

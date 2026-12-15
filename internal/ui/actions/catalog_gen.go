@@ -411,7 +411,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.object_prev"):
 			return intents.RevisionsObjectFocus{Delta: -1}, true
 		case keybindings.Action("revisions.object_revision"):
-			return intents.RevisionsObjectNode{}, true
+			return intents.RevisionsObjectRevision{}, true
 		case keybindings.Action("revisions.open_abandon"):
 			return intents.OpenAbandon{}, true
 		case keybindings.Action("revisions.open_absorb"):
@@ -543,7 +543,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 	case ScopeChangeId:
 		switch action {
 		case keybindings.Action("revisions.change_id.cancel"):
-			return intents.RevisionsObjectNode{}, true
+			return intents.RevisionsObjectRevision{}, true
 		case keybindings.Action("revisions.change_id.force_rewrite"):
 			return intents.FocusedChangeIdForceRewrite{}, true
 		case keybindings.Action("revisions.change_id.push"):

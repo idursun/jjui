@@ -23,6 +23,7 @@ bindings = [
     { key = "tab", action = "revset.autocomplete", scope = "revset", desc = "autocomplete" },
     { key = "shift+tab", action = "revset.autocomplete_back", scope = "revset", desc = "autocomplete back" },
     { key = ["up", "ctrl+p"], action = "revset.move_up", scope = "revset", desc = "up" },
+    { key = ["down", "ctrl+n"], action = "revset.move_down", scope = "revset", desc = "down" },
     { key = "tab", action = "revset.bookmarks.next_remote", scope = "revset.bookmarks", desc = "next remote" },
     { key = "shift+tab", action = "revset.bookmarks.prev_remote", scope = "revset.bookmarks", desc = "prev remote" },
     { key = "/", action = "revset.bookmarks.edit_filter", scope = "revset.bookmarks", desc = "filter" },
@@ -41,11 +42,10 @@ bindings = [
     { key = ["right", "l"], action = "revset.bookmarks.remotes.confirmation.next", scope = "revset.bookmarks.remotes.confirmation", desc = "next" },
     { key = "enter", action = "revset.bookmarks.remotes.confirmation.apply", scope = "revset.bookmarks.remotes.confirmation", desc = "apply" },
     { key = "enter", action = "revset.bookmarks.filter_input.apply", scope = "revset.bookmarks.filter_input", desc = "done" },
-    { key = ["down", "ctrl+n"], action = "revset.move_down", scope = "revset", desc = "down" },
 
     # preview
     { key = "p", action = "ui.preview.toggle", scope = "ui.preview", desc = "preview" },
-    { key = "shift+p", action = "ui.preview.toggle_bottom", scope = "ui.preview", desc = "move preview to bottom" },
+    { key = "shift+p", action = "ui.preview.toggle_bottom", scope = "ui.preview", desc = "toggle preview position" },
     { key = "ctrl+h", action = "ui.preview.expand", scope = "ui.preview", desc = "expand preview" },
     { key = "ctrl+l", action = "ui.preview.shrink", scope = "ui.preview", desc = "shrink preview" },
     { key = "ctrl+p", action = "ui.preview.scroll_up", scope = "ui.preview", desc = "scroll up" },
@@ -98,7 +98,7 @@ bindings = [
     { key = "shift+n", action = "revisions.open_add_workspace", scope = "revisions", desc = "add workspace" },
     { key = "shift+c", action = "revisions.open_comments", scope = "revisions", desc = "comment" },
     { key = "shift+j", action = "revisions.jump_to_parent", scope = "revisions", desc = "jump to parent" },
-    { key = "shift+k", action = "revisions.jump_to_children", scope = "revisions", desc = "jump to children" },
+    { key = "shift+k", action = "revisions.jump_to_children", scope = "revisions", desc = "jump to child" },
     { key = "alt+n", action = "revisions.open_new_between", scope = "revisions", desc = "new between" },
     { key = "alt+s", action = "revisions.split_parallel", scope = "revisions", desc = "split parallel" },
     { key = "alt+e", action = "revisions.force_edit", scope = "revisions", desc = "force edit" },
@@ -277,12 +277,12 @@ bindings = [
     # revisions.diff_range
     { key = "enter", action = "revisions.diff_range.apply", scope = "revisions.diff_range", desc = "apply" },
     { key = "x", action = "revisions.diff_range.swap", scope = "revisions.diff_range", desc = "swap" },
-    { key = "t", action = "revisions.diff_range.target_picker", scope = "revisions.diff_range", args = { target = "to" }, desc = "set to arg" },
-    { key = "f", action = "revisions.diff_range.target_picker", scope = "revisions.diff_range", args = { target = "from" }, desc = "set from arg" },
+    { key = "t", action = "revisions.diff_range.target_picker", scope = "revisions.diff_range", args = { target = "to" }, desc = "set to" },
+    { key = "f", action = "revisions.diff_range.target_picker", scope = "revisions.diff_range", args = { target = "from" }, desc = "set from" },
 
     # revisions.new_between
     { key = "enter", action = "revisions.new_between.apply", scope = "revisions.new_between", desc = "apply" },
-    { key = "space", action = "revisions.new_between.toggle_insert_before", scope = "revisions.new_between", desc = "select before" },
+    { key = "space", action = "revisions.new_between.toggle_insert_before", scope = "revisions.new_between", desc = "toggle before" },
 
     # revisions.bookmark_target
     { key = "enter", action = "revisions.bookmark_target.apply", scope = "revisions.bookmark_target", desc = "apply" },
@@ -298,6 +298,8 @@ bindings = [
 
     # revisions.ace_jump
     { key = "enter", action = "revisions.ace_jump.apply", scope = "revisions.ace_jump", desc = "apply" },
+
+    # revisions.quick_search.input
     { key = "enter", action = "revisions.quick_search.input.apply", scope = "revisions.quick_search.input", desc = "apply" },
 
     # status.input
@@ -319,8 +321,8 @@ bindings = [
     { key = "G", action = "file_view.go_to_bottom", scope = "file_view", desc = "bottom" },
     { key = "shift+j", action = "file_view.next_change", scope = "file_view", desc = "next change" },
     { key = "shift+k", action = "file_view.prev_change", scope = "file_view", desc = "previous change" },
-    { key = "{", action = "file_view.older", scope = "file_view", desc = "before this change" },
-    { key = "}", action = "file_view.newer", scope = "file_view", desc = "back" },
+    { key = "{", action = "file_view.older", scope = "file_view", desc = "older" },
+    { key = "}", action = "file_view.newer", scope = "file_view", desc = "newer" },
     { key = ["left", "h"], action = "file_view.left", scope = "file_view", desc = "left" },
     { key = ["right", "l"], action = "file_view.right", scope = "file_view", desc = "right" },
     { key = "w", action = "file_view.toggle_wrap", scope = "file_view", desc = "toggle wrap" },
@@ -375,7 +377,7 @@ bindings = [
     { key = ["left", "h"], action = "diff.left", scope = "diff", desc = "left" },
     { key = ["right", "l"], action = "diff.right", scope = "diff", desc = "right" },
     { key = "w", action = "diff.toggle_wrap", scope = "diff", desc = "toggle wrap" },
-    { key = "ctrl+t", action = "diff.target_picker", scope = "diff", desc = "target picker" },
+    { key = "ctrl+t", action = "diff.target_picker", scope = "diff", desc = "file picker" },
     { key = "[", action = "diff.prev_file", scope = "diff", desc = "prev file" },
     { key = "]", action = "diff.next_file", scope = "diff", desc = "next file" },
 

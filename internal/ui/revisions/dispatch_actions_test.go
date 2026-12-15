@@ -39,7 +39,7 @@ func TestHandleIntent_RevisionsModeOpeners(t *testing.T) {
 	assert.True(t, handled, "open_details should be handled by revisions")
 	assert.Equal(t, "details", model.CurrentOperation().Name())
 
-	model.Update(intents.RevisionsObjectNode{})
+	model.Update(intents.RevisionsObjectRevision{})
 	assert.Equal(t, "normal", model.CurrentOperation().Name(), "leaving the change id closes details")
 	model.updateGraphRows(labelled, "a", true)
 
