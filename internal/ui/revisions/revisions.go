@@ -836,7 +836,7 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 			if idx := m.selectRevisionExact(reloadState.selectedRevision); idx != -1 {
 				targetCursor = idx
 			} else if m.hasMore {
-				m.pendingSeek = m.seekRevision(reloadState.selectedRevision)
+				m.pendingSeek = m.seekRevisions([]string{reloadState.selectedRevision})
 			}
 		}
 		if bookmark != nil && m.hasMore {
@@ -1195,6 +1195,7 @@ func (m *Model) refresh(intent intents.Refresh) tea.Cmd {
 		m.checked = slices.DeleteFunc(m.checked, func(c checkedObject) bool { return c.kind != textObjectFile || !detailsOpen })
 	}
 	m.isLoading = true
+	m.pendingSeek = nil
 	currentTag := m.tag.Add(1)
 	selected := intent.SelectedRevision
 	if selected == "" {
@@ -1399,37 +1400,31 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 
 	if intent.ChangeID != "" {
 		idx := m.selectRevisionExact(intent.ChangeID)
-		if idx == -1 {
-			if output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(intent.ChangeID)); err == nil {
-				for _, candidate := range strings.SplitN(string(output), ";", 2) {
-					if idx = m.selectRevisionExact(strings.TrimSpace(candidate)); idx != -1 {
-						break
-					}
-				}
-			}
-		}
-		if idx == -1 {
+		if idx != -1 {
+			m.SetCursor(idx)
 			return nil
 		}
+
+		revisions := []string{intent.ChangeID}
+
+		if output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(intent.ChangeID)); err == nil {
+			for _, candidate := range strings.SplitN(string(output), ";", 2) {
+				revisions = append(revisions, strings.TrimSpace(candidate))
+			}
+		}
+
 		m.ensureCursorView = ensureView
-		m.SetCursor(idx)
-		return nil
+		return m.selectOrSeek(revisions, allowStream)
 	}
 
 	switch intent.Target {
 	case intents.TargetParent:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetParent(m.SelectedRevisions()))
-		if parentIndex := m.selectRevisionExact(string(immediate)); parentIndex != -1 {
-			m.SetCursor(parentIndex)
-		}
 		m.ensureCursorView = ensureView
-		return nil
+		return m.selectOrSeek([]string{string(immediate)}, allowStream)
 	case intents.TargetWorkingCopy:
-		if idx := m.selectRevisionExact("@"); idx != -1 {
-			m.SetCursor(idx)
-		}
 		m.ensureCursorView = ensureView
-		return nil
+		return m.selectOrSeek([]string{"@"}, allowStream)
 	case intents.TargetChild:
 		immediate, _ := m.context.RunCommandImmediate(jj.GetFirstChild(m.SelectedRevision()))
 		if idx := m.selectRevisionExact(string(immediate)); idx != -1 {
@@ -1467,6 +1462,17 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 		return nil, false
 	}
 	return m.seekRow(moveTo)
+}
+
+// resolveNavigationRevision asks jj for the change id behind a revset expression.
+// It returns "" when the revset does not resolve.
+func (m *Model) resolveNavigationRevision(revision string) string {
+	output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(revision))
+	if err != nil {
+		return ""
+	}
+	changeID, _, _ := strings.Cut(string(output), ";")
+	return strings.TrimSpace(changeID)
 }
 
 func (m *Model) startDescribe(intent intents.Describe) tea.Cmd {
@@ -1764,11 +1770,28 @@ func (m *Model) seekBookmark(bookmark *textObject, fallback func(more bool) (tea
 	}
 }
 
-func (m *Model) seekRevision(revision string) func(more bool) (tea.Cmd, bool) {
+// selectOrSeek moves the cursor to revision, or keeps streaming rows until it shows up.
+func (m *Model) selectOrSeek(revisions []string, allowStream bool) tea.Cmd {
+	if len(revisions) == 0 {
+		return nil
+	}
+
+	if allowStream {
+		return m.seekRow(m.seekRevisions(revisions))
+	} else {
+		cmd, _ := m.seekRevisions(revisions)(false)
+		return cmd
+	}
+
+}
+
+func (m *Model) seekRevisions(revisions []string) func(more bool) (tea.Cmd, bool) {
 	return func(more bool) (tea.Cmd, bool) {
-		if idx := m.selectRevisionExact(revision); idx != -1 {
-			m.SetCursor(idx)
-			return nil, true
+		for _, revision := range revisions {
+			if idx := m.selectRevisionExact(revision); idx != -1 {
+				m.SetCursor(idx)
+				return nil, true
+			}
 		}
 		return nil, !more
 	}
