@@ -242,15 +242,15 @@ func refreshWith(t *testing.T, commandRunner *test.CommandRunner, item common.Se
 func TestRefresh_BookmarkObjectRunsBookmarkCommand(t *testing.T) {
 	commandRunner := test.NewTestCommandRunner(t)
 	defer commandRunner.Verify()
-	commandRunner.Expect([]string{"diff", "--color", "always", "--from", "fork_point(trunk() | main@origin)", "--to", "main@origin"}).
-		SetOutput([]byte("bookmark diff"))
+	commandRunner.Expect([]string{"log", "--color", "always", "-r", "fork_point(trunk() | main@origin)::main@origin"}).
+		SetOutput([]byte("bookmark log"))
 
 	model := refreshWith(t, commandRunner, common.SelectedRevision{
 		ChangeId: "change", CommitId: "commit", ObjectKind: "bookmark", ObjectValue: "main@origin",
 	})
 
-	assert.Equal(t, "bookmark diff", model.content)
-	assert.Equal(t, "jj diff --color always --from fork_point(trunk() | main@origin) --to main@origin", model.commandLine)
+	assert.Equal(t, "bookmark log", model.content)
+	assert.Equal(t, "jj log --color always -r fork_point(trunk() | main@origin)::main@origin", model.commandLine)
 }
 
 func TestRefresh_KindWithoutConfigFallsBackToNode(t *testing.T) {

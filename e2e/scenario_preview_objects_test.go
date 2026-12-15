@@ -17,7 +17,7 @@ func Test_PreviewObjects_FollowsFocusedBookmark(t *testing.T) {
 	if err := session.SendKey(ghostty.KeyP, "p", 0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "jj diff --color always --from") }); err != nil {
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "jj log --color always -r fork_point") }); err != nil {
 		t.Fatalf("bookmark preview command not shown: %v", err)
 	}
 	if err := session.SendKey(ghostty.KeyL, "l", 0); err != nil {
@@ -73,7 +73,7 @@ func Test_PreviewObjects_FollowsFocusedRemote(t *testing.T) {
 	send(ghostty.KeyB, "b")
 	wait("shipped")
 	send(ghostty.KeyP, "p")
-	wait("jj diff --color always")
+	wait("jj log --color always -r fork_point")
 
 	send(ghostty.KeyK, "k")
 	wait("jj git remote list")
