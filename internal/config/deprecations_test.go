@@ -55,3 +55,35 @@ command = ["show", "-r", "$object.change_id"]
 	warnings := DeprecatedConfigWarnings(content)
 	assert.Equal(t, []string{"[preview.object.node] has been renamed to [preview.object.revision]"}, warnings)
 }
+
+func TestDeprecatedConfigWarnings_PreviewCommands(t *testing.T) {
+	content := `
+[preview]
+revision_command = ["show", "--color", "always"]
+evolog_command = ["evolog"]
+oplog_command = ["op", "show"]
+file_command = ["diff"]
+`
+	warnings := DeprecatedConfigWarnings(content)
+	assert.Equal(t, []string{
+		"preview.revision_command is no longer supported; use [preview.object.revision] command, with $object.change_id, $object.commit_id or $object.value",
+		"preview.evolog_command is no longer supported; use [preview.object.evolog] command, with $object.change_id, $object.commit_id or $object.value",
+		"preview.oplog_command is no longer supported; use [preview.object.operation] command, with $object.change_id, $object.commit_id or $object.value",
+		"preview.file_command is no longer supported; use [preview.object.file] command, with $object.change_id, $object.commit_id or $object.value",
+	}, warnings)
+}
+
+func TestDeprecatedConfigWarnings_RemovedKeys(t *testing.T) {
+	content := `
+[bookmark]
+interactive_bookmark_pane = true
+
+[revisions]
+log_batching = true
+`
+	warnings := DeprecatedConfigWarnings(content)
+	assert.Equal(t, []string{
+		"[bookmark] interactive_bookmark_pane is no longer supported; the bookmark pane has been removed",
+		"revisions.log_batching is no longer supported; the log always streams",
+	}, warnings)
+}

@@ -30,5 +30,21 @@ func DeprecatedConfigWarnings(content string) []string {
 	if md.IsDefined("preview", "object", "node") {
 		warnings = append(warnings, "[preview.object.node] has been renamed to [preview.object.revision]")
 	}
+	for _, key := range []struct{ old, replacement string }{
+		{"revision_command", "revision"},
+		{"evolog_command", "evolog"},
+		{"oplog_command", "operation"},
+		{"file_command", "file"},
+	} {
+		if md.IsDefined("preview", key.old) {
+			warnings = append(warnings, "preview."+key.old+" is no longer supported; use [preview.object."+key.replacement+"] command, with $object.change_id, $object.commit_id or $object.value")
+		}
+	}
+	if md.IsDefined("bookmark", "interactive_bookmark_pane") {
+		warnings = append(warnings, "[bookmark] interactive_bookmark_pane is no longer supported; the bookmark pane has been removed")
+	}
+	if md.IsDefined("revisions", "log_batching") {
+		warnings = append(warnings, "revisions.log_batching is no longer supported; the log always streams")
+	}
 	return warnings
 }
