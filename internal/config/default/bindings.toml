@@ -260,8 +260,8 @@ bindings = [
 
     # revisions.set_bookmark
     { key = "enter", action = "revisions.set_bookmark.apply", scope = "revisions.set_bookmark", desc = "apply" },
-    { key = "tab", action = "revisions.set_bookmark.autocomplete", scope = "revisions.set_bookmark", desc = "autocomplete" },
-    { key = "shift+tab", action = "revisions.set_bookmark.autocomplete_back", scope = "revisions.set_bookmark", desc = "autocomplete back" },
+    { key = "tab", action = "revisions.set_bookmark.autocomplete", scope = "revisions.set_bookmark", desc = "next bookmark" },
+    { key = "shift+tab", action = "revisions.set_bookmark.autocomplete_back", scope = "revisions.set_bookmark", desc = "prev bookmark" },
 
     # revisions.set_tag
     { key = "enter", action = "revisions.set_tag.apply", scope = "revisions.set_tag", desc = "apply" },

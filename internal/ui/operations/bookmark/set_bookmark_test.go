@@ -100,7 +100,7 @@ func TestSetBookmarkModel_CycleStepsThroughRankedCandidates(t *testing.T) {
 	commandRunner.Expect(jj.BookmarkSet("target", "above-near"))
 	defer commandRunner.Verify()
 
-	for range 3 {
+	for range 2 {
 		test.SimulateModel(op, func() tea.Msg { return intents.AutocompleteCycle{} })
 	}
 	assert.Equal(t, "above-near", op.name.Value())

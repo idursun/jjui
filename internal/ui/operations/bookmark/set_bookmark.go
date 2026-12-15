@@ -294,6 +294,9 @@ func (s *SetBookmarkOperation) cycleSuggestion(reverse bool) {
 	if s.suggestionIndex < 0 {
 		if reverse {
 			s.suggestionIndex = len(candidates) - 1
+		} else if s.cycleBase == "" && len(candidates) > 1 {
+			// The empty input already previews the first candidate.
+			s.suggestionIndex = 1
 		} else {
 			s.suggestionIndex = 0
 		}
