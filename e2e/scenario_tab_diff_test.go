@@ -33,7 +33,7 @@ func Test_Diff_PreservesTabIndentation(t *testing.T) {
 		t.Fatal(err)
 	}
 	screen, err := session.WaitForScreen(ctx, func(screen []string) bool {
-		return screenContains(screen, "diff      ↑/k") && screenContains(screen, "indented line")
+		return screenContains(screen, "diff      w toggle wrap") && screenContains(screen, "indented line")
 	})
 	if err != nil {
 		t.Fatalf("d did not open the diff view: %v", err)

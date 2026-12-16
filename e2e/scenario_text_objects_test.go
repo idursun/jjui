@@ -96,7 +96,7 @@ func Test_TextObjects_DiffsFocusedBookmarkFromItsForkPoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := session.WaitForScreen(ctx, func(screen []string) bool {
-		return screenContains(screen, "diff      ↑/k") && screenContains(screen, "on the branch")
+		return screenContains(screen, "diff      w toggle wrap") && screenContains(screen, "on the branch")
 	}); err != nil {
 		t.Fatalf("d did not open the bookmark's range diff: %v", err)
 	}
