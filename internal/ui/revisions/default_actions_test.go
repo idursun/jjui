@@ -186,17 +186,18 @@ func TestModel_ResetAuthorOfTheSelectedRevision(t *testing.T) {
 	endsWithRefresh(t, drainMessages(model.Update(intents.FocusedAuthorReset{})))
 }
 
-func TestModel_ToggleSelectAdvance(t *testing.T) {
+// Overrides that wrap the builtin move the cursor themselves (#798).
+func TestModel_ToggleSelectKeepsCursor(t *testing.T) {
 	model := New(test.NewTestContext(test.NewTestCommandRunner(t)))
 	model.updateGraphRows(jumpRows(t, jumpLogRow("a", "one")+jumpLogRow("b", "")+jumpLogRow("c", "two")), "", true)
 
-	model.Update(intents.RevisionsToggleSelect{Advance: true})
-	assert.Equal(t, 1, model.cursor, "a checked revision moves to the next one before the next key")
+	model.Update(intents.RevisionsToggleSelect{})
+	assert.Equal(t, 0, model.cursor)
 
-	model.cursor = 0
 	model.focusedObjectKind = textObjectBookmark
-	model.Update(intents.RevisionsToggleSelect{Advance: true})
-	assert.Equal(t, 2, model.cursor, "a checked object jumps to the next of its kind")
+	model.cursor = 2
+	model.Update(intents.RevisionsToggleSelect{})
+	assert.Equal(t, 2, model.cursor)
 	assert.Len(t, model.checked, 2)
 }
 

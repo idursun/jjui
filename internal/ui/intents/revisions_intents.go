@@ -71,13 +71,11 @@ type StartSplit struct {
 
 func (StartSplit) isIntent() {}
 
-// RevisionsToggleSelect checks or unchecks the focused object. Advance then
-// moves to the next revision, or to the next object of the focused kind.
+// RevisionsToggleSelect checks or unchecks the focused object. The default
+// config wraps it to move on afterwards, so it must not move itself.
 //
-//jjui:bind scope=revisions action=toggle_select set=Advance:true when="revisions.has_revision"
-type RevisionsToggleSelect struct {
-	Advance bool
-}
+//jjui:bind scope=revisions action=toggle_select when="revisions.has_revision"
+type RevisionsToggleSelect struct{}
 
 func (RevisionsToggleSelect) isIntent() {}
 

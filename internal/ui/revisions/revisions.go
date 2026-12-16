@@ -991,14 +991,7 @@ func (m *Model) HandleIntent(intent intents.Intent) (tea.Cmd, bool) {
 			}
 		}
 		m.toggleChecked(object)
-		if !intent.Advance {
-			return nil, true
-		}
-		// Move now, so that a key pressed right after acts on the next item.
-		if obj == nil || obj.Kind == textObjectNode {
-			return m.HandleIntent(intents.Navigate{Delta: 1})
-		}
-		return m.HandleIntent(intents.RevisionsObjectJump{Delta: 1})
+		return nil, true
 	case intents.Navigate:
 		return m.navigate(intent), true
 	case intents.RevisionsObjectFocus:

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	ghostty "go.mitchellh.com/libghostty"
@@ -83,6 +84,42 @@ func Test_Revisions_SelectionOnObjectJumpsToNextOfKind(t *testing.T) {
 	h.Key("x")
 	waitFor(h.t, h.ctx, func() (bool, error) {
 		return !bookmarkExists(h.t, h.Repo(), h.Env(), "first-bm") && !bookmarkExists(h.t, h.Repo(), h.Env(), "second-bm"), nil
+	})
+
+	h.Quit()
+}
+
+// An override that wraps the builtin and moves down itself must move one row, not two (#798).
+func Test_Revisions_SelectionOverrideMovesOnce(t *testing.T) {
+	t.Parallel()
+	h := NewHarness(t)
+	h.WriteConfigTOML(`
+[[actions]]
+name = "revisions.toggle_select"
+lua = """
+jjui.builtin.revisions.toggle_select()
+jjui.builtin.revisions.move_down()
+"""
+`)
+	h.repo.
+		Append("README.md", "one\n").
+		Commit("one").
+		Append("README.md", "two\n").
+		Commit("two")
+
+	h.Start("two")
+	h.WaitTextInOrder("two", "one", "initial")
+
+	h.Key("j")
+	h.Key(" ")
+	waitForCheckedCount(h, 1)
+	h.Key(" ")
+	waitForCheckedCount(h, 2)
+	h.Key("a")
+	h.Key("Enter")
+	waitFor(h.t, h.ctx, func() (bool, error) {
+		log := runCommand(h.t, h.Repo(), h.Env(), "jj", "log", "--ignore-working-copy", "--no-graph", "--color", "never", "-r", "all()", "-T", `description.first_line() ++ "\n"`)
+		return !strings.Contains(log, "one") && !strings.Contains(log, "two") && strings.Contains(log, "initial"), nil
 	})
 
 	h.Quit()

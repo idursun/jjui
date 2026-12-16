@@ -465,7 +465,7 @@ func ResolveIntent(scope string, action keybindings.Action, args map[string]any)
 		case keybindings.Action("revisions.split_parallel"):
 			return intents.StartSplit{IsParallel: true}, true
 		case keybindings.Action("revisions.toggle_select"):
-			return intents.RevisionsToggleSelect{Advance: true}, true
+			return intents.RevisionsToggleSelect{}, true
 		}
 	case ScopeAbandon:
 		switch action {
