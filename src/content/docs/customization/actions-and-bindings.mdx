@@ -160,7 +160,7 @@ For example, to bind `y` to copy the value of whichever bookmark is focused, onl
 [[actions]]
 name = "copy-bookmark-name"
 lua = '''
-copy_to_clipboard(context.object().value)
+copy_to_clipboard(context.object().text)
 '''
 key = "y"
 scope = "revisions.bookmark"
@@ -245,7 +245,7 @@ They can be overridden by name like any other built-in. Unlike compiled built-in
 [[actions]]
 name = "revisions.bookmark.push"
 lua = '''
-jj_async({ "git", "push", "--bookmark", exact(context.object().value) })
+jj_async({ "git", "push", "--bookmark", exact(context.object().text) })
 jjui.builtin.revisions.refresh()
 '''
 ```

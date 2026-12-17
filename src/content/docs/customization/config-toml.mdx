@@ -114,7 +114,7 @@ The command that runs for each kind of object is set in `[preview.object.<kind>]
 
 ```toml
 [preview.object.bookmark]
-command = ["diff", "--color", "always", "--from", "fork_point(trunk() | $object.value)", "--to", "$object.value"]
+command = ["log", "--color", "always", "-r", "fork_point(trunk() | $object.value)::$object.value"]
 ```
 
 ## Op Log

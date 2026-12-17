@@ -67,7 +67,7 @@ Bookmarks can be checked individually with `space`: delete, forget, advance, mov
 |-----|-----|
 | `[bookmark] interactive_bookmark_pane` | Removed |
 | `[preview] revision_command` | `[preview.object.revision] command` |
-| `[preview] evolog_command` | `[preview.object.evolog] command` |
+| `[preview] evolog_command` | `[preview.object.commit] command` |
 | `[preview] oplog_command` | `[preview.object.operation] command` |
 | `[preview] file_command` | `[preview.object.file] command` |
 | top-level `limit` | `[revisions] limit`. The old key prints a warning at startup and is ignored. The `--limit` flag is unchanged |
@@ -195,12 +195,12 @@ scope = "revisions.nav"
 | `revisions.jump_to_children()`, `diff.target_picker()` | `revisions.jump_to_child()`, `diff.file_picker()` |
 | `revisions.rebase.set_source({ source = "source" })` | `revisions.rebase.set_source({ source = "descendants" })` |
 
-`context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `value`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
+`context.object()` returns the focused object, or the revision itself (kind `"revision"`) when nothing on it is focused. Objects have `kind`, `text`, `change_id` and `commit_id`, plus `remote`, `conflicted` and `remotes` where they apply. `context.checked_objects()` lists checked objects in the order they were checked; a bookmark appears once per revision it is on.
 
 ```lua
 for _, obj in ipairs(context.checked_objects()) do
   if obj.kind == "bookmark" then
-    flash(obj.value)
+    flash(obj.text)
   end
 end
 ```
@@ -291,3 +291,7 @@ Every breaking commit since v0.10.14 and where it is covered above:
 | `refactor(command history)!: close with cancel only` | [Key changes](#key-changes) |
 | `feat(theme)!: drop the "selected" word spelling of selectors` | [Theme](#theme) |
 | `refactor(actions)!: rename ambiguous action names` | [Renamed](#renamed), [Lua](#lua) |
+| `refactor(preview)!: name the evolog preview kind commit` | [Removed config keys](#removed-config-keys). `[preview.object.evolog]` from a v0.11 build is ignored |
+| `refactor(preview)!: preview a conflicted bookmark as a bookmark` | No change needed from v0.10. From a v0.11 build, `[preview.object.conflicted_bookmark]` is ignored, and `$object.value` for a bookmark is `bookmarks(exact:"name")` instead of its name |
+| `refactor(bookmarks)!: drop the all and local remotes line entries as objects` | No change needed from v0.10. From a v0.11 build, `[preview.object.remote_all]` and `remote_local` are ignored, and `context.object()` has no `all` or `local_only` |
+| `refactor(lua)!: name the object's shown text text, not value` | [Lua](#lua). From a v0.11 build, `context.object().value` is `.text` |

@@ -105,21 +105,19 @@ The cursor can move onto anything jjui draws on a revision: its change ID, bookm
 | Field | Type | Notes |
 |-------|------|-------|
 | `kind` | string | `"revision"`, `"bookmark"`, `"tag"`, `"author"`, `"timestamp"`, `"description"`, `"file"`, `"commit"`, `"remote"`, ... |
-| `value` | string | The text as shown, e.g. the bookmark name or the file path; the change ID for a revision |
+| `text` | string | The text as shown, e.g. the bookmark name or the file path; the change ID for a revision |
 | `remote` | string? | Remote of a remote bookmark or tag |
 | `conflicted` | boolean? | `true` for a conflicted bookmark |
 | `change_id` | string? | Change ID of the revision the object is on |
 | `commit_id` | string? | Commit ID of the revision the object is on |
 | `remotes` | `{ name, tracked }[]`? | Remotes of a bookmark; `nil` until the tracking state has loaded |
-| `all` | boolean? | `true` for the "all" entry on the remotes line |
-| `local_only` | boolean? | `true` for the "local" entry on the remotes line |
 
 `exact(name)` quotes a bookmark, tag or remote name as a jj exact pattern, so `exact("main")` returns `exact:"main"`.
 
 ```lua
 local object = context.object()
 if object.kind == "bookmark" and not object.remote then
-  jj_async({ "bookmark", "advance", exact(object.value) })
+  jj_async({ "bookmark", "advance", exact(object.text) })
 end
 ```
 

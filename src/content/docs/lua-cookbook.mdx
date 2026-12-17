@@ -9,27 +9,27 @@ For the full Lua API reference, see [Lua Scripting](/jjui/customization/lua-scri
 
 If you have a workflow to share, open a [Q&A discussion](https://github.com/idursun/jjui/discussions/categories/q-a).
 
-### Copy the focused object's value
+### Copy the focused object's text
 
 `context.object()` returns whatever the cursor is on (the revision itself when no object is focused), so one action can copy a bookmark name, tag, author, description, file path or change ID depending on where the cursor is. Bind it in the `revisions.object` scope, which is active for every focused object.
 
 ```lua
 -- ~/.config/jjui/config.lua
 function setup(config)
-  config.action("copy object value", function()
+  config.action("copy object text", function()
     local object = context.object()
-    if not object or object.value == "" then
+    if not object or object.text == "" then
       flash({ text = "Nothing to copy", error = true })
       return
     end
 
-    local ok, err = copy_to_clipboard(object.value)
+    local ok, err = copy_to_clipboard(object.text)
     if not ok then
       flash({ text = err, error = true })
       return
     end
-    flash("Copied " .. object.kind .. ": " .. object.value)
-  end, { desc = "copy value", key = "y", scope = "revisions.object" })
+    flash("Copied " .. object.kind .. ": " .. object.text)
+  end, { desc = "copy text", key = "y", scope = "revisions.object" })
 end
 ```
 
@@ -46,9 +46,9 @@ desc = "push checked bookmarks to a remote"
 lua = '''
 local names, seen = {}, {}
 for _, object in ipairs(context.checked_objects()) do
-  if object.kind == "bookmark" and not object.remote and not seen[object.value] then
-    seen[object.value] = true
-    table.insert(names, object.value)
+  if object.kind == "bookmark" and not object.remote and not seen[object.text] then
+    seen[object.text] = true
+    table.insert(names, object.text)
   end
 end
 if #names == 0 then
@@ -57,7 +57,7 @@ if #names == 0 then
     flash({ text = "Focus or check a local bookmark", error = true })
     return
   end
-  names = { object.value }
+  names = { object.text }
 end
 
 local remote = input({ title = "Push to remote", value = "origin" })
