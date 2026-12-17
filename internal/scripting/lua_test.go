@@ -255,7 +255,7 @@ func TestContext_CheckedObjects(t *testing.T) {
 		objects = context.checked_objects()
 		count = #objects
 		kind = objects[1].kind
-		value = objects[1].value
+		value = objects[1].text
 		change = objects[1].change_id
 		remote1 = objects[1].remote
 		remote2 = objects[2].remote
@@ -280,7 +280,7 @@ func TestContext_ObjectIsTheRevisionWithoutAFocusedObject(t *testing.T) {
 	} {
 		got := runScriptAndGetGlobals(t, ctx, `
 			local o = context.object()
-			kind, value, change, commit = o.kind, o.value, o.change_id, o.commit_id
+			kind, value, change, commit = o.kind, o.text, o.change_id, o.commit_id
 		`, "kind", "value", "change", "commit")
 		assert.Equal(t, []lua.LValue{lua.LString("revision"), lua.LString("abc"), lua.LString("abc"), lua.LString("def")}, got, name)
 	}
@@ -290,7 +290,7 @@ func TestContext_ObjectDescribesFilesAndCommits(t *testing.T) {
 	ctx := contextWithSelection(uicontext.SelectedFile{ChangeId: "abc", CommitId: "def", File: jj.NewFileName("a.go")})
 	got := runScriptAndGetGlobals(t, ctx, `
 		local o = context.object()
-		kind, value, change, commit = o.kind, o.value, o.change_id, o.commit_id
+		kind, value, change, commit = o.kind, o.text, o.change_id, o.commit_id
 	`, "kind", "value", "change", "commit")
 	assert.Equal(t, []lua.LValue{lua.LString("file"), lua.LString("a.go"), lua.LString("abc"), lua.LString("def")}, got)
 
@@ -322,7 +322,7 @@ func TestContext_ObjectDescribesRemotes(t *testing.T) {
 	ctx := contextWithSelection(uicontext.SelectedRevision{ChangeId: "abc", CommitId: "def", ObjectKind: "remote", ObjectText: "origin"})
 	got := runScriptAndGetGlobals(t, ctx, `
 		local o = context.object()
-		kind, value, change = o.kind, o.value, o.change_id
+		kind, value, change = o.kind, o.text, o.change_id
 	`, "kind", "value", "change")
 	assert.Equal(t, []lua.LValue{lua.LString("remote"), lua.LString("origin"), lua.LNil}, got)
 }
@@ -535,14 +535,14 @@ func TestContext_Object(t *testing.T) {
 	})
 	got := runScriptAndGetGlobals(t, ctx, `
 		local o = context.object()
-		kind, value, remote, conflicted = o.kind, o.value, o.remote, o.conflicted
+		kind, value, remote, conflicted = o.kind, o.text, o.remote, o.conflicted
 	`, "kind", "value", "remote", "conflicted")
 	assert.Equal(t, []lua.LValue{lua.LString("bookmark"), lua.LString("a b"), lua.LString("origin"), lua.LTrue}, got)
 
 	ctx = contextWithSelection(uicontext.SelectedRevision{ObjectKind: "remote", ObjectValue: `exact:"origin"`, ObjectText: "origin"})
 	got = runScriptAndGetGlobals(t, ctx, `
 		local o = context.object()
-		kind, value, remote, conflicted = o.kind, o.value, o.remote, o.conflicted
+		kind, value, remote, conflicted = o.kind, o.text, o.remote, o.conflicted
 	`, "kind", "value", "remote", "conflicted")
 	assert.Equal(t, []lua.LValue{lua.LString("remote"), lua.LString("origin"), lua.LNil, lua.LNil}, got)
 }

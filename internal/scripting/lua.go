@@ -768,16 +768,15 @@ func matchInput(msg tea.Msg) (bool, []lua.LValue) {
 }
 
 // objectTable describes an object to Lua. The revision itself is an object of
-// kind "revision" whose value is its change id.
+// kind "revision" whose text is its change id.
 func objectTable(L *lua.LState, item common.SelectedRevision) *lua.LTable {
-	kind, value := item.ObjectKind, item.ObjectText
+	kind, text := item.ObjectKind, item.ObjectText
 	tbl := L.NewTable()
-	switch kind {
-	case "", "node":
-		kind, value = "revision", item.ChangeId
+	if kind == "" || kind == "node" {
+		kind, text = "revision", item.ChangeId
 	}
 	tbl.RawSetString("kind", lua.LString(kind))
-	tbl.RawSetString("value", lua.LString(value))
+	tbl.RawSetString("text", lua.LString(text))
 	fields := map[string]string{"remote": item.ObjectRemote}
 	// A remote belongs to the repository, not to the revision under it.
 	if kind != "remote" {

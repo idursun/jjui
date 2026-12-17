@@ -22,7 +22,7 @@
 
 ---@class jjui.context.object
 ---@field kind string Object kind: "revision", "bookmark", "tag", "author", "timestamp", "description", "file", "commit", "remote", ...
----@field value string Object text as shown, e.g. the bookmark name or the file path; the change ID for a revision
+---@field text string Object text as shown, e.g. the bookmark name or the file path; the change ID for a revision
 ---@field remote? string Remote of a remote bookmark or tag
 ---@field conflicted? boolean True for a conflicted bookmark
 ---@field change_id? string Change ID of the revision the object is on

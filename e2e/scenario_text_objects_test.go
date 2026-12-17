@@ -727,7 +727,7 @@ const describeObjectAction = `
 name = "describe-object"
 lua = '''
 local o = context.object()
-local text = o.kind .. "|" .. o.value .. "|" .. tostring(o.change_id ~= nil)
+local text = o.kind .. "|" .. o.text .. "|" .. tostring(o.change_id ~= nil)
 for _, r in ipairs(o.remotes or {}) do
   text = text .. "|" .. r.name .. "=" .. tostring(r.tracked)
 end
