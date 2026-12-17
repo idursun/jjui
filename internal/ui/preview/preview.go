@@ -114,7 +114,11 @@ func (m *Model) OnShow() tea.Cmd {
 	return nil
 }
 
-func (m *Model) OnHide() {}
+// OnHide forgets the shown item: a hidden preview misses refreshes, so the
+// next show runs the command even for the same item.
+func (m *Model) OnHide() {
+	m.contentItem = nil
+}
 
 func (m *Model) SetFocused(bool) {}
 

@@ -210,6 +210,21 @@ func TestUpdate_SelectionChangedSkipsSameItem(t *testing.T) {
 	assert.Equal(t, "docs", model.content)
 }
 
+func TestUpdate_ShowingAgainRunsTheCommandForTheSameItem(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	defer commandRunner.Verify()
+	show := commandRunner.Expect([]string{"show", "--color", "always", "-r", "change"}).SetOutput([]byte("before"))
+
+	model := refreshWith(t, commandRunner, common.SelectedRevision{ChangeId: "change", CommitId: "commit"})
+	model.OnHide()
+	show.SetOutput([]byte("after"))
+	model.OnShow()
+
+	test.SimulateModel(model, model.Update(common.SelectionChangedMsg{}))
+
+	assert.Equal(t, "after", model.content, "a hidden preview misses refreshes")
+}
+
 func TestSetContent_ExpandsTabsUsingTabStops(t *testing.T) {
 	ctx := test.NewTestContext(test.NewTestCommandRunner(t))
 	model := New(ctx)
