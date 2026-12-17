@@ -57,10 +57,6 @@ bindings_profile = ":builtin"
     command = ["evolog", "--color", "always", "-r", "$object.value", "-p", "-n", "1"]
   [preview.object.remote]
     command = ["bookmark", "list", "--color", "always", "--remote", "$object.value"]
-  [preview.object.remote_all]
-    command = ["git", "remote", "list"]
-  [preview.object.remote_local]
-    command = ["bookmark", "list", "--color", "always"]
   [preview.object.workspace]
     command = ["workspace", "root", "--color", "always", "--name", "$object.value"]
 

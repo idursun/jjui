@@ -775,12 +775,6 @@ func objectTable(L *lua.LState, item common.SelectedRevision) *lua.LTable {
 	switch kind {
 	case "", "node":
 		kind, value = "revision", item.ChangeId
-	case "remote_all":
-		kind = "remote"
-		tbl.RawSetString("all", lua.LTrue)
-	case "remote_local":
-		kind = "remote"
-		tbl.RawSetString("local_only", lua.LTrue)
 	}
 	tbl.RawSetString("kind", lua.LString(kind))
 	tbl.RawSetString("value", lua.LString(value))

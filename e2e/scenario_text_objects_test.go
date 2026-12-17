@@ -727,7 +727,7 @@ const describeObjectAction = `
 name = "describe-object"
 lua = '''
 local o = context.object()
-local text = o.kind .. "|" .. o.value .. "|" .. tostring(o.all) .. "|" .. tostring(o.local_only) .. "|" .. tostring(o.change_id ~= nil)
+local text = o.kind .. "|" .. o.value .. "|" .. tostring(o.change_id ~= nil)
 for _, r in ipairs(o.remotes or {}) do
   text = text .. "|" .. r.name .. "=" .. tostring(r.tracked)
 end
@@ -759,7 +759,7 @@ func Test_TextObjects_LuaSeesBookmarkRemotes(t *testing.T) {
 	h.Key("i")
 	h.Key("b")
 	h.Key("Y")
-	h.WaitText("bookmark|shipped|nil|nil|true|origin=true")
+	h.WaitText("bookmark|shipped|true|origin=true")
 	h.Quit()
 }
 
@@ -776,13 +776,11 @@ func Test_TextObjects_LuaSeesFocusedRemote(t *testing.T) {
 	h.Key("g")
 	h.WaitText("next remote")
 	h.Key("Y")
-	h.WaitText("remote|all|true|nil|false")
+	h.WaitText("revision|")
+	h.Key("l")
 	h.Key("l")
 	h.Key("Y")
-	h.WaitText("remote|local|nil|true|false")
-	h.Key("l")
-	h.Key("Y")
-	h.WaitText("remote|origin|nil|nil|false")
+	h.WaitText("remote|origin|false")
 	h.Quit()
 }
 

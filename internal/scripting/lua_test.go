@@ -319,19 +319,12 @@ func TestContext_ObjectListsBookmarkRemotes(t *testing.T) {
 }
 
 func TestContext_ObjectDescribesRemotes(t *testing.T) {
-	for kind, want := range map[string][]lua.LValue{
-		"remote":       {lua.LString("remote"), lua.LString("origin"), lua.LNil, lua.LNil, lua.LNil},
-		"remote_all":   {lua.LString("remote"), lua.LString("all"), lua.LTrue, lua.LNil, lua.LNil},
-		"remote_local": {lua.LString("remote"), lua.LString("local"), lua.LNil, lua.LTrue, lua.LNil},
-	} {
-		value := map[string]string{"remote": "origin", "remote_all": "all", "remote_local": "local"}[kind]
-		ctx := contextWithSelection(uicontext.SelectedRevision{ChangeId: "abc", CommitId: "def", ObjectKind: kind, ObjectText: value})
-		got := runScriptAndGetGlobals(t, ctx, `
-			local o = context.object()
-			kind, value, all, local_only, change = o.kind, o.value, o.all, o.local_only, o.change_id
-		`, "kind", "value", "all", "local_only", "change")
-		assert.Equal(t, want, got, kind)
-	}
+	ctx := contextWithSelection(uicontext.SelectedRevision{ChangeId: "abc", CommitId: "def", ObjectKind: "remote", ObjectText: "origin"})
+	got := runScriptAndGetGlobals(t, ctx, `
+		local o = context.object()
+		kind, value, change = o.kind, o.value, o.change_id
+	`, "kind", "value", "change")
+	assert.Equal(t, []lua.LValue{lua.LString("remote"), lua.LString("origin"), lua.LNil}, got)
 }
 
 func TestContext_ObjectIsNilWithoutASelection(t *testing.T) {

@@ -285,26 +285,21 @@ func TestBookmarks_PushToFocusedRemote(t *testing.T) {
 	}
 }
 
-func TestBookmarks_FocusedRemoteIdentifiesThePreviewObject(t *testing.T) {
+func TestBookmarks_OnlyAGitRemoteIsAnObject(t *testing.T) {
 	model, revsets := openBookmarks(t)
+	bookmark := common.SelectedRevision{ChangeId: "abc", ObjectKind: "bookmark", ObjectValue: `bookmarks(exact:"main")`, ObjectText: "main"}
 
-	_, _, _, ok := model.FocusedRemote()
-	assert.False(t, ok, "the cursor is still on the log")
+	assert.Equal(t, bookmark, model.SelectFocusedRemote(bookmark), "the cursor is still on the log")
 
+	revision := common.SelectedRevision{ChangeId: "abc"}
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksFocusRemotes{}))
-	kind, _, _, ok := model.FocusedRemote()
-	assert.True(t, ok)
-	assert.Equal(t, "remote_all", kind)
+	assert.Equal(t, revision, model.SelectFocusedRemote(bookmark), "all")
 
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksCycleRemote{Delta: 1}))
-	kind, _, _, _ = model.FocusedRemote()
-	assert.Equal(t, "remote_local", kind)
+	assert.Equal(t, revision, model.SelectFocusedRemote(bookmark), "local")
 
 	simulate(model, revsets, intents.Invoke(intents.RevsetBookmarksCycleRemote{Delta: 1}))
-	kind, value, name, _ := model.FocusedRemote()
-	assert.Equal(t, "remote", kind)
-	assert.Equal(t, jj.ExactStringPattern("origin"), value)
-	assert.Equal(t, "origin", name)
+	assert.Equal(t, common.SelectedRevision{ChangeId: "abc", ObjectKind: "remote", ObjectValue: jj.ExactStringPattern("origin"), ObjectText: "origin"}, model.SelectFocusedRemote(bookmark))
 }
 
 func TestBookmarks_OpensWithTheRemotesFocused(t *testing.T) {

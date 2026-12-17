@@ -120,22 +120,6 @@ func (m *Model) RemotesFocused() bool {
 	return m.bookmarks != nil && m.bookmarks.focused
 }
 
-// FocusedRemote returns the preview object kind and value, and the name, of
-// the focused entry on the remotes line.
-func (m *Model) FocusedRemote() (kind, value, name string, ok bool) {
-	if !m.RemotesFocused() {
-		return "", "", "", false
-	}
-	switch remote := m.bookmarks.remotes[m.bookmarks.remoteIdx]; remote {
-	case remoteAll:
-		return "remote_all", remote, remote, true
-	case remoteLocal:
-		return "remote_local", remote, remote, true
-	default:
-		return "remote", jj.ExactStringPattern(remote), remote, true
-	}
-}
-
 // BookmarksScopes are the keys of the bookmarks view outside the filter input.
 // They must sit before the revisions scope so that tab, / and esc reach them.
 func (m *Model) BookmarksScopes() []common.Scope {
@@ -172,11 +156,16 @@ func (m *Model) InsertBookmarksScopes(content []common.Scope) []common.Scope {
 	return slices.Concat(content[:i], bookmarks, content[i:])
 }
 
-// SelectFocusedRemote points the revision's object at the focused remote, if any.
+// SelectFocusedRemote points the revision's object at the focused remote.
+// All and local filter the list and are not objects, so the revision stands.
 func (m *Model) SelectFocusedRemote(rev common.SelectedRevision) common.SelectedRevision {
-	if kind, value, name, focused := m.FocusedRemote(); focused {
-		rev.ObjectKind, rev.ObjectValue = kind, value
-		rev.ObjectText, rev.ObjectRemote, rev.ObjectConflicted, rev.ObjectRemotes = name, "", false, nil
+	if !m.RemotesFocused() {
+		return rev
+	}
+	rev.ObjectKind, rev.ObjectValue, rev.ObjectText = "", "", ""
+	rev.ObjectRemote, rev.ObjectConflicted, rev.ObjectRemotes = "", false, nil
+	if remote, ok := m.bookmarks.gitRemote(); ok {
+		rev.ObjectKind, rev.ObjectValue, rev.ObjectText = "remote", jj.ExactStringPattern(remote), remote
 	}
 	return rev
 }

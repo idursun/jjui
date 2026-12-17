@@ -85,15 +85,12 @@ func TestDispatchScopes_BookmarksAbsentOutsideNormalMode(t *testing.T) {
 
 func TestSelection_FocusedRemoteOverridesTheHighlightedObject(t *testing.T) {
 	model := newBookmarksModel(t)
-	rev, ok := model.Selection().Highlighted.(common.SelectedRevision)
-	require.True(t, ok)
-	assert.NotEqual(t, "remote_all", rev.ObjectKind)
 
 	model.revsetModel.Update(intents.RevsetBookmarksFocusRemotes{})
-	rev, ok = model.Selection().Highlighted.(common.SelectedRevision)
+	rev, ok := model.Selection().Highlighted.(common.SelectedRevision)
 	require.True(t, ok)
 	assert.Equal(t, "abc123", rev.ChangeId)
-	assert.Equal(t, "remote_all", rev.ObjectKind)
+	assert.Empty(t, rev.ObjectKind, "all is not an object, so the revision stands")
 	assert.Empty(t, rev.ObjectRemote)
 	assert.Nil(t, rev.ObjectRemotes)
 	assert.False(t, rev.ObjectConflicted)

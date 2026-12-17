@@ -75,10 +75,10 @@ func Test_PreviewObjects_FollowsFocusedRemote(t *testing.T) {
 	send(ghostty.KeyP, "p")
 	wait("jj log --color always -r fork_point")
 
+	// All and local are not objects, so the revision is previewed.
 	send(ghostty.KeyK, "k")
-	wait("jj git remote list")
+	wait("jj show --color always")
 	send(ghostty.KeyL, "l")
-	wait("jj bookmark list --color always")
 	send(ghostty.KeyL, "l")
 	wait("--remote")
 }
