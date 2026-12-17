@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
 	"github.com/idursun/jjui/internal/ui/layout"
@@ -352,8 +353,10 @@ func TestRefresh_NewItemCancelsThePreviousCommand(t *testing.T) {
 	model := New(ctx)
 	model.ViewRect(render.NewDisplayContext(), layout.NewBox(layout.Rect(0, 0, 80, 5)))
 
-	first := model.refreshPreviewForItem(common.SelectedRevision{ChangeId: "a", CommitId: "a"}, true)
-	go first()
+	due := model.refreshPreviewForItem(common.SelectedRevision{ChangeId: "a", CommitId: "a"}, true)()
+	first := model.Update(due)
+	result := make(chan tea.Msg, 1)
+	go func() { result <- first() }()
 	running := <-runner.started
 
 	model.refreshPreviewForItem(common.SelectedRevision{ChangeId: "b", CommitId: "b"}, true)
@@ -362,4 +365,20 @@ func TestRefresh_NewItemCancelsThePreviousCommand(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("the previous preview command kept running")
 	}
+	assert.Nil(t, <-result, "a cancelled command sends no content")
+}
+
+func TestRefresh_ReadsTheWidthOnceTheDebounceHasPassed(t *testing.T) {
+	commandRunner := test.NewTestCommandRunner(t)
+	defer commandRunner.Verify()
+	commandRunner.Expect([]string{"log", "--color", "always", "-r", "change", "--no-graph", "-T", "fill(42, description)"}).SetOutput([]byte("wrapped"))
+	ctx := test.NewTestContext(commandRunner)
+	model := New(ctx)
+	item := common.SelectedRevision{ChangeId: "change", CommitId: "commit", ObjectKind: "description"}
+
+	due := model.refreshPreviewForItem(item, true)()
+	model.ViewRect(render.NewDisplayContext(), layout.NewBox(layout.Rect(0, 0, 42, 5)))
+	test.SimulateModel(model, model.Update(due))
+
+	assert.Equal(t, "wrapped", model.content)
 }

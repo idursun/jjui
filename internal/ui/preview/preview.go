@@ -175,6 +175,8 @@ func (m *Model) Update(msg tea.Msg) tea.Cmd {
 		return m.refreshPreviewForItem(m.context.Selection().Highlighted, false)
 	case common.RefreshMsg:
 		return m.refreshPreviewForItem(m.context.Selection().Highlighted, true)
+	case refreshDueMsg:
+		return m.runPreview(msg.item, msg.force)
 	case updatePreviewContentMsg:
 		sameItem := m.contentItem != nil && m.contentItem.Equal(msg.contentItem)
 		yOffset, xOffset := m.view.YOffset(), m.view.XOffset()
@@ -243,55 +245,74 @@ func (m *Model) reset() {
 	m.view.SetXOffset(0)
 }
 
+// refreshDueMsg arrives on the UI goroutine once the debounce has passed, so
+// the preview has been drawn at its size.
+type refreshDueMsg struct {
+	item  common.SelectedItem
+	force bool
+}
+
 // A refresh re-runs the command for the same item because the repository may have changed under it.
 func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.Cmd {
 	if m.cancelRun != nil {
 		m.cancelRun()
 	}
+	return common.Debounce(debounceId, debounceDuration, func() tea.Msg {
+		return refreshDueMsg{item: item, force: force}
+	})
+}
+
+func (m *Model) runPreview(item common.SelectedItem, force bool) tea.Cmd {
+	if !force && m.contentItem != nil && m.contentItem.Equal(item) {
+		return nil
+	}
+	if m.cancelRun != nil {
+		m.cancelRun()
+	}
 	ctx, cancel := stdcontext.WithCancel(stdcontext.Background())
 	m.cancelRun = cancel
-	return common.Debounce(debounceId, debounceDuration, func() tea.Msg {
-		kind, value, changeId, commitId := "revision", "", "", ""
-		switch sel := item.(type) {
-		case common.SelectedFile:
-			kind, value, changeId, commitId = "file", sel.File.Escaped(), sel.ChangeId, sel.CommitId
-		case common.SelectedRevision:
-			if sel.ObjectKind != "" {
-				kind = sel.ObjectKind
-			}
-			value, changeId, commitId = sel.ObjectValue, sel.ChangeId, sel.CommitId
-		case common.SelectedCommit:
-			kind, value, commitId = "commit", sel.CommitId, sel.CommitId
-		case common.SelectedOperation:
-			kind, value = "operation", sel.OperationId
+	kind, value, changeId, commitId := "revision", "", "", ""
+	switch sel := item.(type) {
+	case common.SelectedFile:
+		kind, value, changeId, commitId = "file", sel.File.Escaped(), sel.ChangeId, sel.CommitId
+	case common.SelectedRevision:
+		if sel.ObjectKind != "" {
+			kind = sel.ObjectKind
 		}
-		object, ok := config.Current.Preview.Object[kind]
-		if !ok {
-			object = config.Current.Preview.Object["revision"]
-		}
-		if len(object.Command) == 0 {
-			return nil
-		}
-		args := jj.TemplatedArgs(object.Command, map[string]string{
-			jj.RevsetPlaceholder:         m.context.CurrentRevset,
-			jj.ObjectValuePlaceholder:    value,
-			jj.ObjectChangeIdPlaceholder: changeId,
-			jj.ObjectCommitIdPlaceholder: commitId,
-			jj.PreviewWidthPlaceholder:   strconv.Itoa(m.view.Width()),
-		})
-
-		env := []string{
-			// The preview subprocess does not run in a pane-sized PTY, so let
-			// width-sensitive tools like `jj diff` see the preview size via the
-			// conventional terminal size environment variables.
-			"DFT_WIDTH=" + strconv.Itoa(m.view.Width()), // difftastic
-			"COLUMNS=" + strconv.Itoa(m.view.Width()),
-			"LINES=" + strconv.Itoa(m.view.Height()),
-		}
-		if !force && m.contentItem != nil && m.contentItem.Equal(item) {
-			return nil
-		}
+		value, changeId, commitId = sel.ObjectValue, sel.ChangeId, sel.CommitId
+	case common.SelectedCommit:
+		kind, value, commitId = "commit", sel.CommitId, sel.CommitId
+	case common.SelectedOperation:
+		kind, value = "operation", sel.OperationId
+	}
+	object, ok := config.Current.Preview.Object[kind]
+	if !ok {
+		object = config.Current.Preview.Object["revision"]
+	}
+	if len(object.Command) == 0 {
+		return nil
+	}
+	width, height := m.view.Width(), m.view.Height()
+	args := jj.TemplatedArgs(object.Command, map[string]string{
+		jj.RevsetPlaceholder:         m.context.CurrentRevset,
+		jj.ObjectValuePlaceholder:    value,
+		jj.ObjectChangeIdPlaceholder: changeId,
+		jj.ObjectCommitIdPlaceholder: commitId,
+		jj.PreviewWidthPlaceholder:   strconv.Itoa(width),
+	})
+	env := []string{
+		// The preview subprocess does not run in a pane-sized PTY, so let
+		// width-sensitive tools like `jj diff` see the preview size via the
+		// conventional terminal size environment variables.
+		"DFT_WIDTH=" + strconv.Itoa(width), // difftastic
+		"COLUMNS=" + strconv.Itoa(width),
+		"LINES=" + strconv.Itoa(height),
+	}
+	return func() tea.Msg {
 		output, err := m.context.RunCommandImmediateWithContext(ctx, args, env)
+		if ctx.Err() != nil {
+			return nil
+		}
 		content := string(output)
 		if err != nil {
 			content = err.Error()
@@ -301,7 +322,7 @@ func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.
 			content:     strings.TrimRight(content, " \t\r\n"),
 			command:     "jj " + strings.Join(args, " "),
 		}
-	})
+	}
 }
 
 func New(context *context.MainContext) *Model {
