@@ -13,10 +13,10 @@ func TestPreviewObject(t *testing.T) {
 		wantKind  string
 		wantValue string
 	}{
-		{"plain bookmark", textObject{Kind: textObjectBookmark, Value: "exp/text-objects"}, "bookmark", "exp/text-objects"},
-		{"remote bookmark", textObject{Kind: textObjectBookmark, Value: "main", Remote: "origin"}, "bookmark", "main@origin"},
-		{"quoted bookmark", textObject{Kind: textObjectBookmark, Value: "a b", Remote: "origin"}, "bookmark", `"a b"@origin`},
-		{"conflicted bookmark", textObject{Kind: textObjectBookmark, Value: "main", Conflicted: true}, "conflicted_bookmark", `exact:"main"`},
+		{"plain bookmark", textObject{Kind: textObjectBookmark, Value: "exp/text-objects"}, "bookmark", `bookmarks(exact:"exp/text-objects")`},
+		{"remote bookmark", textObject{Kind: textObjectBookmark, Value: "main", Remote: "origin"}, "bookmark", `remote_bookmarks(exact:"main", exact:"origin")`},
+		{"quoted bookmark", textObject{Kind: textObjectBookmark, Value: `a "b"`, Remote: "origin"}, "bookmark", `remote_bookmarks(exact:"a \"b\"", exact:"origin")`},
+		{"conflicted bookmark", textObject{Kind: textObjectBookmark, Value: "main", Conflicted: true}, "bookmark", `bookmarks(exact:"main")`},
 		{"node is the revision", textObject{Kind: textObjectNode, Value: "○"}, "revision", "○"},
 		{"other kind", textObject{Kind: textObjectAuthor, Value: "me"}, "author", "me"},
 	}

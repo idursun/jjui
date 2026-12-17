@@ -941,7 +941,7 @@ func TestModel_SelectionCarriesTheFocusedObjectAsShown(t *testing.T) {
 
 	model.focusedObjectKind, model.focusedObjectIndex = textObjectBookmark, 1
 	rev = model.Selection().Highlighted.(appContext.SelectedRevision)
-	assert.Equal(t, "second@origin", rev.ObjectValue, "the preview keeps its jj argument")
+	assert.Equal(t, `remote_bookmarks(exact:"second", exact:"origin")`, rev.ObjectValue, "the preview keeps its jj argument")
 	assert.Equal(t, "second", rev.ObjectText)
 	assert.Equal(t, "origin", rev.ObjectRemote)
 	assert.False(t, rev.ObjectConflicted)

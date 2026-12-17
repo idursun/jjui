@@ -470,14 +470,11 @@ func previewObject(obj *textObject) (string, string) {
 	if obj.Kind != textObjectBookmark {
 		return obj.Kind, obj.Value
 	}
-	if obj.Conflicted {
-		return "conflicted_bookmark", jj.ExactStringPattern(obj.Value)
-	}
-	value := revsetSymbol(obj.Value)
+	// A function rather than a symbol, which jj refuses for a conflicted bookmark.
 	if obj.Remote != "" {
-		value += "@" + revsetSymbol(obj.Remote)
+		return obj.Kind, "remote_bookmarks(" + jj.ExactStringPattern(obj.Value) + ", " + jj.ExactStringPattern(obj.Remote) + ")"
 	}
-	return obj.Kind, value
+	return obj.Kind, "bookmarks(" + jj.ExactStringPattern(obj.Value) + ")"
 }
 
 func revsetSymbol(name string) string {
@@ -1524,8 +1521,20 @@ func (m *Model) focusedBookmark() (string, bool) {
 	if obj == nil || obj.Kind != textObjectBookmark {
 		return "", false
 	}
-	kind, value := previewObject(obj)
-	return value, kind == textObjectBookmark
+	return bookmarkSymbol(obj)
+}
+
+// bookmarkSymbol is the bookmark as a revset symbol, which jj refuses for a
+// conflicted bookmark.
+func bookmarkSymbol(obj *textObject) (string, bool) {
+	if obj.Conflicted {
+		return "", false
+	}
+	value := revsetSymbol(obj.Value)
+	if obj.Remote != "" {
+		value += "@" + revsetSymbol(obj.Remote)
+	}
+	return value, true
 }
 
 func (m *Model) startSplit(intent intents.StartSplit) tea.Cmd {

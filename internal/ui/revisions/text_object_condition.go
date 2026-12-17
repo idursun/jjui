@@ -16,8 +16,8 @@ func revsetCondition(obj *textObject, commit *jj.Commit) (string, string) {
 	case textObjectCommitId:
 		return "::" + commit.CommitId, ""
 	case textObjectBookmark:
-		kind, value := previewObject(obj)
-		if kind != textObjectBookmark {
+		value, ok := bookmarkSymbol(obj)
+		if !ok {
 			return "", "Conflicted bookmarks cannot be added to the revset"
 		}
 		return jj.BookmarkForkPoint(value) + ".." + value, ""

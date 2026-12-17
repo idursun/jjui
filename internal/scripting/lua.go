@@ -775,8 +775,6 @@ func objectTable(L *lua.LState, item common.SelectedRevision) *lua.LTable {
 	switch kind {
 	case "", "node":
 		kind, value = "revision", item.ChangeId
-	case "conflicted_bookmark":
-		kind = "bookmark"
 	case "remote_all":
 		kind = "remote"
 		tbl.RawSetString("all", lua.LTrue)

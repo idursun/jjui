@@ -47,8 +47,6 @@ bindings_profile = ":builtin"
     command = ["log", "--color", "always", "-r", "$object.change_id", "--no-graph", "-T", "fill($preview_width, description)"]
   [preview.object.bookmark]
     command = ["log", "--color", "always", "-r", "fork_point(trunk() | $object.value)::$object.value"]
-  [preview.object.conflicted_bookmark]
-    command = ["bookmark", "list", "--color", "always", "$object.value"]
   [preview.object.conflict]
     command = ["resolve", "--color", "always", "--list", "-r", "$object.change_id"]
   [preview.object.file]
