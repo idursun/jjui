@@ -1449,17 +1449,6 @@ func (m *Model) navigate(intent intents.Navigate) tea.Cmd {
 	return m.seekRow(moveTo)
 }
 
-// resolveNavigationRevision asks jj for the change id behind a revset expression.
-// It returns "" when the revset does not resolve.
-func (m *Model) resolveNavigationRevision(revision string) string {
-	output, err := m.context.RunCommandImmediate(jj.ResolveRevisionID(revision))
-	if err != nil {
-		return ""
-	}
-	changeID, _, _ := strings.Cut(string(output), ";")
-	return strings.TrimSpace(changeID)
-}
-
 func (m *Model) startDescribe(intent intents.Describe) tea.Cmd {
 	selected := intent.Selected
 	if len(selected.Revisions) == 0 {
