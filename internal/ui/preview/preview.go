@@ -261,7 +261,7 @@ func (m *Model) refreshPreviewForItem(item common.SelectedItem, force bool) tea.
 			}
 			value, changeId, commitId = sel.ObjectValue, sel.ChangeId, sel.CommitId
 		case common.SelectedCommit:
-			kind, value, commitId = "evolog", sel.CommitId, sel.CommitId
+			kind, value, commitId = "commit", sel.CommitId, sel.CommitId
 		case common.SelectedOperation:
 			kind, value = "operation", sel.OperationId
 		}

@@ -67,7 +67,7 @@ file_command = ["diff"]
 	warnings := DeprecatedConfigWarnings(content)
 	assert.Equal(t, []string{
 		"preview.revision_command is no longer supported; use [preview.object.revision] command, with $object.change_id, $object.commit_id or $object.value",
-		"preview.evolog_command is no longer supported; use [preview.object.evolog] command, with $object.change_id, $object.commit_id or $object.value",
+		"preview.evolog_command is no longer supported; use [preview.object.commit] command, with $object.change_id, $object.commit_id or $object.value",
 		"preview.oplog_command is no longer supported; use [preview.object.operation] command, with $object.change_id, $object.commit_id or $object.value",
 		"preview.file_command is no longer supported; use [preview.object.file] command, with $object.change_id, $object.commit_id or $object.value",
 	}, warnings)

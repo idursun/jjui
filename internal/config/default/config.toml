@@ -55,7 +55,7 @@ bindings_profile = ":builtin"
     command = ["diff", "--color", "always", "-r", "$object.change_id", "$object.value"]
   [preview.object.operation]
     command = ["op", "show", "$object.value", "--color", "always"]
-  [preview.object.evolog]
+  [preview.object.commit]
     command = ["evolog", "--color", "always", "-r", "$object.value", "-p", "-n", "1"]
   [preview.object.remote]
     command = ["bookmark", "list", "--color", "always", "--remote", "$object.value"]

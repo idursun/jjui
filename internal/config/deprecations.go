@@ -32,7 +32,7 @@ func DeprecatedConfigWarnings(content string) []string {
 	}
 	for _, key := range []struct{ old, replacement string }{
 		{"revision_command", "revision"},
-		{"evolog_command", "evolog"},
+		{"evolog_command", "commit"},
 		{"oplog_command", "operation"},
 		{"file_command", "file"},
 	} {
