@@ -26,7 +26,7 @@ func Test_Git_GOpensTheRemotesAndPushes(t *testing.T) {
 		}
 	}
 	send(ghostty.KeyG, "g")
-	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "back to log") }); err != nil {
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "fetch tracked") }); err != nil {
 		t.Fatalf("g did not focus the remotes: %v", err)
 	}
 	send(ghostty.KeyL, "l")
@@ -59,7 +59,7 @@ func Test_Git_PushesTrackedAndDeletedToAllRemotes(t *testing.T) {
 	if err := session.SendKey(ghostty.KeyG, "g", 0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "back to log") }); err != nil {
+	if _, err := session.WaitForScreen(ctx, func(screen []string) bool { return screenContains(screen, "fetch tracked") }); err != nil {
 		t.Fatalf("g did not focus the remotes: %v", err)
 	}
 	if err := session.SendKey(ghostty.KeyP, "P", ghostty.ModShift); err != nil {

@@ -96,7 +96,7 @@ func Test_TextObjects_DiffsFocusedBookmarkFromItsForkPoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := session.WaitForScreen(ctx, func(screen []string) bool {
-		return screenContains(screen, "diff      w toggle wrap") && screenContains(screen, "on the branch")
+		return screenContains(screen, "diff      [ prev file") && screenContains(screen, "on the branch")
 	}); err != nil {
 		t.Fatalf("d did not open the bookmark's range diff: %v", err)
 	}
@@ -774,7 +774,7 @@ func Test_TextObjects_LuaSeesFocusedRemote(t *testing.T) {
 	h := &Harness{t: t, repo: repo, bin: jjuiBinary(t)}
 	h.Start("shipped")
 	h.Key("g")
-	h.WaitText("next remote")
+	h.WaitMode("remotes")
 	h.Key("Y")
 	h.WaitText("revision|")
 	h.Key("l")
