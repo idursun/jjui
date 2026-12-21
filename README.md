@@ -177,11 +177,13 @@ nix develop github:idursun/jjui
 
 ### From go install
 
-To install the latest released (or pre-released) version:
+To install the latest released version:
 
 ```shell
 go install github.com/idursun/jjui/cmd/jjui@latest
 ```
+
+To install a pre-release, use its tag (for example `@v0.11.0-rc.1`) instead of `@latest`.
 
 To install the latest commit from `main`:
 
