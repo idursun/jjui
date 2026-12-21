@@ -1,7 +1,7 @@
 name: Build and Release Go Binaries
 on:
   release:
-    types: [created]
+    types: [published]
 jobs:
   build:
     name: Build and Publish
