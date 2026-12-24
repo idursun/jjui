@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   buildGo127Module,
   version ? "dev",
 }:
@@ -20,6 +21,8 @@ buildGo127Module {
   };
   vendorHash = lib.strings.trim (builtins.readFile ./vendor-hash);
   doCheck = true;
+  # TestServerAskpass listens on localhost, which the macOS sandbox blocks
+  checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [ "-skip=TestServerAskpass" ];
 
   ldflags = [
     "-s"
