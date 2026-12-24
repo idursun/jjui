@@ -22,7 +22,7 @@ jobs:
   test:
     strategy:
       matrix:
-        platform: [ubuntu-latest, macos-latest]
+        platform: [ubuntu-latest, macos-26-intel]
     runs-on: ${{ matrix.platform }}
     needs: lint
     steps:
