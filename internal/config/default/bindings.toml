@@ -95,8 +95,6 @@ bindings = [
     { key = "shift+t", action = "revisions.open_set_tag", scope = "revisions", desc = "set tag" },
     { key = "shift+n", action = "revisions.open_add_workspace", scope = "revisions", desc = "add workspace" },
     { key = "shift+c", action = "revisions.open_comments", scope = "revisions", desc = "comment" },
-    { key = "shift+j", action = "revisions.jump_to_parent", scope = "revisions", desc = "jump to parent" },
-    { key = "shift+k", action = "revisions.jump_to_child", scope = "revisions", desc = "jump to child" },
     { key = "alt+n", action = "revisions.open_new_between", scope = "revisions", desc = "new between" },
     { key = "alt+s", action = "revisions.split_parallel", scope = "revisions", desc = "split parallel" },
     { key = "alt+e", action = "revisions.force_edit", scope = "revisions", desc = "force edit" },
@@ -112,6 +110,8 @@ bindings = [
     # revisions.nav
     { key = ["up", "k"], action = "revisions.move_up", scope = "revisions.nav", desc = "up" },
     { key = ["down", "j"], action = "revisions.move_down", scope = "revisions.nav", desc = "down" },
+    { key = "shift+j", action = "revisions.jump_to_parent", scope = "revisions.nav", desc = "jump to parent" },
+    { key = "shift+k", action = "revisions.jump_to_child", scope = "revisions.nav", desc = "jump to child" },
     { key = "@", action = "revisions.jump_to_working_copy", scope = "revisions.nav", desc = "jump to working copy" },
     { key = "f", action = "revisions.ace_jump", scope = "revisions.nav", desc = "ace jump" },
     { key = "pgup", action = "revisions.page_up", scope = "revisions.nav", desc = "pgup" },

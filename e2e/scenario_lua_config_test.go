@@ -349,8 +349,7 @@ func Test_DefaultStatusBindingsFollowEmptyAndRootRevisionState(t *testing.T) {
 	if _, err := h.session.WaitForStableScreen(h.ctx, 3, func(screen []string) bool {
 		return statusHasEntry(screen, "d", "diff") &&
 			statusHasEntry(screen, "shift+c", "comment") &&
-			statusHasEntry(screen, "shift+m", "set parents") &&
-			statusHasEntry(screen, "shift+j", "jump to parent")
+			statusHasEntry(screen, "shift+m", "set parents")
 	}); err != nil {
 		t.Fatalf("expanded status help did not show unavailable actions for the root revision: %v", err)
 	}
