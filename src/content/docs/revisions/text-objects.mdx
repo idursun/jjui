@@ -38,7 +38,7 @@ The focused object is underlined (theme key `revisions object:selected`).
 
 The focused kind sticks when you move with `j`/`k`. Focus a bookmark, then move down, and the cursor lands on the bookmark of the next revision that has one.
 
-`shift+j` and `shift+k` jump to the next or previous revision that has an object of the focused kind. When the revision itself is focused, they keep their usual meaning of jumping to the parent and to the children.
+`shift+j` and `shift+k` jump to the next or previous revision that has an object of the focused kind. When the revision itself is focused, they keep their usual meaning of jumping to the parent and to the child.
 
 ## Actions per kind
 
@@ -79,7 +79,7 @@ Each kind has its own keys, active only while an object of that kind is focused.
 
 Deleting objects uses `x`, not `d`. `d` is always a read-only diff. Only removing a workspace asks for confirmation.
 
-The default keys are listed in `internal/config/default/bindings.toml`. Many of these actions are written in Lua in the default config, so you can override any of them by defining an action with the same name.
+The default keys are listed in `internal/config/default/bindings.toml`. You can [override](/jjui/customization/actions-and-bindings#overriding-built-in-actions) any of these actions by defining an action with the same name.
 
 ## Narrowing the revset with `*`
 
@@ -122,7 +122,7 @@ For example, check several bookmarks or tags with `space` and press `shift+g` to
 
 ## Workspaces view
 
-`w` sets the revset to `working_copies()` and focuses the workspace labels, so you can switch to, rename or forget a workspace from there. `esc` brings back the previous revset. With a single workspace there is nothing to show, and `jjui` says so.
+`w` sets the revset to `working_copies()` and focuses the workspace labels, so you can switch to, rename or forget a workspace from there. `esc` brings back the previous revset and the revision you started from. With a single workspace there is nothing to show, and `jjui` says so.
 
 `shift+n` adds a workspace at the selected revision.
 
@@ -130,7 +130,7 @@ For example, check several bookmarks or tags with `space` and press `shift+g` to
 
 ## Preview follows the focus
 
-The [Preview](/jjui/preview) shows what the focused object is about: a revision shows its diff, a bookmark shows everything its branch changed, a description shows the full message, a conflict lists the conflicted files, and a remote shows its bookmarks. What each kind runs is configurable under `[preview.object.<kind>]`.
+The [Preview](/jjui/preview) shows what the focused object is about: a revision shows its diff, a bookmark lists the commits on its branch, a description shows the full message, a conflict lists the conflicted files, and a remote shows its bookmarks. What each kind runs is configurable under `[preview.object.<kind>]`.
 
 ## See also
 

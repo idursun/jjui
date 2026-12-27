@@ -11,14 +11,14 @@ Bookmarks are [text objects](/jjui/revisions/text-objects) on the revisions they
 
 {/* TODO: screenshot */}
 
-Press `b` to open the bookmarks view. The revset becomes `bookmarks() | remote_bookmarks()` and the cursor lands on a bookmark. A bookmarks bar under the revset line shows the available remotes and the current name filter.
+Press `b` to open the bookmarks view. The revset becomes `bookmarks() | remote_bookmarks()` and the cursor lands on the bookmark nearest to the revision you were on. A bookmarks bar under the revset line shows the available remotes and the current name filter.
 
 | Key | Action |
 |-----|--------|
 | `tab` / `shift+tab` | Next / previous remote. Selecting `origin` sets the revset to `remote_bookmarks(remote=exact:"origin")` |
 | `/` | Filter bookmarks by name (`enter` applies, `esc` cancels) |
 | `k` / `up` at the top of the log | Focus the remotes line (see [Remotes](/jjui/git)) |
-| `esc` | Leave the bookmarks view and restore the previous revset |
+| `esc` | Leave the bookmarks view, restore the previous revset and return to the revision you started from |
 
 The bar starts with `all` and `local` entries, followed by each configured remote.
 

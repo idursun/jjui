@@ -9,7 +9,7 @@ Press `g` to open the remotes line. It opens the [bookmarks view](/jjui/bookmark
 
 ## Remote objects
 
-Each configured remote is an object on the line, preceded by `all` and `local` entries. Moving between them changes the revset (`all` shows local and remote bookmarks, `local` only local ones, a remote only that remote's bookmarks) and the preview, which shows that remote's bookmarks or, for `all`, the output of `jj git remote list`. You can also click an entry.
+Each configured remote is an object on the line, preceded by `all` and `local` entries. Moving between them changes the revset (`all` shows local and remote bookmarks, `local` only local ones, a remote only that remote's bookmarks) and the preview, which shows that remote's bookmarks. On `all` and `local` the preview keeps showing the revision. You can also click an entry.
 
 ## Keys
 
@@ -18,13 +18,13 @@ Each configured remote is an object on the line, preceded by `all` and `local` e
 | `h` / `l` or arrows | Previous / next remote |
 | `j` / `down` | Back to the log |
 | `f` | Fetch |
-| `t` | Fetch tracked |
-| `p` | Push |
-| `P` | Push tracked |
-| `d` | Push deleted |
-| `D` | Push all and deleted |
+| `t` | Fetch tracked bookmarks |
+| `P` | Push tracked bookmarks |
+| `D` | Push deleted bookmarks |
 | `r` | Rename the remote (`enter` applies, `esc` cancels) |
 | `x` | Remove the remote (asks for confirmation) |
+
+On `all`, fetching and pushing apply to every remote. `local` has nothing to fetch or push, and only a single remote can be renamed or removed.
 
 ## Per-bookmark and per-change pushes
 
@@ -34,6 +34,18 @@ The old Git menu commands for single bookmarks and changes now live on the thing
 - `G` on a focused change id pushes the change (`jj git push --change`).
 
 See [Bookmarks](/jjui/bookmarks) and [Text objects](/jjui/revisions/text-objects).
+
+## Push options
+
+The push actions of change ids, bookmarks and tags accept `options`. Each one is passed to `jj git push` as `-o <option>`. For example, to push a change and skip CI on GitLab:
+
+```toml
+[[bindings]]
+key = "alt+g"
+action = "revisions.change_id.push"
+scope = "revisions.change_id"
+args = { options = ["ci.skip"] }
+```
 
 ## Credential prompts
 

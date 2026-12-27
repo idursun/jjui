@@ -39,7 +39,7 @@ desc = "hello"
 
 Helper functions and the `revisions`, `revset`, and `context` tables are available both as top-level globals and under the `jjui` namespace — `flash(...)` and `jjui.flash(...)` are the same, and `revisions.edit()` and `jjui.revisions.edit()` are the same.
 
-Other built-in action scopes (`ui`, `diff`, `oplog`, `comment`, `undo`, `redo`, `choose`, `input`, `command_history`, `file_search`) are **only** available under the `jjui` namespace — e.g. `jjui.oplog.restore()`, not `oplog.restore()`.
+Other built-in action scopes (`ui`, `diff`, `oplog`, `comment`, `undo`, `redo`, `choose`, `input`, `command_history`, `file_view`) are **only** available under the `jjui` namespace — e.g. `jjui.oplog.restore()`, not `oplog.restore()`.
 
 Built-in action wrappers are additionally available under `jjui.builtin.*`, which forces built-in resolution and ignores any user-defined overrides for those action names.
 
@@ -56,9 +56,6 @@ Read-only access to the currently highlighted or selected item.
 | `context.file()` | string | Only when a file is selected in the details view |
 | `context.operation_id()` | string | Only in the oplog |
 | `context.object()` | object | The focused [object](#objects); the revision itself when nothing on it is focused |
-| `context.checked_files()` | string[] | Files checked in the details view |
-| `context.checked_change_ids()` | string[] | Checked revisions or files |
-| `context.checked_commit_ids()` | string[] | Checked revisions, files, or commits |
 | `context.checked_objects()` | object[] | Checked [objects](#objects), in the order they were checked |
 
 The selection getters read live UI state when called. After a yielding action or
@@ -68,9 +65,9 @@ visible when the refresh completes:
 
 ```lua
 revisions.refresh()
-local commits = context.checked_commit_ids()
-if #commits > 0 then
-  flash("Selected " .. #commits .. " commits")
+local objects = context.checked_objects()
+if #objects > 0 then
+  flash("Checked " .. #objects .. " objects")
 end
 ```
 
@@ -95,7 +92,7 @@ end
 ```
 
 These functions are also available through the `jjui` namespace, such as
-`jjui.context.checked_commit_ids()` and
+`jjui.context.checked_objects()` and
 `jjui.revisions.inline_describe.content()`.
 
 ### Objects
@@ -121,7 +118,7 @@ if object.kind == "bookmark" and not object.remote then
 end
 ```
 
-Many of the default object actions (`revisions.bookmark.push`, `revisions.tag.delete`, `revisions.workspace.switch`, ...) are written in Lua in the default `config.toml`, which makes them good examples to copy from.
+The built-in actions for each kind of object are listed under [per-object actions](#per-object-actions).
 
 ---
 
@@ -237,7 +234,8 @@ revset.set({ value = "trunk()" })
 | `revisions.object_focus({ kind })` | Focus the first object of that kind |
 | `revisions.object_cycle({ kind })` | Focus the next object of that kind on the revision |
 | `revisions.add_to_revset()` | Narrow the revset to the focused object |
-| `revisions.quick_search_next()` / `_prev()` / `_clear()` | |
+| `revisions.quick_search.next()` / `prev()` / `clear()` | |
+| `revisions.show_bookmarks()` / `show_remotes()` / `show_workspaces()` | Show the bookmarks view, the remotes line or the workspaces view |
 | `revisions.open_abandon()` | Enter abandon mode |
 | `revisions.open_details()` | Open the details view |
 | `revisions.open_duplicate()` | Enter duplicate mode |
@@ -424,14 +422,21 @@ Shared target picker used by rebase, squash, duplicate, revert, and diff range.
 |----------|-------|
 | `revisions.object.jump_next()` / `jump_prev()` | Jump to the next or previous revision that has an object of the focused kind |
 
-### revisions.bookmark.* / revisions.workspace.*
+### Per-object actions
 
-Actions on the focused bookmark or workspace that open an input or a confirmation. The remaining per-object actions (`push`, `fetch`, `delete`, `forget`, `advance`, ...) are defined in Lua in the default config.
+Actions on the focused object. `options` is a list of strings, each passed to `jj git push` as `-o <option>`.
 
 | Function |
 |----------|
+| `revisions.change_id.push({ options? })` / `force_rewrite()` |
+| `revisions.bookmark.push({ options? })` / `fetch()` / `advance()` / `delete()` / `forget()` |
 | `revisions.bookmark.rename()` / `move()` / `track()` / `untrack()` |
-| `revisions.workspace.rename()` / `remove()` |
+| `revisions.tag.push({ options? })` / `delete()` / `track()` / `untrack()` |
+| `revisions.workspace.switch()` / `rename()` / `remove()` / `forget()` / `update_stale()` |
+| `revisions.divergent.show_all()` / `abandon()` / `update_change_id()` |
+| `revisions.elided.show_all()` |
+| `revisions.description.edit()` |
+| `revisions.author.reset()` / `revisions.timestamp.reset()` |
 | `revisions.set_tag.apply()` / `cancel()` |
 | `revisions.add_workspace.apply()` / `cancel()` |
 | `revisions.rename_workspace.apply()` / `cancel()` |
@@ -460,7 +465,7 @@ Available while the bookmarks view is shown.
 |----------|-------|
 | `revset.bookmarks.edit_filter()` | Filter bookmarks by name |
 | `revset.bookmarks.filter_input.apply()` / `filter_input.cancel()` | |
-| `revset.bookmarks.cancel()` | Leave the bookmarks view and restore the previous revset |
+| `revset.bookmarks.cancel()` | Leave the bookmarks view, restore the previous revset and return to the revision you started from |
 | `revset.bookmarks.focus_remotes()` | Move to the remotes line |
 | `revset.bookmarks.next_remote()` / `prev_remote()` | |
 
@@ -473,8 +478,7 @@ Available while the remotes line is focused.
 | `revset.bookmarks.remotes.next()` / `prev()` | Move between remotes |
 | `revset.bookmarks.remotes.leave()` | Back to the log |
 | `revset.bookmarks.remotes.fetch()` / `fetch_tracked()` | |
-| `revset.bookmarks.remotes.push()` / `push_tracked()` | |
-| `revset.bookmarks.remotes.push_deleted()` / `push_all_deleted()` | |
+| `revset.bookmarks.remotes.push_tracked()` / `push_deleted()` | |
 | `revset.bookmarks.remotes.rename()` / `remove()` | |
 | `revset.bookmarks.remotes.editor.apply()` / `cancel()` | Rename input |
 | `revset.bookmarks.remotes.confirmation.apply()` / `cancel()` / `next()` / `prev()` | Remove confirmation |
@@ -516,6 +520,7 @@ Also available as a top-level global — `ui.cancel()` and `jjui.ui.cancel()` ar
 | `jjui.oplog.open_quick_search()` |
 | `jjui.oplog.move_up()` / `jjui.oplog.move_down()` |
 | `jjui.oplog.page_up()` / `jjui.oplog.page_down()` |
+| `jjui.oplog.jump_to_parent()` |
 | `jjui.oplog.cancel()` |
 
 ### jjui.comment.*
@@ -584,14 +589,3 @@ Also available as a top-level global — `diff.show(content)` and `jjui.diff.sho
 | `jjui.command_history.move_up()` / `jjui.command_history.move_down()` |
 | `jjui.command_history.cancel()` |
 | `jjui.command_history.delete_selected()` |
-
-### jjui.file_search.*
-
-| Function |
-|----------|
-| `jjui.file_search.move_up()` / `jjui.file_search.move_down()` |
-| `jjui.file_search.page_up()` / `jjui.file_search.page_down()` |
-| `jjui.file_search.preview_half_page_up()` / `jjui.file_search.preview_half_page_down()` |
-| `jjui.file_search.toggle()` |
-| `jjui.file_search.edit()` |
-| `jjui.file_search.apply()` / `jjui.file_search.cancel()` |

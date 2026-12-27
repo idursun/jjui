@@ -42,7 +42,7 @@ See [Text objects](/jjui/revisions/text-objects) for the full list of objects an
 |-----|-----|
 | `l` / `right` opens details | `ii` focuses the change id, then `j` moves into the file list. `h`/`l` from a file go back to the change id, `esc` closes details |
 | `b` bookmarks menu, `interactive_bookmark_pane` | `b` opens the bookmarks view (`revisions.show_bookmarks`): the log with the revset set to `bookmarks() \| remote_bookmarks()`. `tab`/`shift+tab` switch remote, `/` filters, `esc` leaves |
-| `g` git menu | `g` focuses the remotes line (`revisions.show_remotes`). Per remote: `f` fetch, `t` fetch tracked, `p` push, `P` push tracked, `d` push deleted, `D` push all and deleted, `r` rename, `x` remove |
+| `g` git menu | `g` focuses the remotes line (`revisions.show_remotes`). Per remote: `f` fetch, `t` fetch tracked, `P` push tracked, `D` push deleted, `r` rename, `x` remove. On `all`, fetch and push apply to every remote |
 | Git menu push of a bookmark | `G` on a focused bookmark |
 | Git menu fetch of a bookmark | `F` on a focused bookmark |
 | Git menu push of a change | `G` on a focused change id |
@@ -142,7 +142,7 @@ Rebind any `[[bindings]]` that reference an action below. A binding that uses a 
 | `bookmarks.bookmark_track`, `bookmark_pane.track` | `revisions.bookmark.track` |
 | `bookmarks.bookmark_untrack`, `bookmark_pane.untrack` | `revisions.bookmark.untrack` |
 | `bookmark_pane.rename` | `revisions.bookmark.rename` |
-| `bookmark_pane.push`, `git.push` | `revisions.bookmark.push`, or `revset.bookmarks.remotes.push` on the remotes line |
+| `bookmark_pane.push`, `git.push` | `revisions.bookmark.push`, or `revset.bookmarks.remotes.push_tracked` / `push_deleted` on the remotes line |
 | `bookmark_pane.fetch`, `git.fetch` | `revisions.bookmark.fetch`, or `revset.bookmarks.remotes.fetch` on the remotes line |
 | `bookmark_pane.filter`, `bookmarks.filter` | `revset.bookmarks.edit_filter` |
 | `bookmark_pane.cycle_remotes`, `bookmarks.cycle_remotes`, `git.cycle_remotes` | `revset.bookmarks.next_remote` |
@@ -165,7 +165,7 @@ New scopes and actions you may want to bind: `revisions.object_next`, `revisions
 
 ### Navigation scope
 
-Navigation keys (`j`/`k`, `pgup`/`pgdown`, `home`/`end`, `@`, `f` ace jump) now live in a shared `revisions.nav` scope that applies in the revisions view and in every operation (rebase, squash, revert, duplicate, abandon, absorb, set parents, diff range, new between, bookmark target). If you added or changed navigation keys in an operation scope, move the binding to `revisions.nav`:
+Navigation keys (`j`/`k`, `shift+j`/`shift+k`, `pgup`/`pgdown`, `home`/`end`, `@`, `f` ace jump) now live in a shared `revisions.nav` scope that applies in the revisions view and in every operation (rebase, squash, revert, duplicate, abandon, absorb, set parents, diff range, new between, bookmark target). If you added or changed navigation keys in an operation scope, move the binding to `revisions.nav`:
 
 ```toml
 [[bindings]]
@@ -209,9 +209,9 @@ end
 
 Also new: `exact(name)` quotes a name as a jj exact pattern (`exact:"main"`), and scripts started while another one runs are queued.
 
-### Default object actions are Lua actions
+### Overriding object actions
 
-Most object actions (`revisions.bookmark.push`, `revisions.bookmark.fetch`, `revisions.bookmark.delete`, `revisions.bookmark.forget`, `revisions.bookmark.advance`, `revisions.change_id.push`, `revisions.tag.delete`, `revisions.workspace.switch`, `revisions.divergent.*`, `revisions.show_bookmarks`, `revisions.show_remotes`, ...) are defined as `[[actions]]` in the default `config.toml`. Define an action with the same name in your own config to override one, and read the defaults as examples.
+Object actions such as `revisions.bookmark.push` and `revisions.workspace.switch` are built in. Define an action with the same name in your own config to override one, and call it under `jjui.builtin.*` to run the original.
 
 For the full API see [Lua Scripting](/jjui/customization/lua-scripting).
 
