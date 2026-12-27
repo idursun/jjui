@@ -6,13 +6,19 @@
 
 I have built it according to my own needs and will keep adding new features as I need them. I am open to feature requests and contributions.
 
-> [!NOTE]
-> `main` contains unreleased, breaking changes since **v0.10.14** (text objects,
-> the remotes line replacing the git menu, the removal of the bookmark pane, and
-> changes to the Lua API and key bindings). The [documentation](https://idursun.github.io/jjui/)
-> describes the latest release. If you install from `main` (`@HEAD` or from source),
-> expect your custom bindings and Lua scripts to need updating, and see the
-> commit history for details.
+> [!IMPORTANT]
+> `main` is now **v0.11**, which is not released yet and has breaking changes. The
+> latest release is **v0.10.14**, and it no longer matches `main` or this README.
+>
+> - The package managers and `@latest` install a released version (v0.10.x). The
+>   [documentation](https://idursun.github.io/jjui/) also describes the latest release.
+> - `@HEAD`, the flake in this repo and building from source install v0.11, which is
+>   described in the [v0.11 documentation](https://idursun.github.io/jjui/next/). Expect
+>   to update your custom key bindings and Lua scripts.
+>
+> The main changes in v0.11 are text objects, the remotes line replacing the git menu,
+> the removal of the bookmark pane, and changes to the Lua API and key bindings. See
+> [Migrating to v0.11](https://idursun.github.io/jjui/next/migrating/v0_11/) for details.
 
 ## Overview
 
@@ -45,7 +51,7 @@ You can rebase a revision, its branch or its descendants onto, before or after a
 
 ![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/rebase.gif)
 
-See [Rebase](https://idursun.github.io/jjui/revisions/rebase/) for detailed information.
+See [Rebase](https://idursun.github.io/jjui/next/revisions/rebase/) for detailed information.
 
 ### Squash
 You can squash a revision into another by pressing `S`.
@@ -57,7 +63,7 @@ The changed files of a revision are listed under it. You can restore, split, squ
 
 ![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/details.gif)
 
-For detailed information, see [Details](https://idursun.github.io/jjui/details/) page.
+For detailed information, see [Details](https://idursun.github.io/jjui/next/details/) page.
 
 ### Bookmarks
 You can set, rename, move, track, push and delete bookmarks. `b` shows the revisions with bookmarks, and can be narrowed down to a single remote.
@@ -80,14 +86,14 @@ You can set, rename, move, track, push and delete bookmarks. `b` shows the revis
 ![GIF](https://raw.github.com/idursun/jjui/docs-next/public/gifs/v0.11/annotation.gif)
 
 ### Op log
-You can switch to the op log by pressing `o`, and restore or revert operations. For more information, see [Op log](https://idursun.github.io/jjui/oplog/) page.
+You can switch to the op log by pressing `o`, and restore or revert operations. For more information, see [Op log](https://idursun.github.io/jjui/next/oplog/) page.
 
 ![Op log](https://raw.github.com/idursun/jjui/docs-next/public/images/v0.11/oplog.png)
 
 ### Preview
 `p` opens the preview of the selected item. For example, the diff of a revision, the branch of a bookmark or the bookmarks of a remote.
 
-For detailed information, see [Preview](https://idursun.github.io/jjui/preview/) page.
+For detailed information, see [Preview](https://idursun.github.io/jjui/next/preview/) page.
 
 ### Other actions
 * Diff with `d`, or between two revisions with `alt+d`
@@ -108,11 +114,11 @@ For detailed information, see [Preview](https://idursun.github.io/jjui/preview/)
 * Help with `f1`
 
 ### Lua scripting
-You can add new actions or override the built-in ones with Lua scripts. See [Lua Scripting](https://idursun.github.io/jjui/customization/lua-scripting/) for the API.
+You can add new actions or override the built-in ones with Lua scripts. See [Lua Scripting](https://idursun.github.io/jjui/next/customization/lua-scripting/) for the API.
 
 ## Configuration
 
-See [configuration](https://idursun.github.io/jjui/customization/config-toml/) section in the documentation.
+See [configuration](https://idursun.github.io/jjui/next/customization/config-toml/) section in the documentation.
 
 ## Installation
 
@@ -182,8 +188,6 @@ To install the latest released version:
 ```shell
 go install github.com/idursun/jjui/cmd/jjui@latest
 ```
-
-To install a pre-release, use its tag (for example `@v0.11.0-rc.1`) instead of `@latest`.
 
 To install the latest commit from `main`:
 
