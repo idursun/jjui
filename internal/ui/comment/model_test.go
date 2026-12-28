@@ -930,6 +930,33 @@ func TestWrappedPatchLinePaintsVisibleRowsDirectly(t *testing.T) {
 	assert.Equal(t, lineClickedMsg{SourceIndex: 0}, message)
 }
 
+func TestWrappedLinesAndCommentsShowEveryWideCharacter(t *testing.T) {
+	model := mouseTestModel(1)
+	model.document.files[0].Patch.Lines[0].Content = "一二三四五六"
+	model.wrap = true
+	model.addComment(Comment{
+		ChangeID: "commit",
+		File:     "a.go",
+		NewLines: lineRange{Start: 1, End: 1},
+		Text:     "七八九",
+	})
+
+	rendered := ansi.Strip(test.RenderImmediate(model, 17, 8))
+	var rows []string
+	for row := range strings.SplitSeq(rendered, "\n") {
+		rows = append(rows, strings.TrimRight(row, " "))
+	}
+	assert.Equal(t, []string{
+		"   1    1 │ 一二",
+		"          │ 三四",
+		"          │ 五六",
+		"            comme",
+		"            nt:",
+		"            七八",
+		"            九",
+	}, rows[1:])
+}
+
 func TestWrappedLinesAndCommentsPositionCursorAndScroll(t *testing.T) {
 	model := mouseTestModel(2)
 	model.renderer = newCommentRenderer(false)

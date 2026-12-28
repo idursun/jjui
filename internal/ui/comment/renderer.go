@@ -490,18 +490,10 @@ func (r *commentRenderer) contentSegments(
 	width, prefixWidth int,
 ) []string {
 	available := max(width-prefixWidth, 1)
-	contentWidth := ansi.StringWidth(content)
 	if !state.wrap {
 		return []string{ansi.Cut(content, state.scrollX, state.scrollX+available)}
 	}
-	if contentWidth <= available {
-		return []string{content}
-	}
-	var result []string
-	for start := 0; start < contentWidth; start += available {
-		result = append(result, ansi.Cut(content, start, min(start+available, contentWidth)))
-	}
-	return result
+	return render.WrapLine(content, available)
 }
 
 func drawRowSegment(
@@ -535,14 +527,9 @@ func (r *commentRenderer) renderComment(
 		}
 		text := style.Render(label + line)
 		available := max(width-contentColumn, 1)
-		textWidth := ansi.StringWidth(text)
-		if textWidth == 0 {
-			result = append(result, displayLine{ContentX: contentColumn, SourceIndex: -1})
-			continue
-		}
-		for start := 0; start < textWidth; start += available {
+		for _, row := range render.WrapLine(text, available) {
 			result = append(result, displayLine{
-				Content:     ansi.Cut(text, start, min(start+available, textWidth)),
+				Content:     row,
 				ContentX:    contentColumn,
 				SourceIndex: -1,
 			})

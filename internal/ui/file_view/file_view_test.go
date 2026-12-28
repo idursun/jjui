@@ -4,11 +4,15 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/idursun/jjui/internal/jj"
+	"github.com/idursun/jjui/internal/style"
 	"github.com/idursun/jjui/internal/ui/common"
 	"github.com/idursun/jjui/internal/ui/intents"
+	"github.com/idursun/jjui/internal/ui/layout"
+	"github.com/idursun/jjui/internal/ui/render"
 	"github.com/idursun/jjui/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -247,6 +251,36 @@ func TestWrapShowsTheWholeLine(t *testing.T) {
 	assert.Contains(t, screen, "start")
 	assert.Contains(t, screen, "x end")
 	assert.Equal(t, 0, m.scrollX)
+}
+
+func TestWrapShowsEveryWideCharacter(t *testing.T) {
+	content := strings.Repeat("一二三四五六七八九十", 6)
+	m := openOnLines(t, content)
+	m.HandleIntent(intents.FileViewToggleWrap{})
+
+	for _, width := range []int{60, 61} {
+		shown := strings.Map(func(r rune) rune {
+			if unicode.Is(unicode.Han, r) {
+				return r
+			}
+			return -1
+		}, test.RenderImmediate(m, width, 8))
+
+		assert.Equal(t, content, shown)
+	}
+}
+
+func TestWrapMarksMatchesBehindWideCharacters(t *testing.T) {
+	content := "一二三四五x"
+	m := openOnLines(t, content)
+	m.wrap, m.contentWidth, m.query = true, 5, "x"
+	dl := render.NewDisplayContext()
+
+	m.markMatches(dl, layout.Rect(0, 0, 5, 3), content, style.Style{}.Reverse(true))
+
+	rows := strings.Split(test.RenderDisplay(dl, 5, 3), "\n")
+	require.Len(t, rows, 3)
+	assert.Equal(t, "  \x1b[7m \x1b[m", strings.TrimRight(rows[2], " "))
 }
 
 func openOnLines(t *testing.T, contents ...string) *Model {
