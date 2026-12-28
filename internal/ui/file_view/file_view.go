@@ -645,8 +645,7 @@ func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame)
 	height := func(int) int { return 1 }
 	if m.wrap {
 		height = func(index int) int {
-			width := ansi.StringWidth(expandTabs(f.lines[index].content))
-			return max((width+m.contentWidth-1)/m.contentWidth, 1)
+			return render.WrapHeight(expandTabs(f.lines[index].content), m.contentWidth)
 		}
 	}
 	m.listRenderer.Render(
@@ -685,35 +684,32 @@ func (m *Model) renderLines(dl *render.DisplayContext, box layout.Box, f *frame)
 // following the horizontal scroll or the wrapped rows.
 func (m *Model) markMatches(dl *render.DisplayContext, rect layout.Rectangle, content string, matched style.Style) {
 	for _, match := range common.MatchRanges(content, m.query) {
-		start, end := ansi.StringWidth(content[:match[0]]), ansi.StringWidth(content[:match[1]])
 		if !m.wrap {
+			start, end := ansi.StringWidth(content[:match[0]]), ansi.StringWidth(content[:match[1]])
 			start, end = max(start-m.scrollX, 0), min(end-m.scrollX, m.contentWidth)
 			if start < end {
 				dl.AddAttributes(layout.Rect(rect.Min.X+start, rect.Min.Y, end-start, 1), matched, 1)
 			}
 			continue
 		}
-		for col := start; col < end; {
-			row, x := col/m.contentWidth, col%m.contentWidth
-			width := min(end-col, m.contentWidth-x)
-			if row < rect.Dy() {
-				dl.AddAttributes(layout.Rect(rect.Min.X+x, rect.Min.Y+row, width, 1), matched, 1)
+		start, end := render.StringWidth(content[:match[0]]), render.StringWidth(content[:match[1]])
+		left := 0
+		for y, row := range render.WrapLine(content, m.contentWidth) {
+			right := left + render.StringWidth(row)
+			from, to := max(start, left), min(end, right)
+			if from < to {
+				dl.AddAttributes(layout.Rect(rect.Min.X+from-left, rect.Min.Y+y, to-from, 1), matched, 1)
 			}
-			col += width
+			left = right
 		}
 	}
 }
 
 // segments cuts highlighted content into the rows it is drawn on: one row
-// scrolled by scrollX, or one row per contentWidth columns when wrapping.
+// scrolled by scrollX, or the rows it wraps into.
 func (m *Model) segments(content string) []string {
 	if !m.wrap {
 		return []string{ansi.Cut(content, m.scrollX, m.scrollX+m.contentWidth)}
 	}
-	width := ansi.StringWidth(content)
-	var rows []string
-	for start := 0; start < width; start += m.contentWidth {
-		rows = append(rows, ansi.Cut(content, start, min(start+m.contentWidth, width)))
-	}
-	return rows
+	return render.WrapLine(content, m.contentWidth)
 }

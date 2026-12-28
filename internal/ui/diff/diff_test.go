@@ -92,6 +92,15 @@ func TestWrap_ResizeRecomputes(t *testing.T) {
 	assert.Contains(t, rendered, "12345\n67890\n12345\n67890")
 }
 
+func TestWrap_WideCharactersKeepTheEndOfTheLine(t *testing.T) {
+	// A row of 5 columns holds two wide characters, so 5 of them need 3 rows.
+	model := NewWithContext(nil, "一二三四五\nnext", nil)
+	model.Update(intents.DiffToggleWrap{})
+
+	rendered := test.Stripped(test.RenderImmediate(model, 5, 5))
+	assert.Equal(t, "一二\n三四\n五\nnext", rendered)
+}
+
 func TestNoWrap_HorizontalScroll(t *testing.T) {
 	// 20-character line rendered in a 10-wide viewport
 	model := NewWithContext(nil, "abcdefghijklmnopqrst", nil)

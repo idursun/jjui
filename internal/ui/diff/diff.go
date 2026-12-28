@@ -90,8 +90,7 @@ func (v *wrappedView) recomputeIndex(width int) {
 	v.visualRowStart = make([]int, len(v.lines))
 	total := 0
 	for i, line := range v.lines {
-		visWidth := render.StringWidth(line)
-		h := max(1, (visWidth+width-1)/width)
+		h := render.WrapHeight(line, width)
 		v.rowHeights[i] = h
 		v.visualRowStart[i] = total
 		total += h
